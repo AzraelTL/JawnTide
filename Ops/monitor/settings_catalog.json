@@ -2468,6 +2468,22 @@
    "area": "Loot & salvage"
   },
   {
+   "key": "loot_weapon_stat_rolls",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "Weapon stat rolls (damage, variance, attack/defense mods, elemental bonuses) roll this many times and keep the best. 1 = stock, 2 = best of two, max 10. Weapons only",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_weapon_epic_bloodthirst_chance",
+   "type": "double",
+   "default": "0.0",
+   "jawntide": true,
+   "desc": "Chance a melee or missile weapon that rolled cantrips gets Epic Blood Thirst (its Blood Thirst raised to Epic, or one cantrip replaced). 0 = off, 0.1 = one in ten. Not reduced by loot_epic_rate",
+   "area": "Loot & salvage"
+  },
+  {
    "key": "loot_epic_rate",
    "type": "double",
    "default": "1.0",

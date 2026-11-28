@@ -92,14 +92,14 @@ namespace ACE.Server.Factories
 
                 var mutationFilter = MutationCache.GetMutation(scriptName);
 
-                mutationFilter.TryMutate(wo, profile.Tier);
+                mutationFilter.TryMutate(wo, profile.Tier, WeaponStatRolls);
 
                 // mutate WeaponOffense / WeaponDefense
                 scriptName = GetOffenseDefenseScript(weaponSkill, roll.WeaponType);
 
                 mutationFilter = MutationCache.GetMutation(scriptName);
 
-                mutationFilter.TryMutate(wo, profile.Tier);
+                mutationFilter.TryMutate(wo, profile.Tier, WeaponStatRolls);
 
                 if (profile.Tier >= 9)
                 {
@@ -113,7 +113,7 @@ namespace ACE.Server.Factories
                     }
 
                     mutationFilter = MutationCache.GetMutation(scriptName);
-                    mutationFilter.TryMutate(wo, profile.Tier);
+                    mutationFilter.TryMutate(wo, profile.Tier, WeaponStatRolls);
                 }
             }
 

@@ -24,6 +24,12 @@ namespace ACE.Server.Factories
             };
         }
 
+        /// <summary>
+        /// JawnTide: how many times weapon stat scripts (damage, variance, attack/defense mods, elemental bonuses) roll,
+        /// keeping the best (loot_weapon_stat_rolls, 1 = stock)
+        /// </summary>
+        private static int WeaponStatRolls => (int)System.Math.Clamp(ACE.Server.Managers.PropertyManager.GetLong("loot_weapon_stat_rolls").Item, 1, 10);
+
         private static float RollWeaponSpeedMod(TreasureDeath treasureDeath)
         {
             var qualityLevel = QualityChance.Roll(treasureDeath);

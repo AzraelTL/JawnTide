@@ -319,6 +319,22 @@ namespace ACE.Server.Factories
                     hasLegendary = true;
             }
 
+            // JawnTide: some melee and missile weapons that rolled cantrips get Epic Blood Thirst (loot_weapon_epic_bloodthirst_chance):
+            // a Blood Thirst below Epic becomes Epic, otherwise one of the cantrips becomes Epic Blood Thirst
+            var epicBloodThirstChance = ACE.Server.Managers.PropertyManager.GetDouble("loot_weapon_epic_bloodthirst_chance").Item;
+            if (epicBloodThirstChance > 0 && finalCantrips.Count > 0 && (roll.IsMeleeWeapon || roll.IsMissileWeapon) && ThreadSafeRandom.Next(0.0f, 1.0f) < epicBloodThirstChance)
+            {
+                var bloodThirst = SpellLevelProgression.CANTRIPBLOODTHIRST;
+                var idx = finalCantrips.FindIndex(c => bloodThirst.Contains(c));
+                if (idx >= 0)
+                {
+                    if (bloodThirst.IndexOf(finalCantrips[idx]) < 2)
+                        finalCantrips[idx] = bloodThirst[2];
+                }
+                else
+                    finalCantrips[ThreadSafeRandom.Next(0, finalCantrips.Count - 1)] = bloodThirst[2];
+            }
+
             // if a legendary cantrip dropped on this item
             if (hasLegendary && roll.ArmorType != TreasureArmorType.Society)
             {
