@@ -10,6 +10,36 @@ namespace ACE.Server.Factories.Tables
     /// </summary>
     public static class LootStageRates
     {
+        private static string bonusSource;
+        private static System.Collections.Generic.HashSet<uint> bonusProfiles = new System.Collections.Generic.HashSet<uint>();
+
+        /// <summary>JawnTide: true when the profile is listed in loot_bonus_profiles (Hera's Vault by default)</summary>
+        public static bool IsBonus(TreasureDeath profile)
+        {
+            if (profile == null)
+                return false;
+
+            var source = PropertyManager.GetString("loot_bonus_profiles").Item ?? "";
+            if (source != bonusSource)
+            {
+                var set = new System.Collections.Generic.HashSet<uint>();
+                foreach (var part in source.Split(',', ';', ' '))
+                    if (uint.TryParse(part.Trim(), out var id))
+                        set.Add(id);
+                bonusProfiles = set;
+                bonusSource = source;
+            }
+            return bonusProfiles.Contains(profile.TreasureType);
+        }
+
+        /// <summary>JawnTide: how many times a bonus profile rolls stat mutations (best kept); 1 for every other profile</summary>
+        public static int BonusStatRolls(TreasureDeath profile)
+        {
+            if (!IsBonus(profile))
+                return 1;
+            return (int)System.Math.Clamp(PropertyManager.GetLong("loot_bonus_stat_rolls").Item, 1, 10);
+        }
+
         /// <summary>
         /// loot_quality_edge. Below 0 (the default) loot quality works as in stock ACE: a high enough quality
         /// modifier makes Epics, sets and ratings certain. At 0 or more that is switched off: every profile rolls
@@ -42,6 +72,9 @@ namespace ACE.Server.Factories.Tables
             var edge = Edge;
             if (edge > 0.0 && rate < 1.0)
                 rate *= 1.0 + edge * profile.LootQualityMod;
+
+            if (rate < 1.0 && IsBonus(profile))
+                rate *= PropertyManager.GetDouble("loot_bonus_rate_mult").Item;
 
             if (rate >= 1.0)
                 return true;
