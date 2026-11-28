@@ -29,6 +29,16 @@ apply. At 0 or more every profile rolls them at the same table chance, and the k
 (1 + edge x quality), so 0.5 makes the best chests about 1.5 times a quality 0 monster and slightly better than the
 best monsters. It also stops quality forcing several cantrips per item from Tier 7.
 
+## Better weapons
+
+Two weapon-only settings, live with no restart, that don't touch armor, jewelry or anything else:
+
+- `loot_weapon_stat_rolls` (default 1): weapon stat scripts (damage with its wield requirement, variance, attack and defense mods,
+  missile and caster elemental bonuses) roll this many times and keep the best. The scripts list outcomes from worst to best,
+  so 2 is "best of two" and pushes weapons toward the top of their tier; 3 more so. Max 10.
+- `loot_weapon_epic_bloodthirst_chance` (default 0): chance a melee or missile weapon that rolled cantrips gets Epic Blood Thirst
+  (an existing Blood Thirst is raised to Epic, otherwise one of its cantrips becomes Epic Blood Thirst). Not reduced by `loot_epic_rate`.
+
 ## Advancing to the next stage
 
 1. On a branch, copy the stage folder's files over the matching files in `Content/sql` (same relative paths), commit, merge, push, deploy.

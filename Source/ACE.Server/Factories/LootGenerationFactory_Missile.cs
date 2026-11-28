@@ -83,18 +83,18 @@ namespace ACE.Server.Factories
                 // mutate DamageMod / ElementalDamageBonus / WieldRequirements
                 var mutationFilter = MutationCache.GetMutation(scriptName);
 
-                mutationFilter.TryMutate(wo, profile.Tier);
+                mutationFilter.TryMutate(wo, profile.Tier, WeaponStatRolls);
 
                 // mutate WeaponDefense
                 mutationFilter = MutationCache.GetMutation("MissileWeapons.weapon_defense.txt");
 
-                mutationFilter.TryMutate(wo, profile.Tier);
+                mutationFilter.TryMutate(wo, profile.Tier, WeaponStatRolls);
 
                 // mutate Ratings
                 if (profile.Tier >= 9)
                 {
                     mutationFilter = MutationCache.GetMutation("MissileWeapons.WeaponRatings.txt");
-                    mutationFilter.TryMutate(wo, profile.Tier);
+                    mutationFilter.TryMutate(wo, profile.Tier, WeaponStatRolls);
                 }
             }
 

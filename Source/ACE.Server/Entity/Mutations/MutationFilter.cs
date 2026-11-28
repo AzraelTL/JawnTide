@@ -11,9 +11,13 @@ namespace ACE.Server.Entity.Mutations
 
         // MutationFilter -> Mutation -> MutationOutcome -> EffectList -> Effect
         
-        public bool TryMutate(WorldObject wo, int tier = 1)
+        /// <param name="rolls">JawnTide: roll this many times and keep the highest. The weapon scripts list their outcomes from
+        /// worst to best, so 2 or more pushes weapons toward the top of their tier's stat ranges (loot_weapon_stat_rolls)</param>
+        public bool TryMutate(WorldObject wo, int tier = 1, int rolls = 1)
         {
             var rng = ThreadSafeRandom.Next(0.0f, 1.0f);
+            for (var i = 1; i < rolls; i++)
+                rng = System.Math.Max(rng, ThreadSafeRandom.Next(0.0f, 1.0f));
 
             var mutated = false;
 
