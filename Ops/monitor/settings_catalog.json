@@ -2460,27 +2460,35 @@
    "area": "Loot & salvage"
   },
   {
+   "key": "loot_bonus_profiles",
+   "type": "string",
+   "default": "10006",
+   "jawntide": true,
+   "desc": "death treasure profile ids (comma separated) whose loot gets loot_bonus_stat_rolls and loot_bonus_rate_mult. 10006 = Hera's Vault. Empty = none",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_bonus_rate_mult",
+   "type": "double",
+   "default": "2.0",
+   "jawntide": true,
+   "desc": "random loot from the chests in loot_bonus_profiles (Hera's Vault) keeps this many times more of its Epic and Legendary cantrips, equipment sets and gear ratings than loot_epic_rate, loot_legendary_rate, loot_set_rate and loot_rating_rate allow. 1 = no bonus",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_bonus_stat_rolls",
+   "type": "long",
+   "default": "2",
+   "jawntide": true,
+   "desc": "random loot from the chests in loot_bonus_profiles (Hera's Vault) rolls weapon stats and armor level this many times and keeps the best. 1 = no bonus, max 10. A weapon uses the higher of this and loot_weapon_stat_rolls",
+   "area": "Loot & salvage"
+  },
+  {
    "key": "loot_disable_ratings",
    "type": "bool",
    "default": "false",
    "jawntide": true,
    "desc": "if TRUE, random loot (corpses, chests, monster equipment) never rolls gear ratings, at any tier",
-   "area": "Loot & salvage"
-  },
-  {
-   "key": "loot_weapon_stat_rolls",
-   "type": "long",
-   "default": "1",
-   "jawntide": true,
-   "desc": "Weapon stat rolls (damage, variance, attack/defense mods, elemental bonuses) roll this many times and keep the best. 1 = stock, 2 = best of two, max 10. Weapons only",
-   "area": "Loot & salvage"
-  },
-  {
-   "key": "loot_weapon_epic_bloodthirst_chance",
-   "type": "double",
-   "default": "0.0",
-   "jawntide": true,
-   "desc": "Chance a melee or missile weapon that rolled cantrips gets Epic Blood Thirst (its Blood Thirst raised to Epic, or one cantrip replaced). 0 = off, 0.1 = one in ten. Not reduced by loot_epic_rate",
    "area": "Loot & salvage"
   },
   {
@@ -2553,6 +2561,22 @@
    "default": "1.0",
    "jawntide": true,
    "desc": "share of rolled equipment sets that is kept; the rest drop without a set. 1 = all, 0.2 = one in five, 0 = none. Applies to every loot profile, including high quality chests",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_weapon_epic_bloodthirst_chance",
+   "type": "double",
+   "default": "0.0",
+   "jawntide": true,
+   "desc": "chance a melee or missile weapon that rolled cantrips gets Epic Blood Thirst (its Blood Thirst raised to Epic, or one cantrip replaced). 0 = off, 0.1 = one in ten. Not reduced by loot_epic_rate",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_weapon_stat_rolls",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "weapon stat rolls (damage, variance, attack/defense mods, elemental bonuses) roll this many times and keep the best. 1 = stock, 2 = best of two (pushes weapons toward the top of their tier), max 10. Weapons only",
    "area": "Loot & salvage"
   },
   {

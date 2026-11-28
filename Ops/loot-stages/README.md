@@ -39,6 +39,15 @@ Two weapon-only settings, live with no restart, that don't touch armor, jewelry 
 - `loot_weapon_epic_bloodthirst_chance` (default 0): chance a melee or missile weapon that rolled cantrips gets Epic Blood Thirst
   (an existing Blood Thirst is raised to Epic, otherwise one of its cantrips becomes Epic Blood Thirst). Not reduced by `loot_epic_rate`.
 
+## Better chests (Hera's Vault)
+
+Random loot from the death treasure profiles listed in `loot_bonus_profiles` (default `10006`, Hera's Vault) gets two extras, live with no restart:
+
+- `loot_bonus_stat_rolls` (default 2): weapon stats and armor level roll this many times and keep the best (a weapon uses the higher
+  of this and `loot_weapon_stat_rolls`). 1 = no bonus, max 10.
+- `loot_bonus_rate_mult` (default 2): the share of Epic and Legendary cantrips, equipment sets and gear ratings it keeps is this many
+  times what `loot_epic_rate`, `loot_legendary_rate`, `loot_set_rate` and `loot_rating_rate` allow (after `loot_quality_edge`). 1 = no bonus.
+
 ## Advancing to the next stage
 
 1. On a branch, copy the stage folder's files over the matching files in `Content/sql` (same relative paths), commit, merge, push, deploy.

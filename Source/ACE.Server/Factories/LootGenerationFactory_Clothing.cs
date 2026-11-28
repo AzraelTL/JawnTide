@@ -193,7 +193,7 @@ namespace ACE.Server.Factories
 
             var mutationFilter = MutationCache.GetMutation(scriptName);
 
-            var success = mutationFilter.TryMutate(wo, profile.Tier);
+            var success = mutationFilter.TryMutate(wo, profile.Tier, LootStageRates.BonusStatRolls(profile));
 
             if (armorType == LootTables.ArmorType.SocietyArmor)
             {
