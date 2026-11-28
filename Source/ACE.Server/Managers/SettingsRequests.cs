@@ -62,7 +62,7 @@ namespace ACE.Server.Managers
                         if (ok)
                         {
                             log.Info($"[SETTINGS] {by} (admin page) changed {key} to {value}");
-                            PlayerManager.BroadcastToAuditChannel(null, $"Admin page ({by}): changed server {type} property {key} to {value}");
+                            PlayerManager.BroadcastSettingChangeToAuditChannel(null, key, $"Admin page ({by}): changed server {type} property {key} to {value}");
                         }
                         else
                             log.Warn($"[SETTINGS] Rejected admin page change of {key} to {value}: {message}");

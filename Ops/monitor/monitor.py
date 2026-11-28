@@ -1070,7 +1070,7 @@ def pvp_page(sent, bad):
                    for t, b, k, v, st, m in recent)
     body = f"""<h2>PvP damage settings</h2>
 <p class="muted">Every server setting about damage, with its live value. Change values, enter the edit password and press Save: the game server applies them
-within about 5 seconds, exactly like <code>@modifydouble</code> (also posted on the audit channel). Highlighted rows differ from the default ({changed_count}).
+within about 5 seconds, exactly like <code>@modifydouble</code> (also posted on the audit channel, except loot and PvP settings). Highlighted rows differ from the default ({changed_count}).
 The <b>Arena PvP damage tuning</b> group holds the same settings for inside arenas: -1 means the same as outside, any other value replaces the outside value in every arena match.
 Measure the effect on a <a href="/dummy">Target Drudge</a>.</p>
 {note}{err}
