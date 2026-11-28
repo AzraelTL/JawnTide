@@ -658,6 +658,28 @@ namespace ACE.Server.Managers
                 player.Session.Network.EnqueueSend(msg);
         }
 
+        /// <summary>
+        /// JawnTide: loot and PvP settings are tuned often, so their changes go to the server log only, not the audit channel or its Discord webhook.
+        /// </summary>
+        public static bool IsQuietAuditSetting(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return false;
+            name = name.ToLowerInvariant();
+            return name.StartsWith("loot_") || name.StartsWith("pk_") || name.Contains("pvp");
+        }
+
+        /// <summary>JawnTide: posts a server setting change to the audit channel, unless it is a loot or PvP setting.</summary>
+        public static void BroadcastSettingChangeToAuditChannel(Player issuer, string name, string message)
+        {
+            if (IsQuietAuditSetting(name))
+            {
+                log.Info($"[SETTINGS] {issuer?.Name ?? "[SYSTEM]"}: {message}");
+                return;
+            }
+            BroadcastToAuditChannel(issuer, message);
+        }
+
         public static void BroadcastToAuditChannel(Player issuer, string message)
         {
             if (issuer != null)
