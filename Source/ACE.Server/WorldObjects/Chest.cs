@@ -102,7 +102,10 @@ namespace ACE.Server.WorldObjects
             if (!(activator is Player player))
                 return new ActivationResult(false);
 
-            if (IsLocked)
+            // JawnTide: @bypass opens any chest: locked, quest-gated or someone else's loot window
+            var bypass = player.AdminBypass;
+
+            if (IsLocked && !bypass)
             {
                 if (PropertyManager.GetBool("fix_chest_missing_inventory_window").Item)
                     player.SendTransientError($"The {Name} is locked");
@@ -111,7 +114,7 @@ namespace ACE.Server.WorldObjects
                 return new ActivationResult(false);
             }
 
-            if (UseLockTimestamp != null && activator.Guid.Full != LastUnlocker)
+            if (UseLockTimestamp != null && activator.Guid.Full != LastUnlocker && !bypass)
             {
                 var currentTime = Time.GetUnixTime();
 
@@ -145,7 +148,7 @@ namespace ACE.Server.WorldObjects
             }
 
             // handle quest requirements
-            if (Quest != null)
+            if (Quest != null && !bypass)
             {
                 if (!player.QuestManager.HasQuest(Quest))
                     EmoteManager.OnQuest(player);

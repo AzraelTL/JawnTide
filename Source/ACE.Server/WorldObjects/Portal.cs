@@ -157,7 +157,7 @@ namespace ACE.Server.WorldObjects
                 }
             }
 
-            if (player.PKTimerActive && !PortalIgnoresPkAttackTimer)
+            if (player.PKTimerActive && !PortalIgnoresPkAttackTimer && !player.AdminBypass)
             {
                 return new ActivationResult(new GameEventWeenieError(player.Session, WeenieError.YouHaveBeenInPKBattleTooRecently));
             }

@@ -59,7 +59,7 @@ namespace ACE.Server.WorldObjects
             }
 
             //If the vendor is a Town Control vendor, check to see if the purchaser is part of the clan who owns the town
-            if (TownControlVendors.IsTownControlVendor(vendor.WeenieClassId))
+            if (TownControlVendors.IsTownControlVendor(vendor.WeenieClassId) && !AdminBypass)
             {
                 try
                 {
