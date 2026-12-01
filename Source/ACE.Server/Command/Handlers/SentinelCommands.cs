@@ -134,7 +134,10 @@ namespace ACE.Server.Command.Handlers
 
         // portal_bypass
         [CommandHandler("portal_bypass", AccessLevel.Sentinel, CommandHandlerFlag.RequiresWorld, 0,
-            "Toggles the ability to bypass portal restrictions.",
+            "Toggles the ability to bypass portal, chest and vendor restrictions.",
+            "")]
+        [CommandHandler("bypass", AccessLevel.Sentinel, CommandHandlerFlag.RequiresWorld, 0,
+            "JawnTide: toggles bypassing portal, chest and vendor restrictions (same as @portal_bypass).",
             "")]
         public static void HandlePortalBypass(Session session, params string[] parameters)
         {
@@ -146,11 +149,11 @@ namespace ACE.Server.Command.Handlers
             {
                 case true:
                     session.Player.IgnorePortalRestrictions = false;
-                    session.Network.EnqueueSend(new GameMessageSystemChat("You are once again bound by portal restrictions.", ChatMessageType.Broadcast));
+                    session.Network.EnqueueSend(new GameMessageSystemChat("You are once again bound by portal, chest and vendor restrictions.", ChatMessageType.Broadcast));
                     break;
                 case false:
                     session.Player.IgnorePortalRestrictions = true;
-                    session.Network.EnqueueSend(new GameMessageSystemChat("You are no longer bound by portal restrictions.", ChatMessageType.Broadcast));
+                    session.Network.EnqueueSend(new GameMessageSystemChat("You are no longer bound by portal, chest and vendor restrictions.", ChatMessageType.Broadcast));
                     break;
             }
         }

@@ -201,6 +201,10 @@ namespace ACE.Server.WorldObjects
             if (!(activator is Player player))
                 return new ActivationResult(true);
 
+            // JawnTide: @bypass lets staff open any vendor or chest regardless of level, skill or attribute requirements
+            if (player.AdminBypass && (this is Vendor || this is Chest))
+                return new ActivationResult(true);
+
             // verify arcane lore requirement
             if (ItemDifficulty != null)
             {

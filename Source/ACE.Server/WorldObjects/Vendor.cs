@@ -318,7 +318,7 @@ namespace ACE.Server.WorldObjects
             }
 
             //If this is a Town Control vendor, don't allow it to open inventory unless player's clan owns the town
-            if (TownControlVendors.IsTownControlVendor(this.WeenieClassId))
+            if (TownControlVendors.IsTownControlVendor(this.WeenieClassId) && !player.AdminBypass)
             {
                 try
                 {
