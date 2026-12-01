@@ -339,7 +339,7 @@ def page(title, body, refresh=True):
         status += f' <span class="err">Last error: {e(err)}</span>'
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {'<meta http-equiv="refresh" content="300">' if refresh else ""}<title>{e(title)} - JawnTide monitor</title><style>{STYLE}</style></head><body>
-<header><b>JawnTide monitor</b><nav><a href="/">Accounts</a><a href="/levels">Levels</a><a href="/allegiances">Allegiances</a><a href="/top">Top holders</a><a href="/bank">Bank</a><a href="/ips">Shared IPs</a><a href="/settings">Settings</a><a href="/casting">Casting</a><a href="/pvp">PvP damage</a><a href="/dummy">Target Drudge</a></nav>
+<header><b>JawnTide monitor</b><nav><a href="/">Accounts</a><a href="/find">Find</a><a href="/levels">Levels</a><a href="/allegiances">Allegiances</a><a href="/top">Top holders</a><a href="/bank">Bank</a><a href="/ips">Shared IPs</a><a href="/settings">Settings</a><a href="/casting">Casting</a><a href="/pvp">PvP damage</a><a href="/dummy">Target Drudge</a></nav>
 <span class="muted">{status}</span></header><main>{body}</main></body></html>"""
 
 
@@ -397,6 +397,42 @@ def overview(sort):
         links = ", ".join(account_link(snap["accounts"][i]["name"]) for i in sorted(staff, key=lambda i: snap["accounts"][i]["name"].lower()))
         body += f'<p class="muted">Staff accounts, left out of the reports: {links}</p>'
     return page("Accounts", body)
+
+
+FIND_FORM = ('<form method="get" action="/find" class="filters"><input type="search" name="q" value="{v}" '
+             'placeholder="Character or account name" aria-label="Find a character or account" autofocus>'
+             '<button type="submit">Find</button></form>')
+
+
+def find_page(text):
+    """Finds the account behind a character name (and accounts by name). Partial, case-insensitive; deleted characters too."""
+    text = (text or "").strip()
+    body = FIND_FORM.format(v=e(text))
+    if not text:
+        return page("Find", body + '<p class="muted">Type part of a character or account name. Deleted characters are included.</p>', refresh=False)
+    snap = snapshot_or_wait()
+    if not snap:
+        return page("Find", body + "<p>Waiting for the first snapshot.</p>", refresh=False)
+    needle = text.lower().lstrip("+")
+    accounts = snap["accounts"]
+    hits = sorted((c for c in snap["characters"].values() if c["name"] and needle in c["name"].lower().lstrip("+")),
+                  key=lambda c: (c["name"].lower().lstrip("+") != needle, c["deleted"], c["name"].lower()))[:200]
+    rows = []
+    for c in hits:
+        a = accounts.get(c["account"])
+        rows.append(f'<tr><td>{e(c["name"])}{" <span class=muted>(deleted)</span>" if c["deleted"] else ""}</td>'
+                    f'<td class="n">{c["level"]}</td><td class="n">{fmt_age(c["age"])}</td>'
+                    f'<td>{account_link(a["name"]) if a else "<span class=muted>account " + e(c["account"]) + "</span>"}</td>'
+                    f'<td>{fmt_t(a["last_login"]) if a else ""}</td><td>{ip_link(a["last_ip"]) if a else ""}</td></tr>')
+    acct_hits = sorted((a for a in accounts.values() if needle in (a["name"] or "").lower()), key=lambda a: a["name"].lower())[:50]
+    body += (f'<h2>Characters ({len(hits)}{"+" if len(hits) == 200 else ""})</h2>'
+             + (f'<div class="wrap"><table><tr><th>Character</th><th class="n">Level</th><th class="n">Played</th><th>Account</th>'
+                f'<th>Last login</th><th>Last IP</th></tr>{"".join(rows)}</table></div>' if rows else '<p class="muted">No characters match.</p>'))
+    if acct_hits:
+        body += (f'<h2>Accounts named like that ({len(acct_hits)})</h2><p>'
+                 + ", ".join(account_link(a["name"]) for a in acct_hits) + '</p>')
+    body += '<p class="muted">From the last snapshot (up to a few minutes old); a character made since then shows up after the next one.</p>'
+    return page("Find", body, refresh=False)
 
 
 def account_page(name):
@@ -1400,6 +1436,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if url.path == "/":
                 body = overview(q.get("sort", [""])[0])
+            elif url.path == "/find":
+                body = find_page(q.get("q", [""])[0])
             elif url.path == "/account":
                 body = account_page(q.get("name", [""])[0])
             elif url.path == "/levels":
