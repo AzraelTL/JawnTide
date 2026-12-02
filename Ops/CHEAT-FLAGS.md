@@ -1,0 +1,60 @@
+# Cheat flags (staff notes)
+
+The server writes a `[FLAG]` line to its log when a client reports more than its character can do.
+**Log only**: nothing is refused, changed, or shown to any player. Staff characters (plussed) are left out.
+
+On by default. `/modifybool cheat_flag_log false` turns it off, no restart needed.
+
+## Who is flagged
+
+Linux (live):
+
+    bash ~/JawnTide/Ops/tools/cheat-flags.sh              # last 7 days, one line per player, most flagged first
+    bash ~/JawnTide/Ops/tools/cheat-flags.sh 30           # last 30 days
+    bash ~/JawnTide/Ops/tools/cheat-flags.sh 7 "Name"     # that player's own lines
+
+It reads the log files in `~/jawntide-server/Logs`, which survive deploys (about 200 MB of history).
+
+## The three kinds
+
+Every limit is the most the character could do **carrying nothing**, with the **highest Run / Jump skill the server
+has had for it in the last 10 to 20 seconds** (so a buff running out or a debuff landing never causes a line).
+
+| Line | Means | Read it as |
+|---|---|---|
+| `CLOCK gained=1.9s in=15s` | The client's clock ran ahead of real time by that much. Lag cannot cause this: lag only makes a client look *behind*. | Any line is worth a look. The summary adds up the seconds gained. |
+| `JUMP up=14.2 maxUp=10.2 jumpSkill=400 needsJump=1123` | The jump left the ground faster upward than a full-power jump at the server's Jump skill. `needsJump` = the skill that jump takes. | The client's Jump skill (or Strength / Coordination) is not what the server has. |
+| `JUMP along=16.0 maxAlong=11.3 runSkill=400 needsRun=800` | The jump carried more ground speed than the server's Run skill gives. A running jump carries exactly the client's own run speed. | The client's Run skill (or Quickness) is not what the server has. |
+| `SPEED avg=17.0 maxSpeed=11.3 times=1.50 over=16s farthest=17m/0.84s` | Over 15 seconds or more the character covered more ground than its fastest run. `farthest` = the longest single move in that time and how long after the move before it. | Steady `times=1.5`: running too fast (clock or Run skill). One huge `farthest` with a short time: a jump in position. |
+
+`needsRun=none` / `needsJump=none` = more than any skill gives. `more=N` = N further findings of that kind in the
+10 seconds before the line (a line is written at most every 10 seconds per player and kind).
+
+What does **not** cause a line: lag and connection stalls of any length (time is measured as the server received the
+positions, and a silence always falls in the same measurement as the distance reported after it), server hitches,
+teleports and portals, falling, sliding down slopes.
+
+What is **not** seen: a jump in position of less than roughly 50 m (cannot be told from lag), a character that
+moves after standing still, and anything that does not show in movement.
+
+One line for a player in a week is nothing. The same player on several lines, or a large number on one line, is a pattern.
+
+## Settings
+
+| Setting | Default | |
+|---|---|---|
+| `cheat_flag_log` | true | The switch for all of it |
+| `cheat_flag_speed_ratio` | 1.3 | SPEED: times the fastest run. Running forward while strafing is about 1.07 |
+| `cheat_flag_jump_ratio` | 1.1 | JUMP: times the most the skill allows |
+| `cheat_flag_clock_seconds` | 0.75 | CLOCK: seconds gained within about a minute. 0 = no clock lines |
+
+Lower = stricter. They can be changed in game at any time (`/modifydouble NAME VALUE`).
+
+## The older checks (stock ACE), shown in the same summary
+
+| Column | Log line | |
+|---|---|---|
+| timesync | `NAME - TimeSync error` | Client clock more than 2 s off and still drifting, 5 echoes in a row |
+| kicked | `NAME - disconnected for speedhacking` | The same, 10 in a row: the server logged them off |
+| 50m+ | `MOVEMENT SPEED: NAME trying to move` | A move of over 50 m and more than a landblock, refused |
+| z-pos | `z-pos hacking detected for NAME` | Over 10 m above the last ground position, more than a second after the last jump and still in the air: pulled back. Also happens to honest players on steep ground |

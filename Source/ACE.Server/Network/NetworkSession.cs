@@ -11,6 +11,7 @@ using ACE.Common.Cryptography;
 using ACE.Entity.Enum;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
+using ACE.Server.Managers;
 using ACE.Server.Network.Enum;
 using ACE.Server.Network.GameMessages;
 using ACE.Server.Network.GameMessages.Messages;
@@ -440,6 +441,7 @@ namespace ACE.Server.Network
             if (packet.Header.HasFlag(PacketHeaderFlags.EchoRequest))
             {
                 FlagEcho(packet.HeaderOptional.EchoRequestClientTime);
+                NoteClientClock(packet.HeaderOptional.EchoRequestClientTime);
                 VerifyEcho(packet.HeaderOptional.EchoRequestClientTime);
             }
 
@@ -589,6 +591,42 @@ namespace ACE.Server.Network
 
         private double lastDiff;
         private int echoDiff;
+
+        // JawnTide: log-only note for staff when a client's clock gains on real time (cheat_flag_log).
+        // VerifyEcho below is untouched and still does what it did
+        private readonly ClientClockFlags clientClockFlags = new ClientClockFlags();
+
+        // a clock that only runs forward at a steady rate: a correction of the server's own date and time must not look like a client gaining time
+        private static readonly System.Diagnostics.Stopwatch steadyClock = System.Diagnostics.Stopwatch.StartNew();
+        private static readonly DateTime steadyClockStart = DateTime.UtcNow;
+
+        private void NoteClientClock(float clientTime)
+        {
+            try
+            {
+                if (!PropertyManager.GetBool("cheat_flag_log").Item)
+                {
+                    clientClockFlags.Reset();
+                    return;
+                }
+
+                var now = steadyClockStart + steadyClock.Elapsed;
+
+                if (!clientClockFlags.Note(now, clientTime, PropertyManager.GetDouble("cheat_flag_clock_seconds").Item, out var gained, out var span))
+                    return;
+
+                var player = session.Player;
+
+                if (player == null || player.IsPlussed)
+                    return;
+
+                log.Warn($"[FLAG] CLOCK name=\"{player.Name}\" acct=\"{session.Account}\" gained={gained:0.00}s in={span:0}s loc={player.Location?.ToLOCString()}");
+            }
+            catch (Exception)
+            {
+                // never in the way of the network
+            }
+        }
 
         private void VerifyEcho(float clientTime)
         {

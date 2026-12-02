@@ -1082,6 +1082,9 @@ namespace ACE.Server.WorldObjects
             // a position held back before this jump is not passed on later: the player is in the air now
             positionRelayPending = false;
 
+            // JawnTide: log-only note for staff when the jump is more than this character can do (cheat_flag_log)
+            CheckJumpFlag(jump);
+
             // JawnTide: where the client says it left the ground, and which way it faced.
             // Only looked at when one of the two settings is on; with both off a jump is handled exactly as before
             var jumpUseClientStart = PropertyManager.GetBool("jump_use_client_start").Item;

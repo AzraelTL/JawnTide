@@ -345,6 +345,8 @@ namespace ACE.Server.WorldObjects
                 if (FastTick && DateTime.UtcNow >= nextSilentClientCheck)
                     ReturnCopyOfSilentClient();
 
+                MovementFlagTick();
+
                 if (FastTick && PhysicsObj.IsMovingOrAnimating || PhysicsObj.Velocity != Vector3.Zero)
                 {
                     UpdatePlayerPhysics();
@@ -737,6 +739,9 @@ namespace ACE.Server.WorldObjects
                 if (!success) return false;
 
                 var landblockUpdate = Location.Cell >> 16 != newPosition.Cell >> 16 || Location.Variation != newPosition.Variation;
+
+                // JawnTide: log-only note for staff when this position is further than this character can travel (cheat_flag_log)
+                CheckPositionFlag(newPosition, !forceUpdate && !Teleporting);
 
                 Location = newPosition;
 
