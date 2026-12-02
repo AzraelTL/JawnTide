@@ -342,6 +342,9 @@ namespace ACE.Server.WorldObjects
                 if (positionRelayPending)
                     RelayHeldPosition();
 
+                if (FastTick && DateTime.UtcNow >= nextSilentClientCheck)
+                    ReturnCopyOfSilentClient();
+
                 if (FastTick && PhysicsObj.IsMovingOrAnimating || PhysicsObj.Velocity != Vector3.Zero)
                 {
                     UpdatePlayerPhysics();
@@ -562,11 +565,37 @@ namespace ACE.Server.WorldObjects
                             //if (PhysicsObj.CurCell == null || curCell.ID != PhysicsObj.CurCell.ID)
                                 //PhysicsObj.change_cell_server(curCell);
 
+                            // JawnTide (position_resync): this position passed the checks above against the last position we accepted,
+                            // but the server's own copy of the player is more than a landblock away from it.
+                            // Refusing it would mean refusing every position from here on, so move the copy to the client instead
+                            var farResync = !Teleporting && PhysicsObj.CurCell != null && PhysicsObj.GetBlockDist(PhysicsObj.Position.ObjCellID, newPosition.Cell) > 1
+                                && PropertyManager.GetBool("position_resync").Item;
+
+                            string farResyncFrom = null;
+
+                            if (farResync)
+                            {
+                                farResyncFrom = PhysicsObj.Position.ACEPosition().ToLOCString();
+
+                                // whatever took the copy there is over
+                                if (IsPlayerMovingTo2)
+                                    StopExistingMoveToChains2();
+
+                                PhysicsObj.set_velocity(Vector3.Zero, false);
+                            }
+
+                            PhysicsObj.ResyncFarRequest = farResync;
+
                             PhysicsObj.set_request_pos(newPosition.Pos, newPosition.Rotation, curCell, Location.LandblockId.Raw);
                             if (FastTick)
                                 success = PhysicsObj.update_object_server_new();
                             else
                                 success = PhysicsObj.update_object_server();
+
+                            PhysicsObj.ResyncFarRequest = false;
+
+                            if (farResync && success)
+                                log.Warn($"[RESYNC] {Name}: the server's copy was at {farResyncFrom}, the client reported {newPosition.ToLOCString()}. Moved the server's copy to the client");
 
                             if (PhysicsObj.CurCell == null && curCell.ID >> 16 != 0x18A)
                             {
@@ -762,6 +791,115 @@ namespace ACE.Server.WorldObjects
                         log.DebugFormat("[PERFORMANCE][PHYSICS] {0}:{1} took {2:N1} ms to process UpdatePlayerPosition() at loc: {3}", Guid, Name, (elapsedSeconds * 1000), Location);
                 }
             }
+        }
+
+        /// <summary>
+        /// JawnTide: when the client last sent a position (with a position report or a key press)
+        /// </summary>
+        private DateTime lastClientPositionTime = DateTime.UtcNow;
+
+        private DateTime nextSilentClientCheck = DateTime.UtcNow;
+
+        /// <summary>
+        /// How far the server's own (physics) copy of the player is from the last position the client reported, squared
+        /// </summary>
+        private float GetServerCopyOffsetSquared()
+        {
+            var copy = PhysicsObj.Position;
+
+            return GetOffsetSquared(copy.ObjCellID, copy.Frame.Origin, Location.Cell, Location.Pos);
+        }
+
+        /// <summary>
+        /// Squared distance between two positions given as cell + position inside the landblock (a landblock is 192 m wide)
+        /// </summary>
+        private static float GetOffsetSquared(uint cellA, Vector3 posA, uint cellB, Vector3 posB)
+        {
+            var dx = posA.X - posB.X;
+            var dy = posA.Y - posB.Y;
+            var dz = posA.Z - posB.Z;
+
+            var blockA = cellA >> 16;
+            var blockB = cellB >> 16;
+
+            if (blockA != blockB)
+            {
+                dx += ((int)(blockA >> 8) - (int)(blockB >> 8)) * 192.0f;
+                dy += ((int)(blockA & 0xFF) - (int)(blockB & 0xFF)) * 192.0f;
+            }
+
+            return dx * dx + dy * dy + dz * dz;
+        }
+
+        /// <summary>
+        /// JawnTide (pk_silent_return_seconds): for a PK the server moves its own copy of the player between the client's
+        /// position reports, from the keys it believes are held or a move-to it started. A client that is really moving
+        /// reports about once a second. If it has been silent for the set time and the server's copy has moved away from
+        /// the last reported position, the server is moving it alone (a key release the client never sent, or a chase the
+        /// client gave up on). Put the copy back where the client is, stop it, and tell other players.
+        /// </summary>
+        private void ReturnCopyOfSilentClient()
+        {
+            // looked at twice a second, not every tick
+            nextSilentClientCheck = DateTime.UtcNow.AddSeconds(0.5);
+
+            var silentFor = (DateTime.UtcNow - lastClientPositionTime).TotalSeconds;
+
+            if (silentFor < 2.0)
+                return;
+
+            var limit = PropertyManager.GetDouble("pk_silent_return_seconds").Item;
+
+            if (limit <= 0.0 || silentFor < Math.Max(limit, 2.0))
+                return;
+
+            if (Teleporting || PKLogout || IsLoggingOut || IsDead || Location == null || PhysicsObj == null || PhysicsObj.CurCell == null || CurrentLandblock == null)
+                return;
+
+            // a cast in progress is left alone (the caster stands still, and stopping the copy would cut the cast's motions)
+            if (MagicState != null && MagicState.IsCasting)
+                return;
+
+            var offsetSq = GetServerCopyOffsetSquared();
+
+            // within 3 metres is not worth touching
+            if (offsetSq < 9.0f)
+                return;
+
+            // not again until the client has had the same time to report
+            nextSilentClientCheck = DateTime.UtcNow.AddSeconds(Math.Max(limit, 2.0));
+
+            log.Warn($"[RESYNC] {Name}: no position from the client for {silentFor:0.0} s and the server's copy had moved {Math.Sqrt(offsetSq):0.0} m on its own, to {PhysicsObj.Position.ACEPosition().ToLOCString()}. Put back at {Location.ToLOCString()}");
+
+            // stop what is moving the copy: a move-to (its pending action fails, as when another action replaces it),
+            // and the keys the server believes are held
+            if (IsPlayerMovingTo2)
+                StopExistingMoveToChains2();
+
+            if (MoveToParams != null)
+                CheckMoveToParams();
+
+            PhysicsObj.MovementManager?.MotionInterpreter?.StopCompletely();
+            PhysicsObj.set_velocity(Vector3.Zero, false);
+
+            CurrentMotionState.SetForwardCommand(MotionCommand.Ready);
+            CurrentMotionState.SetTurnCommand(MotionCommand.Invalid);
+            CurrentMotionState.SetSidestepCommand(MotionCommand.Invalid);
+
+            // back to where the client is
+            PhysicsObj.set_current_pos(Location.PhysPosition());
+
+            // other players were told the same keys are held, so their copies ran off too: no keys held, and the real position
+            var movementData = new MovementData(this);
+            movementData.IsAutonomous = true;
+            movementData.MovementType = MovementType.Invalid;
+            movementData.Invalid = new MovementInvalid(movementData);
+            EnqueueBroadcast(false, new GameMessageUpdateMotion(this, movementData));
+
+            // what other players were last told about this player's movement (so a later run speed change does not resend the old keys)
+            CurrentMovementData = movementData;
+
+            SendUpdatePosition(false, LastContact);
         }
 
         /// <summary>

@@ -62,6 +62,13 @@ namespace ACE.Server.Physics
         public PositionManager PositionManager;
         public bool LastMoveWasAutonomous;
         public bool JumpedThisFrame;
+
+        /// <summary>
+        /// JawnTide: set by the player code just before update_object_server / update_object_server_new when the requested
+        /// position passed the normal checks but this object is more than a landblock away from it.
+        /// The object is then moved straight to the requested position instead of the request being refused.
+        /// </summary>
+        public bool ResyncFarRequest;
         public double UpdateTime;
         public Vector3 Velocity;
         public Vector3 Acceleration;
@@ -1770,6 +1777,10 @@ namespace ACE.Server.Physics
             //UpdatePhysicsInternal((float)quantum, ref offsetFrame);
             if (GetBlockDist(Position, RequestPos) > 1)
             {
+                // JawnTide: the caller moves the object straight to the requested position (set_current_pos)
+                if (ResyncFarRequest)
+                    return true;
+
                 log.Warn($"WARNING: failed transition for {Name} from {Position} to {RequestPos}");
                 return false;
             }
@@ -4326,12 +4337,20 @@ namespace ACE.Server.Physics
 
             var success = true;
 
+            // JawnTide: more than a landblock from the requested position, and the caller said to accept it
+            var farResync = false;
+
             if (!isTeleport)
             {
                 if (GetBlockDist(Position, RequestPos) > 1)
                 {
-                    log.Warn($"WARNING: failed transition for {Name} from {Position} to {RequestPos}");
-                    success = false;
+                    if (ResyncFarRequest)
+                        farResync = true;
+                    else
+                    {
+                        log.Warn($"WARNING: failed transition for {Name} from {Position} to {RequestPos}");
+                        success = false;
+                    }
                 }
 
                 while (deltaTime > PhysicsGlobals.MaxQuantum)
@@ -4352,8 +4371,9 @@ namespace ACE.Server.Physics
 
             RequestPos.ObjCellID = requestCell;
 
-            // JawnTide instancing: moving between copies is a teleport, don't sweep for collisions through the copy being left
-            if (forcePos && success && Position.Variation != RequestPos.Variation)
+            // JawnTide instancing: moving between copies is a teleport, don't sweep for collisions through the copy being left.
+            // The same goes for a far resync: there is nothing sensible to sweep through
+            if (forcePos && success && (Position.Variation != RequestPos.Variation || farResync))
             {
                 set_current_pos(RequestPos);
             }

@@ -1,6 +1,6 @@
 # Jump sync (staff notes)
 
-Five settings, all **off (or at the old value) by default**. With the defaults, movement is handled exactly as before.
+Seven settings, all **off (or at the old value) by default**. With the defaults, movement is handled exactly as before.
 They can be switched in game without a restart (`/modifybool NAME true|false`).
 
 ## Background
@@ -26,6 +26,9 @@ that flag from its own simulation, not from the flag the client sends with every
 | `position_relay_seconds` | Default 1. A position that arrives with a key press or release is passed on to other players at most this often (the client's own once-a-second position report is always passed on). This was a fixed 1 second in ACE, whose own notes say to lower it if players glitch around during fast movement. Try 0.5, then 0.25. Lower means more corrections and more network traffic. |
 | `position_relay_stop` | When a player stops within that limit of their last update, the spot where they stopped was never sent to other players. With this on it is sent once the limit is up (only for a player standing on the ground who is no longer moving). |
 
+| `position_resync` | When a position from a player's client passes the normal checks (against the last position accepted) but the server's own copy of the player is more than a landblock away, the server's copy is moved to the client. Without it the position is refused, nothing re-syncs, and every later position is refused too (log: `failed transition for NAME`) until the player teleports, dies or relogs. Logs `[RESYNC]`. |
+| `pk_silent_return_seconds` | PKs only, 0 = off, try 4. For a PK the server moves its own copy between the client's reports, from the keys it believes are held or a walk-to-target it started. If the client has sent no position for this many seconds and the copy has moved more than 3 m from the last reported position, the copy is put back there and stopped, and other players are told (no keys held, real position). Logs `[RESYNC]`. |
+
 A position in the jump packet is only used if it is in the same or a neighbouring landblock, within the normal
 position-update distance of where the server has the player, and passes the same movement check as any other position.
 
@@ -46,3 +49,17 @@ Summary of the last 24 hours (Linux):
 ```
 docker logs --since 24h ace-server 2>&1 | grep -F "[JUMPSYNC]" | awk '{ n++; for (i = 1; i <= NF; i++) { p = index($i, "="); if (p > 0) v[substr($i, 1, p - 1)] = substr($i, p + 1) + 0 } if (v["pk"] == 1) pk++; if (v["clientStart"] == 1) cs++; if (v["startDist"] >= 0) { m++; sd += v["startDist"]; if (v["startDist"] > 1) s1++; if (v["startDist"] > 3) s3++; if (v["startDeg"] > 10) d10++; if (v["startDeg"] > 30) d30++; if (v["startAlong"] < -1) old++ } ld += v["landDist"]; if (v["landDist"] > 1) l1++; if (v["landDist"] > 3) l3++; if (v["passedOnGrounded"] == 0) ng++ } END { if (n == 0) { print "No [JUMPSYNC] lines found. Is jump_sync_log on?"; exit } mm = m; if (m == 0) m = 1; printf "Jumps logged: %d (PK: %d, with jump_use_client_start on: %d, packets with a position: %d)\n", n, pk, cs, mm; printf "TAKE-OFF  server estimate off by more than 1 m: %.0f%%   more than 3 m: %.0f%%   average: %.2f m\n", 100 * s1 / m, 100 * s3 / m, sd / m; printf "TAKE-OFF  server facing off by more than 10 degrees: %.0f%%   more than 30 degrees: %.0f%%\n", 100 * d10 / m, 100 * d30 / m; printf "TAKE-OFF  packet position older than the server estimate (should be near 0%%): %.0f%%\n", 100 * old / m; printf "LANDING   server estimate off by more than 1 m: %.0f%%   more than 3 m: %.0f%%   average: %.2f m\n", 100 * l1 / n, 100 * l3 / n, ld / n; printf "LANDING   not passed on to other players as on-ground: %.0f%%\n", 100 * ng / n }'
 ```
+
+## Server copy away from the client (found 2026-12-01)
+
+Live log, 24 hours: 1,609 `failed transition for` lines from two players. One was refused 1,464 times over 70 minutes, the
+other 145 times in 61 seconds, with the server's copy 2 to 3 landblocks from the client. While that lasts other players get no
+position updates for that player, and melee range and spell aim use the server's copy.
+
+How the copy gets away: the client stops while the server keeps moving its copy. ACE's notes list client quirks where a key
+release is never sent (see `ClearRawState`), and the PK walk-to-target (`CreateMoveToChain2`) has no time limit (the non-PK
+one gives up after 15 seconds). `pk_silent_return_seconds` stops the copy getting away, `position_resync` recovers if it did.
+
+Who is being refused right now (Linux): `docker logs --since 5m ace-server 2>&1 | grep -o "failed transition for .* from 0x" | sed "s/failed transition for //; s/ from 0x//" | sort | uniq -c`
+
+Resyncs in the last 24 hours (Linux): `docker logs --since 24h ace-server 2>&1 | grep -F "[RESYNC]" | tail -40`

@@ -315,6 +315,8 @@ namespace ACE.Server.WorldObjects
             RequestedLocation = pos;
             RequestedLocationBroadcast = broadcast;
             RequestedLocationContact = contact;
+
+            lastClientPositionTime = DateTime.UtcNow;
         }
 
         public MotionCommand LastSoulEmote;
