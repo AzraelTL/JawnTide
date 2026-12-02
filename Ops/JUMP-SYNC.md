@@ -1,6 +1,6 @@
 # Jump sync (staff notes)
 
-Three settings, all **off by default**. With all three off a jump is handled exactly as before.
+Five settings, all **off (or at the old value) by default**. With the defaults, movement is handled exactly as before.
 They can be switched in game without a restart (`/modifybool NAME true|false`).
 
 ## Background
@@ -22,6 +22,9 @@ that flag from its own simulation, not from the flag the client sends with every
 | `jump_use_client_start` | The jump starts from the spot and facing in the jump packet. The server faces the player that way at once (so the jump direction sent to other players is the real one) and applies the take-off spot on the next physics tick, like any other position from the client. |
 | `position_use_client_contact` | Positions passed on to other players carry the moving player's own on-ground flag (from its position and movement packets) instead of the server simulation's. A landing is then never ignored by other clients, and a mid-air position is never treated as a landing. Experimental: watch two characters side by side before leaving it on. |
 | `jump_sync_log` | Writes one `[JUMPSYNC]` line to the server log per jump, when the client reports its landing. For measuring; leave off normally. |
+
+| `position_relay_seconds` | Default 1. A position that arrives with a key press or release is passed on to other players at most this often (the client's own once-a-second position report is always passed on). This was a fixed 1 second in ACE, whose own notes say to lower it if players glitch around during fast movement. Try 0.5, then 0.25. Lower means more corrections and more network traffic. |
+| `position_relay_stop` | When a player stops within that limit of their last update, the spot where they stopped was never sent to other players. With this on it is sent once the limit is up (only for a player standing on the ground who is no longer moving). |
 
 A position in the jump packet is only used if it is in the same or a neighbouring landblock, within the normal
 position-update distance of where the server has the player, and passes the same movement check as any other position.

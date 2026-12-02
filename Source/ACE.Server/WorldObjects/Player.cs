@@ -1079,6 +1079,9 @@ namespace ACE.Server.WorldObjects
 
         public void HandleActionJump(JumpPack jump)
         {
+            // a position held back before this jump is not passed on later: the player is in the air now
+            positionRelayPending = false;
+
             // JawnTide: where the client says it left the ground, and which way it faced.
             // Only looked at when one of the two settings is on; with both off a jump is handled exactly as before
             var jumpUseClientStart = PropertyManager.GetBool("jump_use_client_start").Item;

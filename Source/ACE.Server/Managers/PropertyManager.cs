@@ -651,6 +651,7 @@ namespace ACE.Server.Managers
                 ("jump_cancels_melee", new Property<bool>(false, "cancels melee attacks when the target is jumping")),
                 ("jump_use_client_start", new Property<bool>(false, "JawnTide: a jump starts from the spot and facing the client sends in its jump packet, instead of the server's own estimate of where the player is")),
                 ("position_use_client_contact", new Property<bool>(false, "JawnTide: position updates passed on to other players carry the moving player's own on-ground flag instead of the server simulation's, so a landing is not ignored by other clients")),
+                ("position_relay_stop", new Property<bool>(false, "JawnTide: when a position that arrived with a key press was held back by position_relay_seconds, the player's latest position is passed on once that time is up, so other players get the spot where someone stopped")),
                 ("jump_sync_log", new Property<bool>(false, "JawnTide: writes one [JUMPSYNC] line to the server log per player jump (how far the server's estimate was from the client at take-off and at landing). For measuring, leave off normally")),
                 ("vendor_disable_resell", new Property<bool>(false, "disables all vendor reselling of items bought from players; i.e. all items a players sells to a vendor are destroyed")),
                 ("turnto_use_heading_stealth", new Property<bool>(false, "If TRUE, uses TurnToHeading (0x09) instead of TurnToObject (0x08) to prevent war detect plugins from detecting target ID (preserves visual, hides target info)")),
@@ -1017,6 +1018,7 @@ namespace ACE.Server.Managers
                 ("bounty_weight_maxstack_scale", new Property<double>(0.2, "bounty weight max stack scale tuning this is used to apply an effective max stack")),
                 ("bounty_npc_use_cooldown_seconds", new Property<double>(3.0, "the cooldown in seconds between bounty npc usage")),
                 ("recent_teleport_threshold", new Property<double>(3.0, "the number of seconds after materializing that a player can teleport again")),
+                ("position_relay_seconds", new Property<double>(1.0, "JawnTide: least seconds between passing a player's position on to other players when it arrives with a key press or release (the once-a-second position report is always passed on). 1 = as before. Lower = other players are corrected more often during fast movement, at the cost of more network traffic")),
 
                 // Open-world PK economy
                 ("pvp_xp_modifier", new Property<double>(1.0, "JawnTide: scales all PvP XP: arena rewards, PK quest XP rewards and open-world PK kill XP (0.5 = half). Applied on top of xp_modifier and quest_xp_modifier")),

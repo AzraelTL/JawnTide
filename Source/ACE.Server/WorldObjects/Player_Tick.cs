@@ -339,6 +339,9 @@ namespace ACE.Server.WorldObjects
                     RequestedLocation = null;
                 }
 
+                if (positionRelayPending)
+                    RelayHeldPosition();
+
                 if (FastTick && PhysicsObj.IsMovingOrAnimating || PhysicsObj.Velocity != Vector3.Zero)
                 {
                     UpdatePlayerPhysics();
@@ -434,6 +437,55 @@ namespace ACE.Server.WorldObjects
         /// If you wish for players to glitch around less during powerslides, lower this value
         /// </summary>
         public static TimeSpan MoveToState_UpdatePosition_Threshold = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        /// JawnTide: the limit above as a setting (position_relay_seconds, default 1 second)
+        /// </summary>
+        private static TimeSpan GetPositionRelayInterval()
+        {
+            var seconds = PropertyManager.GetDouble("position_relay_seconds", MoveToState_UpdatePosition_Threshold.TotalSeconds).Item;
+
+            if (double.IsNaN(seconds) || seconds < 0.05)
+                seconds = 0.05;
+            else if (seconds > 5.0)
+                seconds = 5.0;
+
+            return TimeSpan.FromSeconds(seconds);
+        }
+
+        /// <summary>
+        /// JawnTide: a position from the client was held back by the limit above and nothing newer has been passed on since
+        /// </summary>
+        private bool positionRelayPending;
+
+        /// <summary>
+        /// JawnTide (position_relay_stop): once the limit allows, passes on the latest position of a player whose last
+        /// position was held back. Without this, other players are never sent the spot where someone stopped
+        /// if they stopped within the limit of their last update.
+        /// </summary>
+        private void RelayHeldPosition()
+        {
+            if (DateTime.UtcNow - LastUpdatePosition < GetPositionRelayInterval())
+                return;
+
+            positionRelayPending = false;
+
+            if (!PropertyManager.GetBool("position_relay_stop").Item || Teleporting || PKLogout)
+                return;
+
+            // only for a player on the ground: other clients ignore a position in the air
+            if (IsJumping || !LastContact)
+                return;
+
+            // only for a player who has stopped. For one still moving the held position is already behind them,
+            // and their next position report corrects other players anyway
+            var rawState = CurrentMoveToState?.RawMotionState;
+
+            if (rawState == null || (rawState.Flags & (RawMotionFlags.ForwardCommand | RawMotionFlags.SideStepCommand)) != 0)
+                return;
+
+            SendUpdatePosition();
+        }
 
         /// <summary>
         /// Used by physics engine to actually update a player position
@@ -669,12 +721,21 @@ namespace ACE.Server.WorldObjects
                 if (clientContact.HasValue && !forceUpdate && PropertyManager.GetBool("position_use_client_contact").Item)
                     grounded = clientContact;
 
-                var passedOn = RequestedLocationBroadcast || DateTime.UtcNow - LastUpdatePosition >= MoveToState_UpdatePosition_Threshold;
+                var passedOn = RequestedLocationBroadcast || DateTime.UtcNow - LastUpdatePosition >= GetPositionRelayInterval();
 
                 if (passedOn)
+                {
                     SendUpdatePosition(false, grounded);
+
+                    positionRelayPending = false;
+                }
                 else
+                {
                     Session.Network.EnqueueSend(new GameMessageUpdatePosition(this, false, grounded));
+
+                    // held back by the limit; see RelayHeldPosition
+                    positionRelayPending = !forceUpdate && clientContact.HasValue;
+                }
 
                 if (jumpSyncLanding)
                 {
