@@ -474,6 +474,11 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public bool RequestedLocationBroadcast { get; set; }
 
+        /// <summary>
+        /// JawnTide: the on-ground flag the client sent with RequestedLocation (null if it didn't come with one)
+        /// </summary>
+        public bool? RequestedLocationContact { get; set; }
+
         ////// Logical Game Data
         public ContainerType ContainerType
         {

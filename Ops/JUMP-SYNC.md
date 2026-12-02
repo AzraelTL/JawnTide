@@ -1,0 +1,45 @@
+# Jump sync (staff notes)
+
+Three settings, all **off by default**. With all three off a jump is handled exactly as before.
+They can be switched in game without a restart (`/modifybool NAME true|false`).
+
+## Background
+
+When a client jumps it sends a jump packet: jump power, velocity (relative to the way the character faces),
+**the position and facing it left the ground from**, and 4 sequence numbers. ACE never read the position: it read the
+sequence numbers from where the position starts and ignored the rest. So the server started every jump from its own
+estimate of where the player was and which way they faced, and sent that direction to everyone nearby.
+The server's estimate drifts from the client between position updates (about one a second), most of all during fast
+turning and sliding.
+
+Other clients only correct a player's spot from a position update that is flagged "on the ground". The server sets
+that flag from its own simulation, not from the flag the client sends with every position.
+
+## Settings
+
+| Setting | What it does |
+|---|---|
+| `jump_use_client_start` | The jump starts from the spot and facing in the jump packet. The server faces the player that way at once (so the jump direction sent to other players is the real one) and applies the take-off spot on the next physics tick, like any other position from the client. |
+| `position_use_client_contact` | Positions passed on to other players carry the moving player's own on-ground flag (from its position and movement packets) instead of the server simulation's. A landing is then never ignored by other clients, and a mid-air position is never treated as a landing. Experimental: watch two characters side by side before leaving it on. |
+| `jump_sync_log` | Writes one `[JUMPSYNC]` line to the server log per jump, when the client reports its landing. For measuring; leave off normally. |
+
+A position in the jump packet is only used if it is in the same or a neighbouring landblock, within the normal
+position-update distance of where the server has the player, and passes the same movement check as any other position.
+
+## Reading a [JUMPSYNC] line
+
+`startDist` metres between the server's estimate and the client at take-off (-1 = the packet had no usable position).
+`startAlong` the same, measured along the direction of travel: a small positive number is normal (the client is ahead of
+the server by its ping); clearly negative would mean the packet's position is older than the server's.
+`startDeg` degrees between the server's facing and the client's at take-off.
+`air` seconds in the air. `landDist` metres between the server's simulation and the client's landing spot
+(up to about 0.3 m of this is one physics tick of movement).
+`serverLanded` 1 if the server's simulation had already landed when the client's landing arrived.
+`passedOn` 1 if the landing was sent to other players, `passedOnGrounded` 1 if it was flagged on-ground (0 = other clients ignore it).
+`clientStart` 1 if `jump_use_client_start` was on for that jump. `pk` 1 for a PK (full server simulation).
+
+Summary of the last 24 hours (Linux):
+
+```
+docker logs --since 24h ace-server 2>&1 | grep -F "[JUMPSYNC]" | awk '{ n++; for (i = 1; i <= NF; i++) { p = index($i, "="); if (p > 0) v[substr($i, 1, p - 1)] = substr($i, p + 1) + 0 } if (v["pk"] == 1) pk++; if (v["clientStart"] == 1) cs++; if (v["startDist"] >= 0) { m++; sd += v["startDist"]; if (v["startDist"] > 1) s1++; if (v["startDist"] > 3) s3++; if (v["startDeg"] > 10) d10++; if (v["startDeg"] > 30) d30++; if (v["startAlong"] < -1) old++ } ld += v["landDist"]; if (v["landDist"] > 1) l1++; if (v["landDist"] > 3) l3++; if (v["passedOnGrounded"] == 0) ng++ } END { if (n == 0) { print "No [JUMPSYNC] lines found. Is jump_sync_log on?"; exit } mm = m; if (m == 0) m = 1; printf "Jumps logged: %d (PK: %d, with jump_use_client_start on: %d, packets with a position: %d)\n", n, pk, cs, mm; printf "TAKE-OFF  server estimate off by more than 1 m: %.0f%%   more than 3 m: %.0f%%   average: %.2f m\n", 100 * s1 / m, 100 * s3 / m, sd / m; printf "TAKE-OFF  server facing off by more than 10 degrees: %.0f%%   more than 30 degrees: %.0f%%\n", 100 * d10 / m, 100 * d30 / m; printf "TAKE-OFF  packet position older than the server estimate (should be near 0%%): %.0f%%\n", 100 * old / m; printf "LANDING   server estimate off by more than 1 m: %.0f%%   more than 3 m: %.0f%%   average: %.2f m\n", 100 * l1 / n, 100 * l3 / n, ld / n; printf "LANDING   not passed on to other players as on-ground: %.0f%%\n", 100 * ng / n }'
+```

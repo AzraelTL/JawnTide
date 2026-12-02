@@ -30,7 +30,7 @@ namespace ACE.Server.Network.GameAction.Actions
             session.Player.LastMoveToState = moveToState;
 
             if (!session.Player.Teleporting)
-                session.Player.SetRequestedLocation(moveToState.Position, false);
+                session.Player.SetRequestedLocation(moveToState.Position, false, moveToState.Contact);
 
             //if (!moveToState.StandingLongJump)
                 session.Player.BroadcastMovement(moveToState);

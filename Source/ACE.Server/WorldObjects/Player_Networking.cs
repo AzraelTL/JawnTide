@@ -309,10 +309,12 @@ namespace ACE.Server.WorldObjects
         /// <summary>
         /// Records where the client thinks we are, for use by physics engine later
         /// </summary>
-        public void SetRequestedLocation(Position pos, bool broadcast = true)
+        /// <param name="contact">JawnTide: the on-ground flag the client sent with this position, if it sent one</param>
+        public void SetRequestedLocation(Position pos, bool broadcast = true, bool? contact = null)
         {
             RequestedLocation = pos;
             RequestedLocationBroadcast = broadcast;
+            RequestedLocationContact = contact;
         }
 
         public MotionCommand LastSoulEmote;

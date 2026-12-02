@@ -33,9 +33,16 @@ namespace ACE.Server.Network.Structure
 
         public PositionPack() { }
 
-        public PositionPack(WorldObject wo, bool adminMove = false)
+        /// <summary>
+        /// JawnTide: when set, the on-ground flag sent with this position (instead of the server simulation's own state).
+        /// Used for a position a player's client reported, which comes with the client's own on-ground flag.
+        /// </summary>
+        public bool? Grounded;
+
+        public PositionPack(WorldObject wo, bool adminMove = false, bool? grounded = null)
         {
             WorldObject = wo;
+            Grounded = grounded;
 
             Origin = new Origin(wo.Location.Cell, wo.Location.Pos);
             Rotation = wo.Location.Rotation;
@@ -69,7 +76,12 @@ namespace ACE.Server.Network.Structure
             if (PlacementID != null)
                 flags |= PositionFlags.HasPlacementID;
 
-            if (WorldObject.PhysicsObj != null && (WorldObject.PhysicsObj.TransientState & TransientStateFlags.OnWalkable) != 0)
+            if (Grounded.HasValue)
+            {
+                if (Grounded.Value)
+                    flags |= PositionFlags.IsGrounded;
+            }
+            else if (WorldObject.PhysicsObj != null && (WorldObject.PhysicsObj.TransientState & TransientStateFlags.OnWalkable) != 0)
                 flags |= PositionFlags.IsGrounded;
 
             if (Rotation.W == 0.0f)

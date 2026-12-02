@@ -8,13 +8,13 @@ namespace ACE.Server.Network.GameMessages.Messages
     {
         public PositionPack PositionPack;
 
-        public GameMessageUpdatePosition(WorldObject worldObject, bool adminMove = false)
+        public GameMessageUpdatePosition(WorldObject worldObject, bool adminMove = false, bool? grounded = null)
             : base(GameMessageOpcode.UpdatePosition, GameMessageGroup.SmartboxQueue, 68) // 68 is the max seen in retail pcaps
         {
             //Console.WriteLine($"Sending UpdatePosition for {worldObject.Name}");
 
             // todo: avoid create intermediate object
-            PositionPack = new PositionPack(worldObject, adminMove);
+            PositionPack = new PositionPack(worldObject, adminMove, grounded);
 
             Writer.WriteGuid(worldObject.Guid);
             Writer.Write(PositionPack);

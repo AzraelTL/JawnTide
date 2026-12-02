@@ -427,11 +427,12 @@ namespace ACE.Server.WorldObjects
         /// Broadcast position updates to players within range
         /// </summary>
         /// <param name="adminMove">only used if admin is teleporting a non-player object</param>
-        public void SendUpdatePosition(bool adminMove = false)
+        /// <param name="grounded">JawnTide: when set, the on-ground flag to send instead of the server simulation's own state</param>
+        public void SendUpdatePosition(bool adminMove = false, bool? grounded = null)
         {
             //Console.WriteLine($"{Name}.SendUpdatePosition({Location.ToLOCString()})");
 
-            EnqueueBroadcast(new GameMessageUpdatePosition(this, adminMove));
+            EnqueueBroadcast(new GameMessageUpdatePosition(this, adminMove, grounded));
 
             LastUpdatePosition = DateTime.UtcNow;
         }

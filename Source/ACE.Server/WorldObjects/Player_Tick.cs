@@ -335,7 +335,7 @@ namespace ACE.Server.WorldObjects
                 // update position through physics engine
                 if (RequestedLocation != null)
                 {
-                    landblockUpdate = UpdatePlayerPosition(RequestedLocation);
+                    landblockUpdate = UpdatePlayerPosition(RequestedLocation, false, RequestedLocationContact);
                     RequestedLocation = null;
                 }
 
@@ -440,8 +440,9 @@ namespace ACE.Server.WorldObjects
         /// Automatically notifies clients of updated position
         /// </summary>
         /// <param name="newPosition">The new position being requested, before verification through physics engine</param>
+        /// <param name="clientContact">JawnTide: the on-ground flag the client sent with this position, if it came from the client with one</param>
         /// <returns>TRUE if object moves to a different landblock</returns>
-        public bool UpdatePlayerPosition(ACE.Entity.Position newPosition, bool forceUpdate = false)
+        public bool UpdatePlayerPosition(ACE.Entity.Position newPosition, bool forceUpdate = false, bool? clientContact = null)
         {
             //Console.WriteLine($"{Name}.UpdatePlayerPhysics({newPosition}, {forceUpdate}, {Teleporting})");
             bool verifyContact = false;
@@ -460,6 +461,11 @@ namespace ACE.Server.WorldObjects
                 log.Error($"{Name}.UpdatePlayerPosition() - movement pre-validation failed from {Location} to {newPosition}");
                 return false;
             }
+
+            // JawnTide jump sync measuring: the first on-ground position the client reports after a jump is its landing.
+            // Note where the server's own simulation has the player before this position replaces it
+            var jumpSyncLanding = jumpSyncTracking && !forceUpdate && clientContact == true && PhysicsObj != null;
+            var jumpSyncServerPosition = jumpSyncLanding ? PhysicsObj.Position.ACEPosition() : null;
 
             try
             {
@@ -656,10 +662,27 @@ namespace ACE.Server.WorldObjects
                 if (RecordCast.Enabled)
                     RecordCast.Log($"CurPos: {Location.ToLOCString()}");
 
-                if (RequestedLocationBroadcast || DateTime.UtcNow - LastUpdatePosition >= MoveToState_UpdatePosition_Threshold)
-                    SendUpdatePosition();
+                // JawnTide: a position that came from the client can be passed on with the client's own on-ground flag.
+                // Other clients ignore a position update that is not flagged on-ground
+                bool? grounded = null;
+
+                if (clientContact.HasValue && !forceUpdate && PropertyManager.GetBool("position_use_client_contact").Item)
+                    grounded = clientContact;
+
+                var passedOn = RequestedLocationBroadcast || DateTime.UtcNow - LastUpdatePosition >= MoveToState_UpdatePosition_Threshold;
+
+                if (passedOn)
+                    SendUpdatePosition(false, grounded);
                 else
-                    Session.Network.EnqueueSend(new GameMessageUpdatePosition(this));
+                    Session.Network.EnqueueSend(new GameMessageUpdatePosition(this, false, grounded));
+
+                if (jumpSyncLanding)
+                {
+                    // has the server's own simulation landed yet? Without the setting above, this is the flag other clients get
+                    var serverLanded = PhysicsObj.TransientState.HasFlag(TransientStateFlags.OnWalkable);
+
+                    LogJumpSync(jumpSyncServerPosition, serverLanded, passedOn, grounded ?? serverLanded);
+                }
 
                 if (!InUpdate)
                     LandblockManager.RelocateObjectForPhysics(this, true);
@@ -678,6 +701,26 @@ namespace ACE.Server.WorldObjects
                         log.DebugFormat("[PERFORMANCE][PHYSICS] {0}:{1} took {2:N1} ms to process UpdatePlayerPosition() at loc: {3}", Guid, Name, (elapsedSeconds * 1000), Location);
                 }
             }
+        }
+
+        /// <summary>
+        /// JawnTide jump sync measuring (jump_sync_log): one line per jump, written when the client reports its landing.
+        /// start = how far the server's estimate was from the client at take-off, landing = the same at landing
+        /// </summary>
+        private void LogJumpSync(ACE.Entity.Position serverPosition, bool serverLanded, bool passedOn, bool passedOnGrounded)
+        {
+            jumpSyncTracking = false;
+
+            var airTime = (DateTime.UtcNow - LastJumpTime).TotalSeconds;
+
+            // a landing that comes long after the jump isn't that jump's landing (teleport, death, ...)
+            if (airTime > 15.0 || serverPosition == null)
+                return;
+
+            var landingDistance = serverPosition.DistanceTo(Location);
+
+            log.Info($"[JUMPSYNC] name=\"{Name}\" startDist={jumpSyncStartDistance:0.00} startAlong={jumpSyncStartAlong:0.00} startDeg={jumpSyncStartDegrees:0.0} air={airTime:0.00} landDist={landingDistance:0.00}"
+                + $" serverLanded={(serverLanded ? 1 : 0)} passedOn={(passedOn ? 1 : 0)} passedOnGrounded={(passedOnGrounded ? 1 : 0)} clientStart={(jumpSyncUsedClientStart ? 1 : 0)} pk={(FastTick ? 1 : 0)}");
         }
 
         public bool HasAnyMovement()

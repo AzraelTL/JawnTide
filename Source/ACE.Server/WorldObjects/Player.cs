@@ -67,6 +67,13 @@ namespace ACE.Server.WorldObjects
 
         public DateTime LastJumpTime;
 
+        // JawnTide jump sync measuring (jump_sync_log): filled in at take-off, logged at the first on-ground position after it
+        private bool jumpSyncTracking;
+        private bool jumpSyncUsedClientStart;
+        private float jumpSyncStartDistance;    // metres between the server's estimate and the client at take-off, -1 = unknown
+        private float jumpSyncStartDegrees;     // degrees between the server's facing and the client's at take-off, -1 = unknown
+        private float jumpSyncStartAlong;       // how far the client is ahead (+) of or behind (-) the server's estimate, along the direction it is travelling
+
         public ACE.Entity.Position LastGroundPos;
         public ACE.Entity.Position SnapPos;
 
@@ -1027,8 +1034,100 @@ namespace ACE.Server.WorldObjects
             }
         }
 
+        /// <summary>
+        /// JawnTide: the position the client sent with its jump (where it left the ground and which way it faced),
+        /// or null if there is none or it is not next to where the server has the player
+        /// </summary>
+        private ACE.Entity.Position GetJumpStartPosition(JumpPack jump)
+        {
+            var position = jump.Position;
+
+            if (position == null || Teleporting || Location == null || PhysicsObj == null)
+                return null;
+
+            // JawnTide instancing: client positions are always in the copy the player is in
+            position.Variation = Location.Variation;
+
+            // same checks a normal position update has to pass
+            if (PhysicsObj.GetBlockDist(Location.Cell, position.Cell) > 1)
+                return null;
+
+            if (Location.SquaredDistanceTo(position) > MaxSpeedSq)
+                return null;
+
+            if (!ValidateMovement(position))
+                return null;
+
+            return position;
+        }
+
+        /// <summary>
+        /// Degrees (0-180) between the directions two rotations face
+        /// </summary>
+        private static float GetFacingDifference(Quaternion a, Quaternion b)
+        {
+            var facingA = Vector3.Transform(Vector3.UnitY, a);
+            var facingB = Vector3.Transform(Vector3.UnitY, b);
+
+            var degrees = Math.Abs(Math.Atan2(facingA.Y, facingA.X) - Math.Atan2(facingB.Y, facingB.X)) * 180.0 / Math.PI;
+
+            if (degrees > 180.0)
+                degrees = 360.0 - degrees;
+
+            return (float)degrees;
+        }
+
         public void HandleActionJump(JumpPack jump)
         {
+            // JawnTide: where the client says it left the ground, and which way it faced.
+            // Only looked at when one of the two settings is on; with both off a jump is handled exactly as before
+            var jumpUseClientStart = PropertyManager.GetBool("jump_use_client_start").Item;
+
+            jumpSyncTracking = PropertyManager.GetBool("jump_sync_log").Item;
+
+            var clientStart = jumpUseClientStart || jumpSyncTracking ? GetJumpStartPosition(jump) : null;
+            var useClientStart = clientStart != null && jumpUseClientStart;
+
+            if (jumpSyncTracking)
+            {
+                // how far off the server's own estimate is, measured before anything below changes it
+                jumpSyncUsedClientStart = useClientStart;
+                jumpSyncStartDistance = -1.0f;
+                jumpSyncStartDegrees = -1.0f;
+                jumpSyncStartAlong = 0.0f;
+
+                if (clientStart != null)
+                {
+                    var serverPosition = PhysicsObj.Position.ACEPosition();
+
+                    jumpSyncStartDistance = serverPosition.DistanceTo(clientStart);
+                    jumpSyncStartDegrees = GetFacingDifference(PhysicsObj.Position.Frame.Orientation, clientStart.Rotation);
+
+                    // the direction the client is travelling over the ground (the packet's velocity is relative to its facing)
+                    var travel = Vector3.Transform(new Vector3(jump.Velocity.X, jump.Velocity.Y, 0.0f), clientStart.Rotation);
+
+                    if (travel.LengthSquared() > 0.01f)
+                        jumpSyncStartAlong = Vector3.Dot(serverPosition.GetOffset(clientStart), Vector3.Normalize(travel));
+                }
+            }
+
+            if (useClientStart)
+            {
+                // face the way the client faces, so the jump below goes in the direction the client is going
+                PhysicsObj.Position.Frame.Orientation = clientStart.Rotation;
+
+                // the take-off spot is applied on the next physics tick like any other position from the client.
+                // It is newer than a position still waiting, and the player is in the air from here on
+                SetRequestedLocation(clientStart, false, false);
+
+                LastGroundPos = clientStart;
+            }
+            else if (RequestedLocation != null)
+            {
+                // a position still waiting was sent before this jump; by the time it is passed on the player is in the air
+                RequestedLocationContact = false;
+            }
+
             StartJump = new ACE.Entity.Position(Location);
             //Console.WriteLine($"JumpPack: Velocity: {jump.Velocity}, Extent: {jump.Extent}");
 

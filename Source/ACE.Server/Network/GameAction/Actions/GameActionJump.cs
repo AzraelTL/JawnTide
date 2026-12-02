@@ -7,10 +7,8 @@ namespace ACE.Server.Network.GameAction.Actions
         [GameAction(GameActionType.Jump)]
         public static void Handle(ClientMessage message, Session session)
         {
+            // the whole packet is the JumpPack (extent, velocity, position, sequences)
             var jumpPack = new JumpPack(message.Payload);
-
-            var objectGuid = message.Payload.ReadUInt32();
-            var spellId = message.Payload.ReadUInt32();
 
             session.Player.HandleActionJump(jumpPack);
 

@@ -31,7 +31,7 @@ namespace ACE.Server.Network.GameAction.Actions
                 session.Player.LastGroundPos = position;
 
             if (!session.Player.Teleporting)
-                session.Player.SetRequestedLocation(position);
+                session.Player.SetRequestedLocation(position, true, session.Player.LastContact);
 
             message.Payload.Align();
         }
