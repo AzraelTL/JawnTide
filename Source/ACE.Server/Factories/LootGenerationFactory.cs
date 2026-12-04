@@ -1035,11 +1035,12 @@ namespace ACE.Server.Factories
 
                 case TreasureItemType_Orig.Armor:
 
+                    // JawnTide: Skeletal Rynshay is an armor type of its own in loot (skeletal_rynshay_loot_chance)
+                    if (SkeletalRynshayLoot.TryRoll(treasureDeath, treasureRoll))
+                        break;
+
                     treasureRoll.ArmorType = ArmorTypeChance.Roll(treasureDeath.Tier);
                     treasureRoll.Wcid = ArmorWcids.Roll(treasureDeath, ref treasureRoll.ArmorType);
-
-                    // JawnTide: a single-slot platemail drop can come out as a Skeletal Rynshay piece instead (skeletal_rynshay_loot_chance)
-                    SkeletalRynshayLoot.TrySwap(treasureRoll);
                     break;
 
                 case TreasureItemType_Orig.Clothing:

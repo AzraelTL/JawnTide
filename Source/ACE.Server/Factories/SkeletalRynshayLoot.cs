@@ -2,8 +2,7 @@ using System;
 
 using ACE.Common;
 using ACE.Database;
-using ACE.Entity.Enum;
-using ACE.Entity.Enum.Properties;
+using ACE.Database.Models.World;
 using ACE.Server.Factories.Entity;
 using ACE.Server.Factories.Enum;
 using ACE.Server.Managers;
@@ -11,9 +10,9 @@ using ACE.Server.Managers;
 namespace ACE.Server.Factories
 {
     /// <summary>
-    /// JawnTide: the Skeletal Rynshay armor pieces in random loot.
-    /// A platemail-class drop that covers one slot can be swapped for the Skeletal Rynshay piece of that slot.
-    /// The piece is a copy of the platemail piece with another look, and it is rolled as platemail from there on
+    /// JawnTide: Skeletal Rynshay armor in random loot, as an armor type of its own.
+    /// When loot rolls a piece of armor, there is a chance it is a Skeletal Rynshay piece (any of the nine slots, any colour).
+    /// No other armor type is singled out to make room for it. Its stats are rolled the way platemail's are
     /// </summary>
     public static class SkeletalRynshayLoot
     {
@@ -24,53 +23,33 @@ namespace ACE.Server.Factories
 
         public const int Colours = 5;
 
-        // in the order of the pieces: helm, breastplate, girth, pauldrons, bracers, gauntlets, tassets, greaves, sollerets
-        private static readonly EquipMask[] Slots =
-        {
-            EquipMask.HeadWear, EquipMask.ChestArmor, EquipMask.AbdomenArmor, EquipMask.UpperArmArmor, EquipMask.LowerArmArmor,
-            EquipMask.HandWear, EquipMask.UpperLegArmor, EquipMask.LowerLegArmor, EquipMask.FootWear
-        };
+        /// <summary>
+        /// Helm, breastplate, girth, pauldrons, bracers, gauntlets, tassets, greaves, sollerets
+        /// </summary>
+        public const int Slots = 9;
 
-        public static void TrySwap(TreasureRoll roll)
+        public static bool TryRoll(TreasureDeath treasureDeath, TreasureRoll roll)
         {
             var chance = PropertyManager.GetDouble("skeletal_rynshay_loot_chance").Item;
 
-            if (chance <= 0.0)
-                return;
-
-            switch (roll.ArmorType)
-            {
-                case TreasureArmorType.Platemail:
-                case TreasureArmorType.Scalemail:
-                case TreasureArmorType.Yoroi:
-                case TreasureArmorType.Diforsa:
-                    break;
-
-                default:
-                    return;
-            }
-
-            var weenie = DatabaseManager.World.GetCachedWeenie((uint)roll.Wcid);
-
-            if (weenie == null || weenie.PropertiesInt == null || !weenie.PropertiesInt.TryGetValue(PropertyInt.ValidLocations, out var locations))
-                return;
-
-            var slot = Array.IndexOf(Slots, (EquipMask)locations);
-
-            if (slot < 0)
-                return;     // a shield, or a piece that covers more than one slot
+            if (chance <= 0.0 || treasureDeath.Tier < PropertyManager.GetLong("skeletal_rynshay_loot_min_tier").Item)
+                return false;
 
             if (ThreadSafeRandom.Next(0.0f, 1.0f) >= chance)
-                return;
+                return false;
 
-            var wcid = FirstWcid + (uint)ThreadSafeRandom.Next(0, Colours - 1) * 10 + (uint)slot;
+            var wcid = FirstWcid + (uint)ThreadSafeRandom.Next(0, Colours - 1) * 10 + (uint)ThreadSafeRandom.Next(0, Slots - 1);
 
-            // not there (content not imported): leave the drop as it was
+            // not there (content not imported): roll armor as usual
             if (DatabaseManager.World.GetCachedWeenie(wcid) == null)
-                return;
+                return false;
 
             roll.Wcid = (ACE.Server.Factories.Enum.WeenieClassName)wcid;
+
+            // the stats are rolled as platemail's are
             roll.ArmorType = TreasureArmorType.Platemail;
+
+            return true;
         }
     }
 }
