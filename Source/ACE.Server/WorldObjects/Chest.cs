@@ -105,6 +105,19 @@ namespace ACE.Server.WorldObjects
             // JawnTide: @bypass opens any chest: locked, quest-gated or someone else's loot window
             var bypass = player.AdminBypass;
 
+            // A client that uses a chest while it still believes the chest is locked opens it without showing what is inside
+            // (the client bug fix_chest_missing_inventory_window is about). So the first use only unlocks the chest, the way a
+            // key does, and the next use opens it. It locks again when it resets, like any other chest
+            if (IsLocked && bypass)
+            {
+                IsLocked = false;
+                LastUnlocker = player.Guid.Full;
+                EnqueueBroadcast(new GameMessagePublicUpdatePropertyBool(this, PropertyBool.Locked, IsLocked), new GameMessageSound(Guid, Sound.LockSuccess, 1.0f));
+
+                player.SendTransientError($"Bypass: the {Name} is unlocked. Use it again to open it.");
+                return new ActivationResult(false);
+            }
+
             if (IsLocked && !bypass)
             {
                 if (PropertyManager.GetBool("fix_chest_missing_inventory_window").Item)
