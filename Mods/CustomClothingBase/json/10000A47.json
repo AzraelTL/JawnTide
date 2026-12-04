@@ -1,0 +1,1294 @@
+{
+  "ClothingBaseEffects": {
+    "33554433": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33554510": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561110": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561104": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561112": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561106": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33560943": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33560944": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561114": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561108": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33560942": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33560941": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561100": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561102": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33561069": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    },
+    "33560839": {
+      "CloObjectEffects": [
+        {
+          "Index": "2",
+          "ModelId": "16796677",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        },
+        {
+          "Index": "6",
+          "ModelId": "16796681",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899054",
+              "NewTexture": "83898552"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "2": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661118"
+        }
+      ]
+    },
+    "4": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661110"
+        }
+      ]
+    },
+    "39": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661113"
+        }
+      ]
+    },
+    "8": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661120"
+        }
+      ]
+    },
+    "9": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661116"
+        }
+      ]
+    },
+    "13": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661117"
+        }
+      ]
+    },
+    "14": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661114"
+        }
+      ]
+    },
+    "19": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661111"
+        }
+      ]
+    },
+    "84": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661120"
+        }
+      ]
+    },
+    "20": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661115"
+        }
+      ]
+    },
+    "85": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661114"
+        }
+      ]
+    },
+    "21": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661112"
+        }
+      ]
+    },
+    "86": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661112"
+        }
+      ]
+    },
+    "22": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661119"
+        }
+      ]
+    },
+    "87": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661111"
+        }
+      ]
+    },
+    "88": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661118"
+        }
+      ]
+    },
+    "89": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661119"
+        }
+      ]
+    },
+    "90": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661115"
+        }
+      ]
+    },
+    "91": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661118"
+        }
+      ]
+    },
+    "92": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661117"
+        }
+      ]
+    },
+    "93": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "512",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "576",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "320",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "736",
+              "NumColors": "32"
+            }
+          ],
+          "PaletteSet": "251661109"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "192"
+            },
+            {
+              "Offset": "192",
+              "NumColors": "64"
+            },
+            {
+              "Offset": "256",
+              "NumColors": "64"
+            }
+          ],
+          "PaletteSet": "251661113"
+        }
+      ]
+    }
+  },
+  "Id": "268438087"
+}
