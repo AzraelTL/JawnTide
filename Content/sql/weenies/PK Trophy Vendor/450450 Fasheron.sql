@@ -1093,7 +1093,38 @@ VALUES (450450, 4, 450531,  0, 0, 0, False) /* Create Gelidite Robe (450531) for
      , (450450, 4, 1046124,  0, 0, 0, False) /* Create Shivering Atlan Wand (1046124) for Shop */
      , (450450, 4, 1046127,  0, 0, 0, False) /* Create Smoldering Atlan Wand (1046127) for Shop */
      , (450450, 4, 1046130,  0, 0, 0, False) /* Create Sparking Atlan Wand (1046130) for Shop */
-     , (450450, 4, 1046133,  0, 0, 0, False) /* Create Stinging Atlan Wand (1046133) for Shop */;
+     , (450450, 4, 1046133,  0, 0, 0, False) /* Create Stinging Atlan Wand (1046133) for Shop */
+     , (450450, 4, 1046154,  0, 0, 0, False) /* Create Isparian Dagger (1046154) for Shop */
+     , (450450, 4, 1046155,  0, 0, 0, False) /* Create Chilling Isparian Dagger (1046155) for Shop */
+     , (450450, 4, 1046157,  0, 0, 0, False) /* Create Flaming Isparian Dagger (1046157) for Shop */
+     , (450450, 4, 1046159,  0, 0, 0, False) /* Create Coruscating Isparian Dagger (1046159) for Shop */
+     , (450450, 4, 1046161,  0, 0, 0, False) /* Create Dissolving Isparian Dagger (1046161) for Shop */
+     , (450450, 4, 1046163,  0, 0, 0, False) /* Create Isparian Spear (1046163) for Shop */
+     , (450450, 4, 1046164,  0, 0, 0, False) /* Create Chilling Isparian Spear (1046164) for Shop */
+     , (450450, 4, 1046166,  0, 0, 0, False) /* Create Flaming Isparian Spear (1046166) for Shop */
+     , (450450, 4, 1046168,  0, 0, 0, False) /* Create Coruscating Isparian Spear (1046168) for Shop */
+     , (450450, 4, 1046170,  0, 0, 0, False) /* Create Dissolving Isparian Spear (1046170) for Shop */
+     , (450450, 4, 1046172,  0, 0, 0, False) /* Create Isparian Staff (1046172) for Shop */
+     , (450450, 4, 1046173,  0, 0, 0, False) /* Create Chilling Isparian Staff (1046173) for Shop */
+     , (450450, 4, 1046175,  0, 0, 0, False) /* Create Flaming Isparian Staff (1046175) for Shop */
+     , (450450, 4, 1046177,  0, 0, 0, False) /* Create Coruscating Isparian Staff (1046177) for Shop */
+     , (450450, 4, 1046179,  0, 0, 0, False) /* Create Dissolving Isparian Staff (1046179) for Shop */
+     , (450450, 4, 1046194,  0, 0, 0, False) /* Create Isparian Two Handed Sword (1046194) for Shop */
+     , (450450, 4, 1046195,  0, 0, 0, False) /* Create Chilling Isparian Two Handed Sword (1046195) for Shop */
+     , (450450, 4, 1046197,  0, 0, 0, False) /* Create Flaming Isparian Two Handed Sword (1046197) for Shop */
+     , (450450, 4, 1046199,  0, 0, 0, False) /* Create Coruscating Isparian Two Handed Sword (1046199) for Shop */
+     , (450450, 4, 1046201,  0, 0, 0, False) /* Create Dissolving Isparian Two Handed Sword (1046201) for Shop */
+     , (450450, 4, 1046145,  0, 0, 0, False) /* Create Isparian Crossbow (1046145) for Shop */
+     , (450450, 4, 1046146,  0, 0, 0, False) /* Create Chilling Isparian Crossbow (1046146) for Shop */
+     , (450450, 4, 1046148,  0, 0, 0, False) /* Create Flaming Isparian Crossbow (1046148) for Shop */
+     , (450450, 4, 1046150,  0, 0, 0, False) /* Create Coruscating Isparian Crossbow (1046150) for Shop */
+     , (450450, 4, 1046152,  0, 0, 0, False) /* Create Dissolving Isparian Crossbow (1046152) for Shop */
+     , (450450, 4, 1046181,  0, 0, 0, False) /* Create Isparian Wand (1046181) for Shop */
+     , (450450, 4, 1046182,  0, 0, 0, False) /* Create Chilling Isparian Wand (1046182) for Shop */
+     , (450450, 4, 1046184,  0, 0, 0, False) /* Create Flaming Isparian Wand (1046184) for Shop */
+     , (450450, 4, 1046186,  0, 0, 0, False) /* Create Coruscating Isparian Wand (1046186) for Shop */
+     , (450450, 4, 1046188,  0, 0, 0, False) /* Create Dissolving Isparian Wand (1046188) for Shop */
+     , (450450, 4, 1032641,  0, 0, 0, False) /* Create Shadowfire Isparian Claw (1032641) for Shop */;
 	 
 
 	 
