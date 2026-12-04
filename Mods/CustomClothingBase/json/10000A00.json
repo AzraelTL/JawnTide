@@ -23,6 +23,30 @@
               "NewTexture": "0"
             }
           ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
+            }
+          ]
         }
       ]
     },
@@ -47,6 +71,30 @@
             {
               "OldTexture": "83898525",
               "NewTexture": "0"
+            }
+          ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
             }
           ]
         }
@@ -75,6 +123,30 @@
               "NewTexture": "0"
             }
           ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
+            }
+          ]
         }
       ]
     },
@@ -99,6 +171,30 @@
             {
               "OldTexture": "83898525",
               "NewTexture": "0"
+            }
+          ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
             }
           ]
         }
@@ -127,6 +223,30 @@
               "NewTexture": "0"
             }
           ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
+            }
+          ]
         }
       ]
     },
@@ -151,6 +271,30 @@
             {
               "OldTexture": "83898525",
               "NewTexture": "0"
+            }
+          ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
             }
           ]
         }
@@ -179,6 +323,30 @@
               "NewTexture": "0"
             }
           ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
+            }
+          ]
         }
       ]
     },
@@ -203,6 +371,30 @@
             {
               "OldTexture": "83898525",
               "NewTexture": "0"
+            }
+          ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
             }
           ]
         }
@@ -231,6 +423,30 @@
               "NewTexture": "0"
             }
           ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
+            }
+          ]
         }
       ]
     },
@@ -255,6 +471,30 @@
             {
               "OldTexture": "83898525",
               "NewTexture": "0"
+            }
+          ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
             }
           ]
         }
@@ -283,6 +523,30 @@
               "NewTexture": "0"
             }
           ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
+            }
+          ]
         }
       ]
     },
@@ -307,6 +571,30 @@
             {
               "OldTexture": "83898525",
               "NewTexture": "0"
+            }
+          ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
             }
           ]
         }
@@ -335,6 +623,30 @@
               "NewTexture": "0"
             }
           ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
+            }
+          ]
         }
       ]
     },
@@ -359,6 +671,30 @@
             {
               "OldTexture": "83898525",
               "NewTexture": "0"
+            }
+          ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
             }
           ]
         }
@@ -387,6 +723,30 @@
               "NewTexture": "0"
             }
           ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
+            }
+          ]
         }
       ]
     },
@@ -411,6 +771,30 @@
             {
               "OldTexture": "83898525",
               "NewTexture": "0"
+            }
+          ]
+        },
+        {
+          "Index": "21",
+          "ModelId": "16796999",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899141",
+              "NewTexture": "83899212"
+            },
+            {
+              "OldTexture": "83899143",
+              "NewTexture": "83898550"
+            }
+          ]
+        },
+        {
+          "Index": "22",
+          "ModelId": "16797003",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83899147",
+              "NewTexture": "83898550"
             }
           ]
         }
