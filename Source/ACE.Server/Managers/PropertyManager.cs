@@ -1020,6 +1020,7 @@ namespace ACE.Server.Managers
                 ("bounty_weight_maxstack_scale", new Property<double>(0.2, "bounty weight max stack scale tuning this is used to apply an effective max stack")),
                 ("bounty_npc_use_cooldown_seconds", new Property<double>(3.0, "the cooldown in seconds between bounty npc usage")),
                 ("recent_teleport_threshold", new Property<double>(3.0, "the number of seconds after materializing that a player can teleport again")),
+                ("skeletal_rynshay_loot_chance", new Property<double>(0.0, "JawnTide: the chance (0 to 1) that a platemail-class loot drop covering a single slot (helm, breastplate, girth, pauldrons, bracers, gauntlets, tassets, greaves, sollerets) is a Skeletal Rynshay piece of a random colour instead. It then rolls its stats exactly as platemail does. 0 = they never drop")),
                 ("cheat_flag_speed_ratio", new Property<double>(1.3, "JawnTide: cheat_flag_log notes a travel speed above this many times the fastest the character can run (averaged over 15 seconds or more)")),
                 ("cheat_flag_jump_ratio", new Property<double>(1.1, "JawnTide: cheat_flag_log notes a jump whose take-off speed is above this many times the most the character's Jump skill (upward) or Run skill (over the ground) allows")),
                 ("cheat_flag_clock_seconds", new Property<double>(0.75, "JawnTide: cheat_flag_log notes a client whose clock gains this many seconds or more on real time within about a minute. 0 = no clock notes")),
