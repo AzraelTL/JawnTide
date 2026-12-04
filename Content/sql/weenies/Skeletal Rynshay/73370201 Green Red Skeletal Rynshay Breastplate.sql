@@ -36,7 +36,7 @@ VALUES (73370201,  12,    0.66) /* Shade */
      , (73370201, 165,       1) /* ArmorModVsNether */;
 
 INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
-VALUES (73370201,   1, 'Green Red Skeletal Rynshay Breastplate') /* Name */;
+VALUES (73370201,   1, 'Skeletal Rynshay Breastplate') /* Name */;
 
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (73370201,   1, 0x020000D2) /* Setup */
@@ -46,4 +46,5 @@ VALUES (73370201,   1, 0x020000D2) /* Setup */
      , (73370201,   8, 0x06000FDA) /* Icon */
      , (73370201,  22, 0x3400002B) /* PhysicsEffectTable */
      , (73370201,  36, 0x0E000012) /* MutateFilter */
-     , (73370201,  46, 0x38000032) /* TsysMutationFilter */;
+     , (73370201,  46, 0x38000032) /* TsysMutationFilter */
+     , (73370201,  50, 0x06006412) /* IconOverlay */;

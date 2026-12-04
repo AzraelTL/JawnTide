@@ -36,7 +36,7 @@ VALUES (73370214,  12,    0.66) /* Shade */
      , (73370214, 165,       1) /* ArmorModVsNether */;
 
 INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
-VALUES (73370214,   1, 'Yellow Green Skeletal Rynshay Bracers') /* Name */;
+VALUES (73370214,   1, 'Skeletal Rynshay Bracers') /* Name */;
 
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (73370214,   1, 0x020000D1) /* Setup */
@@ -46,4 +46,5 @@ VALUES (73370214,   1, 0x020000D1) /* Setup */
      , (73370214,   8, 0x06000FC3) /* Icon */
      , (73370214,  22, 0x3400002B) /* PhysicsEffectTable */
      , (73370214,  36, 0x0E000012) /* MutateFilter */
-     , (73370214,  46, 0x38000032) /* TsysMutationFilter */;
+     , (73370214,  46, 0x38000032) /* TsysMutationFilter */
+     , (73370214,  50, 0x06006412) /* IconOverlay */;

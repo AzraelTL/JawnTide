@@ -36,7 +36,7 @@ VALUES (73370202,  12,    0.66) /* Shade */
      , (73370202, 165,       1) /* ArmorModVsNether */;
 
 INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
-VALUES (73370202,   1, 'Green Red Skeletal Rynshay Girth') /* Name */;
+VALUES (73370202,   1, 'Skeletal Rynshay Girth') /* Name */;
 
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (73370202,   1, 0x020000D7) /* Setup */
@@ -46,4 +46,5 @@ VALUES (73370202,   1, 0x020000D7) /* Setup */
      , (73370202,   8, 0x060012F0) /* Icon */
      , (73370202,  22, 0x3400002B) /* PhysicsEffectTable */
      , (73370202,  36, 0x0E000012) /* MutateFilter */
-     , (73370202,  46, 0x38000032) /* TsysMutationFilter */;
+     , (73370202,  46, 0x38000032) /* TsysMutationFilter */
+     , (73370202,  50, 0x06006412) /* IconOverlay */;

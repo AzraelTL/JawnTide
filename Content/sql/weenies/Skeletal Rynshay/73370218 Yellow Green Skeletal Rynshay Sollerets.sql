@@ -39,7 +39,7 @@ VALUES (73370218,  12,    0.66) /* Shade */
      , (73370218, 165,       1) /* ArmorModVsNether */;
 
 INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
-VALUES (73370218,   1, 'Yellow Green Skeletal Rynshay Sollerets') /* Name */;
+VALUES (73370218,   1, 'Skeletal Rynshay Sollerets') /* Name */;
 
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
 VALUES (73370218,   1, 0x020000DE) /* Setup */
@@ -49,4 +49,5 @@ VALUES (73370218,   1, 0x020000DE) /* Setup */
      , (73370218,   8, 0x06000FAD) /* Icon */
      , (73370218,  22, 0x3400002B) /* PhysicsEffectTable */
      , (73370218,  36, 0x0E000012) /* MutateFilter */
-     , (73370218,  46, 0x38000032) /* TsysMutationFilter */;
+     , (73370218,  46, 0x38000032) /* TsysMutationFilter */
+     , (73370218,  50, 0x06006412) /* IconOverlay */;
