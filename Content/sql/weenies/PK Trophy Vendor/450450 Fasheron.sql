@@ -1063,7 +1063,37 @@ VALUES (450450, 4, 450531,  0, 0, 0, False) /* Create Gelidite Robe (450531) for
 	 , (450450, 4, 480541,  0, 0, 0, False) /* Create Shield of Isin Dule (450764) for Shop */
 	 , (450450, 4, 480542,  0, 0, 0, False) /* Create Shield of Isin Dule (450764) for Shop */
 	 , (450450, 4, 480580,  0, 0, 0, False) /* Create Shield of Isin Dule (450764) for Shop */
-	  , (450450, 4, 490306,  0, 0, 0, False) /* Create Shield of Isin Dule (450764) for Shop */;
+	  , (450450, 4, 490306,  0, 0, 0, False) /* Create Shield of Isin Dule (450764) for Shop */
+     , (450450, 4, 1046037,  0, 0, 0, False) /* Create Atlan Axe (1046037) for Shop */
+     , (450450, 4, 1046039,  0, 0, 0, False) /* Create Shivering Atlan Axe (1046039) for Shop */
+     , (450450, 4, 1046042,  0, 0, 0, False) /* Create Smoldering Atlan Axe (1046042) for Shop */
+     , (450450, 4, 1046045,  0, 0, 0, False) /* Create Sparking Atlan Axe (1046045) for Shop */
+     , (450450, 4, 1046048,  0, 0, 0, False) /* Create Stinging Atlan Axe (1046048) for Shop */
+     , (450450, 4, 1046071,  0, 0, 0, False) /* Create Atlan Mace (1046071) for Shop */
+     , (450450, 4, 1046073,  0, 0, 0, False) /* Create Shivering Atlan Mace (1046073) for Shop */
+     , (450450, 4, 1046076,  0, 0, 0, False) /* Create Smoldering Atlan Mace (1046076) for Shop */
+     , (450450, 4, 1046079,  0, 0, 0, False) /* Create Sparking Atlan Mace (1046079) for Shop */
+     , (450450, 4, 1046082,  0, 0, 0, False) /* Create Stinging Atlan Mace (1046082) for Shop */
+     , (450450, 4, 1046088,  0, 0, 0, False) /* Create Atlan Sword (1046088) for Shop */
+     , (450450, 4, 1046090,  0, 0, 0, False) /* Create Shivering Atlan Sword (1046090) for Shop */
+     , (450450, 4, 1046093,  0, 0, 0, False) /* Create Smoldering Atlan Sword (1046093) for Shop */
+     , (450450, 4, 1046096,  0, 0, 0, False) /* Create Sparking Atlan Sword (1046096) for Shop */
+     , (450450, 4, 1046099,  0, 0, 0, False) /* Create Stinging Atlan Sword (1046099) for Shop */
+     , (450450, 4, 1046105,  0, 0, 0, False) /* Create Atlan Two Handed Sword (1046105) for Shop */
+     , (450450, 4, 1046107,  0, 0, 0, False) /* Create Shivering Atlan Two Handed Sword (1046107) for Shop */
+     , (450450, 4, 1046110,  0, 0, 0, False) /* Create Smoldering Atlan Two Handed Sword (1046110) for Shop */
+     , (450450, 4, 1046113,  0, 0, 0, False) /* Create Sparking Atlan Two Handed Sword (1046113) for Shop */
+     , (450450, 4, 1046116,  0, 0, 0, False) /* Create Stinging Atlan Two Handed Sword (1046116) for Shop */
+     , (450450, 4, 1046139,  0, 0, 0, False) /* Create Atlan Bow (1046139) for Shop */
+     , (450450, 4, 1046056,  0, 0, 0, False) /* Create Shivering Atlan Bow (1046056) for Shop */
+     , (450450, 4, 1046059,  0, 0, 0, False) /* Create Smoldering Atlan Bow (1046059) for Shop */
+     , (450450, 4, 1046062,  0, 0, 0, False) /* Create Sparking Atlan Bow (1046062) for Shop */
+     , (450450, 4, 1046065,  0, 0, 0, False) /* Create Stinging Atlan Bow (1046065) for Shop */
+     , (450450, 4, 1046122,  0, 0, 0, False) /* Create Atlan Wand (1046122) for Shop */
+     , (450450, 4, 1046124,  0, 0, 0, False) /* Create Shivering Atlan Wand (1046124) for Shop */
+     , (450450, 4, 1046127,  0, 0, 0, False) /* Create Smoldering Atlan Wand (1046127) for Shop */
+     , (450450, 4, 1046130,  0, 0, 0, False) /* Create Sparking Atlan Wand (1046130) for Shop */
+     , (450450, 4, 1046133,  0, 0, 0, False) /* Create Stinging Atlan Wand (1046133) for Shop */;
 	 
 
 	 
