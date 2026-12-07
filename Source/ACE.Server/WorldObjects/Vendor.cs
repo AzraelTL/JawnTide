@@ -60,24 +60,40 @@ namespace ACE.Server.WorldObjects
         public bool MuleCompsOnly;
 
         /// <summary>
-        /// JawnTide My Mule: the "Next page" / "Previous page" entries listed in a paged mule window. They're never saved or
-        /// placed in the world; "buying" one turns the page instead (Player.HandleMulePageButton).
+        /// JawnTide My Mule: the numbered page entries ("Page 3 of 7") listed at the top of a paged mule window, each
+        /// with its number as the icon. They are never saved or placed in the world; "buying" one shows that page
+        /// (Player.HandleMulePageButton).
         /// </summary>
-        public WorldObject MuleNextButton, MulePrevButton;
+        public readonly List<WorldObject> MulePageButtons = new List<WorldObject>();
 
-        public WorldObject GetMulePageButton(bool next)
+        /// <summary>The icon a page entry is created with, used for a page that has no digit icon</summary>
+        public uint MulePageButtonIcon;
+
+        /// <summary>The entry for a page (0 = first), made the first time it is needed</summary>
+        public WorldObject GetMulePageNumberButton(int page)
         {
-            var b = next ? MuleNextButton : MulePrevButton;
-            if (b == null)
+            if (page < 0 || page > 200)
+                return null;
+
+            while (MulePageButtons.Count <= page)
             {
-                b = WorldObjectFactory.CreateNewWorldObject(ACE.Server.Entity.MuleInfo.GemWeenieClassId);
+                var b = WorldObjectFactory.CreateNewWorldObject(ACE.Server.Entity.MuleInfo.GemWeenieClassId);
                 if (b == null)
                     return null;
-                b.Value = 1;   // shown free like everything in a mule; 1 so the client treats it as an ordinary item
+                b.Value = 1;
                 b.ContainerId = Guid.Full;
-                if (next) MuleNextButton = b; else MulePrevButton = b;
+                MulePageButtonIcon = b.IconId;
+                MulePageButtons.Add(b);
             }
-            return b;
+            return MulePageButtons[page];
+        }
+
+        /// <summary>Gives back the ids of the page entries when the mule goes away</summary>
+        public void ReleaseMulePageButtons()
+        {
+            foreach (var b in MulePageButtons)
+                GuidManager.RecycleDynamicGuid(b.Guid);
+            MulePageButtons.Clear();
         }
 
         private bool inventoryloaded { get; set; }

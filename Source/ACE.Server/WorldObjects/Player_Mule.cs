@@ -599,6 +599,12 @@ namespace ACE.Server.WorldObjects
         /// <summary>JawnTide My Mule: the most items one mule window lists (mule_window_max_items, 100 to 10000).</summary>
         public static int MuleWindowMaxItems => (int)Math.Clamp(ACE.Server.Managers.PropertyManager.GetLong("mule_window_max_items").Item, 100, 10000);
 
+        /// <summary>JawnTide My Mule: the icons of the digits 0 to 9, shown on the numbered page entries of a mule window</summary>
+        public static readonly uint[] MulePageIcons =
+        {
+            0x06004568, 0x0600455E, 0x06004566, 0x06004558, 0x06004560, 0x0600455C, 0x0600455A, 0x06004562, 0x06004564, 0x0600456A
+        };
+
         /// <summary>When the listing is longer than one window, says which part is shown and how to see the rest.</summary>
         private void SendMulePageNote(Vendor vendor)
         {
@@ -614,27 +620,26 @@ namespace ACE.Server.WorldObjects
 
             Session.Network.EnqueueSend(new GameMessageSystemChat(
                 $"The mule window lists {max} items at a time: showing {first}-{last} of {count} (page {page + 1} of {pages}). " +
-                $"Type /mule page N for another page, or /mule search to find something.",
+                $"Click a numbered Page entry in the window (or type /mule page N) for another page, or /mule search to find something.",
                 ChatMessageType.Broadcast));
         }
 
         /// <summary>
-        /// "Buying" the Next page / Previous page entry of a paged mule window turns the page (nothing is withdrawn).
+        /// "Buying" a numbered page entry of a paged mule window shows that page (nothing is withdrawn).
         /// Returns true when the purchase was a page button.
         /// </summary>
         public bool HandleMulePageButton(Vendor vendor, List<ItemProfile> items)
         {
-            var next = vendor.MuleNextButton != null && items.Any(i => i.ObjectGuid == vendor.MuleNextButton.Guid.Full);
-            var prev = vendor.MulePrevButton != null && items.Any(i => i.ObjectGuid == vendor.MulePrevButton.Guid.Full);
+            var number = vendor.MulePageButtons.FindIndex(b => items.Any(i => i.ObjectGuid == b.Guid.Full));
 
-            if (!next && !prev)
+            if (number < 0)
                 return false;
 
             if (CanAccessMuleStorage(vendor) && vendor.MuleContainers != null)
             {
                 var max = MuleWindowMaxItems;
                 var pages = Math.Max(1, (vendor.UniqueItemsForSale.Count + max - 1) / max);
-                vendor.MulePage = Math.Clamp(vendor.MulePage + (next ? 1 : -1), 0, pages - 1);
+                vendor.MulePage = Math.Clamp(number, 0, pages - 1);
                 RefreshMuleVendorDisplay(vendor, VendorType.Undef);
                 SendMulePageNote(vendor);
             }

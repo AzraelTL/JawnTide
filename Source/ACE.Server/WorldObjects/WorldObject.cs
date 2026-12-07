@@ -910,6 +910,7 @@ namespace ACE.Server.WorldObjects
                     // storage containers). Never destroy them with the mule, however it goes away (dismissed, server
                     // shutdown, landblock unload, an admin deleting it): only let go of the references.
                     vendor.DefaultItemsForSale.Clear();
+                    vendor.ReleaseMulePageButtons();
                     vendor.UniqueItemsForSale.Clear();
                 }
                 else

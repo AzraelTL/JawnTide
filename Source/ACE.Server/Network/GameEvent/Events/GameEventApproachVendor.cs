@@ -60,16 +60,17 @@ namespace ACE.Server.Network.GameEvent.Events
                     var page = Math.Clamp(vendor.MulePage, 0, pages - 1);
                     items = items.GetRange(page * max, Math.Min(max, items.Count - page * max));
 
-                    // page turning from the window itself: "buy" one of these to go to the next or previous page
-                    if (page > 0 && vendor.GetMulePageButton(false) is WorldObject prev)
+                    // one numbered entry per page at the top of the list: "buy" one to see that page
+                    var icons = Player.MulePageIcons;
+
+                    for (var p = pages - 1; p >= 0; p--)
                     {
-                        prev.Name = $"<< Previous page ({page} of {pages})";
-                        items.Insert(0, prev);
-                    }
-                    if (page < pages - 1 && vendor.GetMulePageButton(true) is WorldObject next)
-                    {
-                        next.Name = $">> Next page ({page + 2} of {pages})";
-                        items.Insert(0, next);
+                        if (!(vendor.GetMulePageNumberButton(p) is WorldObject entry))
+                            continue;
+
+                        entry.Name = p == page ? $"Page {p + 1} of {pages} (showing now)" : $"Page {p + 1} of {pages}";
+                        entry.IconId = p < 9 ? icons[p + 1] : p == 9 ? icons[0] : vendor.MulePageButtonIcon;
+                        items.Insert(0, entry);
                     }
                 }
             }

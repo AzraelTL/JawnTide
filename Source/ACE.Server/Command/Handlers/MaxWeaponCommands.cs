@@ -123,6 +123,17 @@ namespace ACE.Server.Command.Handlers
             ("cb", ImbuedEffectType.CripplingBlow, MaterialType.FireOpal, "Crippling Blow"),
         };
 
+        private static readonly Dictionary<DamageType, (ImbuedEffectType effect, MaterialType material)> CasterRending = new Dictionary<DamageType, (ImbuedEffectType, MaterialType)>
+        {
+            { DamageType.Slash, (ImbuedEffectType.SlashRending, MaterialType.ImperialTopaz) },
+            { DamageType.Pierce, (ImbuedEffectType.PierceRending, MaterialType.BlackGarnet) },
+            { DamageType.Bludgeon, (ImbuedEffectType.BludgeonRending, MaterialType.WhiteSapphire) },
+            { DamageType.Fire, (ImbuedEffectType.FireRending, MaterialType.RedGarnet) },
+            { DamageType.Cold, (ImbuedEffectType.ColdRending, MaterialType.Aquamarine) },
+            { DamageType.Acid, (ImbuedEffectType.AcidRending, MaterialType.Emerald) },
+            { DamageType.Electric, (ImbuedEffectType.ElectricRending, MaterialType.Jet) },
+        };
+
         [CommandHandler("maxweapons", AccessLevel.Admin, CommandHandlerFlag.RequiresWorld, 1,
             "Makes perfect test weapons (best stats loot can roll in the current stage, the best 9 damage tinkers, AR / CS / CB, Epic cantrips) for damage testing.",
             "<heavy|light|finesse|twohanded|missile|caster> [wield requirement] [kind]\n" +
@@ -226,7 +237,26 @@ namespace ACE.Server.Command.Handlers
                         break;
                     }
 
-                    Perfect(wo, category, best, imbue.effect, imbue.material, imbue.code.ToUpperInvariant());
+                    var effect = imbue.effect;
+                    var material = imbue.material;
+                    var tag = imbue.code.ToUpperInvariant();
+
+                    // Armor Rending does nothing for spells: a caster gets the rending of its own element instead,
+                    // and one with no such rending (a void caster) is left out
+                    if (category == "caster" && effect == ImbuedEffectType.ArmorRending)
+                    {
+                        if (!CasterRending.TryGetValue(wo.W_DamageType, out var rend))
+                        {
+                            wo.Destroy();
+                            continue;
+                        }
+
+                        effect = rend.effect;
+                        material = rend.material;
+                        tag = "REND";
+                    }
+
+                    Perfect(wo, category, best, effect, material, tag);
                     weapons.Add(wo);
                 }
             }
