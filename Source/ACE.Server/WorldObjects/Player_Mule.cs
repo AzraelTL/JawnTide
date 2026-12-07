@@ -609,7 +609,7 @@ namespace ACE.Server.WorldObjects
         };
 
         /// <summary>When the listing is longer than one window, says which part is shown and how to see the rest.</summary>
-        private void SendMulePageNote(Vendor vendor)
+        private void SendMulePageNote(Vendor vendor, bool pageTurned = false)
         {
             var count = vendor.UniqueItemsForSale.Count;
             var max = MuleWindowMaxItems;
@@ -620,6 +620,14 @@ namespace ACE.Server.WorldObjects
             var page = Math.Clamp(vendor.MulePage, 0, pages - 1);
             var first = page * max + 1;
             var last = Math.Min(count, (page + 1) * max);
+
+            if (pageTurned)
+            {
+                Session.Network.EnqueueSend(new GameMessageSystemChat(
+                    $"Page {page + 1} of {pages} now open: items {first}-{last} of {count} are now visible in the My Mule window.",
+                    ChatMessageType.Broadcast));
+                return;
+            }
 
             Session.Network.EnqueueSend(new GameMessageSystemChat(
                 $"The mule window lists {max} items at a time: showing {first}-{last} of {count} (page {page + 1} of {pages}). " +
@@ -644,7 +652,7 @@ namespace ACE.Server.WorldObjects
                 var pages = Math.Max(1, (vendor.UniqueItemsForSale.Count + max - 1) / max);
                 vendor.MulePage = Math.Clamp(number, 0, pages - 1);
                 RefreshMuleVendorDisplay(vendor, VendorType.Undef);
-                SendMulePageNote(vendor);
+                SendMulePageNote(vendor, true);
             }
 
             SendUseDoneEvent();
@@ -704,7 +712,7 @@ namespace ACE.Server.WorldObjects
             if (pages == 1)
                 Session.Network.EnqueueSend(new GameMessageSystemChat("Everything fits in one window.", ChatMessageType.Broadcast));
             else
-                SendMulePageNote(vendor);
+                SendMulePageNote(vendor, true);
         }
 
         /// <summary>
