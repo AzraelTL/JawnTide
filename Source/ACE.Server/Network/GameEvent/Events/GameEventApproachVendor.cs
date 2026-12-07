@@ -61,17 +61,12 @@ namespace ACE.Server.Network.GameEvent.Events
                     items = items.GetRange(page * max, Math.Min(max, items.Count - page * max));
 
                     // one numbered entry per page at the top of the list: "buy" one to see that page
-                    var icons = Player.MulePageIcons;
-
                     for (var p = pages - 1; p >= 0; p--)
                     {
                         if (!(vendor.GetMulePageNumberButton(p) is WorldObject entry))
                             continue;
 
                         entry.Name = p == page ? $"Page {p + 1} of {pages} (showing now)" : $"Page {p + 1} of {pages}";
-                        // the digit goes on top of the entry's own icon: the digit pictures are see-through around the number
-                        if (p < 10)
-                            entry.IconOverlayId = p < 9 ? icons[p + 1] : icons[0];
                         items.Insert(0, entry);
                     }
                 }
@@ -98,7 +93,9 @@ namespace ACE.Server.Network.GameEvent.Events
 
                 if (vendor.MuleOwnerId.HasValue)
                 {
-                    if (originalItemType == ACE.Entity.Enum.ItemType.PromissoryNote)
+                    if (vendor.MulePageButtons.Contains(obj))
+                        listAs = Player.MulePageListAs;     // a page entry shows in every category
+                    else if (originalItemType == ACE.Entity.Enum.ItemType.PromissoryNote)
                         listAs = ACE.Entity.Enum.ItemType.Misc;
                     else if (originalItemType == ACE.Entity.Enum.ItemType.TinkeringMaterial)
                         listAs = ACE.Entity.Enum.ItemType.CraftCookingBase;

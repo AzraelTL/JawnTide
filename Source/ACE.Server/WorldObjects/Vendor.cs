@@ -61,7 +61,7 @@ namespace ACE.Server.WorldObjects
 
         /// <summary>
         /// JawnTide My Mule: the numbered page entries ("Page 3 of 7") listed at the top of a paged mule window, each
-        /// with its number drawn over its icon. They are never saved or placed in the world; "buying" one shows that page
+        /// a book with its number drawn over it. They are never saved or placed in the world; "buying" one shows that page
         /// (Player.HandleMulePageButton).
         /// </summary>
         public readonly List<WorldObject> MulePageButtons = new List<WorldObject>();
@@ -79,6 +79,15 @@ namespace ACE.Server.WorldObjects
                     return null;
                 b.Value = 1;
                 b.ContainerId = Guid.Full;
+
+                // a book, with the page's number drawn over it (pages 1 to 9)
+                b.IconId = Player.MulePageIcon;
+                var number = MulePageButtons.Count;
+                if (number < Player.MulePageDigits.Length)
+                    b.IconOverlayId = Player.MulePageDigits[number];
+                else
+                    b.IconOverlayId = null;
+
                 MulePageButtons.Add(b);
             }
             return MulePageButtons[page];

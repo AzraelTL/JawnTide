@@ -599,11 +599,25 @@ namespace ACE.Server.WorldObjects
         /// <summary>JawnTide My Mule: the most items one mule window lists (mule_window_max_items, 100 to 10000).</summary>
         public static int MuleWindowMaxItems => (int)Math.Clamp(ACE.Server.Managers.PropertyManager.GetLong("mule_window_max_items").Item, 100, 10000);
 
-        /// <summary>JawnTide My Mule: the pictures of the digits 0 to 9, drawn over the icon of each numbered page entry of a mule window</summary>
-        public static readonly uint[] MulePageIcons =
+        /// <summary>JawnTide My Mule: the icon of a numbered page entry in a mule window (a book)</summary>
+        public const uint MulePageIcon = 0x06002523;
+
+        /// <summary>JawnTide My Mule: the digits 1 to 9, drawn over the icon of the page entries for pages 1 to 9</summary>
+        public static readonly uint[] MulePageDigits =
         {
-            0x06004568, 0x0600455E, 0x06004566, 0x06004558, 0x06004560, 0x0600455C, 0x0600455A, 0x06004562, 0x06004564, 0x0600456A
+            0x0600109E, 0x0600109F, 0x060010A0, 0x060010A1, 0x060010A2, 0x060010A3, 0x060010A4, 0x060010A5, 0x060010A6
         };
+
+        /// <summary>
+        /// JawnTide My Mule: what a page entry is listed as, so it shows in every category of the mule window and not
+        /// in one alone. Left out on purpose: Trade Notes (the client prices those itself) and salvage (the client
+        /// leaves that out of a for-sale list).
+        /// </summary>
+        public const ItemType MulePageListAs =
+            ItemType.MeleeWeapon | ItemType.Armor | ItemType.Clothing | ItemType.Jewelry | ItemType.Food | ItemType.Misc |
+            ItemType.MissileWeapon | ItemType.Container | ItemType.Gem | ItemType.SpellComponents | ItemType.Writable |
+            ItemType.Key | ItemType.Caster | ItemType.ManaStone | ItemType.MagicWieldable | ItemType.CraftCookingBase |
+            ItemType.CraftAlchemyBase | ItemType.TinkeringTool;
 
         /// <summary>When the listing is longer than one window, says which part is shown and how to see the rest.</summary>
         private void SendMulePageNote(Vendor vendor)
