@@ -608,17 +608,6 @@ namespace ACE.Server.WorldObjects
             0x0600109E, 0x0600109F, 0x060010A0, 0x060010A1, 0x060010A2, 0x060010A3, 0x060010A4, 0x060010A5, 0x060010A6
         };
 
-        /// <summary>
-        /// JawnTide My Mule: what a page entry is listed as, so it shows in every category of the mule window and not
-        /// in one alone. Left out on purpose: Trade Notes (the client prices those itself) and salvage (the client
-        /// leaves that out of a for-sale list).
-        /// </summary>
-        public const ItemType MulePageListAs =
-            ItemType.MeleeWeapon | ItemType.Armor | ItemType.Clothing | ItemType.Jewelry | ItemType.Food | ItemType.Misc |
-            ItemType.MissileWeapon | ItemType.Container | ItemType.Gem | ItemType.SpellComponents | ItemType.Writable |
-            ItemType.Key | ItemType.Caster | ItemType.ManaStone | ItemType.MagicWieldable | ItemType.CraftCookingBase |
-            ItemType.CraftAlchemyBase | ItemType.TinkeringTool;
-
         /// <summary>When the listing is longer than one window, says which part is shown and how to see the rest.</summary>
         private void SendMulePageNote(Vendor vendor)
         {

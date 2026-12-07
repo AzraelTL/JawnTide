@@ -51,6 +51,9 @@ namespace ACE.Server.Network.GameEvent.Events
 
             // JawnTide My Mule: a mule can hold thousands of items, and one window listing them all can crash the client,
             // so it lists one page (mule_window_max_items) at a time; /mule page N picks the page
+            // what the page entries are listed as: every category that has items on the page being shown
+            var mulePageListAs = ACE.Entity.Enum.ItemType.None;
+
             if (vendor.MuleOwnerId.HasValue)
             {
                 var max = Player.MuleWindowMaxItems;
@@ -59,6 +62,12 @@ namespace ACE.Server.Network.GameEvent.Events
                     var pages = (items.Count + max - 1) / max;
                     var page = Math.Clamp(vendor.MulePage, 0, pages - 1);
                     items = items.GetRange(page * max, Math.Min(max, items.Count - page * max));
+
+                    foreach (var item in items)
+                        mulePageListAs |= MuleListAs(item.ItemType) ?? item.ItemType;
+
+                    if (mulePageListAs == ACE.Entity.Enum.ItemType.None)
+                        mulePageListAs = ACE.Entity.Enum.ItemType.Gem;
 
                     // one numbered entry per page at the top of the list: "buy" one to see that page
                     for (var p = pages - 1; p >= 0; p--)
@@ -94,11 +103,9 @@ namespace ACE.Server.Network.GameEvent.Events
                 if (vendor.MuleOwnerId.HasValue)
                 {
                     if (vendor.MulePageButtons.Contains(obj))
-                        listAs = Player.MulePageListAs;     // a page entry shows in every category
-                    else if (originalItemType == ACE.Entity.Enum.ItemType.PromissoryNote)
-                        listAs = ACE.Entity.Enum.ItemType.Misc;
-                    else if (originalItemType == ACE.Entity.Enum.ItemType.TinkeringMaterial)
-                        listAs = ACE.Entity.Enum.ItemType.CraftCookingBase;
+                        listAs = mulePageListAs;     // a page entry shows in every category that has items on this page
+                    else
+                        listAs = MuleListAs(originalItemType);
                 }
 
                 if (listAs.HasValue)
@@ -114,6 +121,20 @@ namespace ACE.Server.Network.GameEvent.Events
             }
 
             Writer.Align();
+        }
+
+        /// <summary>
+        /// What a mule lists an item type as, when that isn't the type itself (see the comment where it is used)
+        /// </summary>
+        private static ACE.Entity.Enum.ItemType? MuleListAs(ACE.Entity.Enum.ItemType type)
+        {
+            if (type == ACE.Entity.Enum.ItemType.PromissoryNote)
+                return ACE.Entity.Enum.ItemType.Misc;
+
+            if (type == ACE.Entity.Enum.ItemType.TinkeringMaterial)
+                return ACE.Entity.Enum.ItemType.CraftCookingBase;
+
+            return null;
         }
     }
 }
