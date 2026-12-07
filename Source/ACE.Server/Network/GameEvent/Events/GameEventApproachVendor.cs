@@ -69,7 +69,9 @@ namespace ACE.Server.Network.GameEvent.Events
                             continue;
 
                         entry.Name = p == page ? $"Page {p + 1} of {pages} (showing now)" : $"Page {p + 1} of {pages}";
-                        entry.IconId = p < 9 ? icons[p + 1] : p == 9 ? icons[0] : vendor.MulePageButtonIcon;
+                        // the digit goes on top of the entry's own icon: the digit pictures are see-through around the number
+                        if (p < 10)
+                            entry.IconOverlayId = p < 9 ? icons[p + 1] : icons[0];
                         items.Insert(0, entry);
                     }
                 }

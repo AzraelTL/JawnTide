@@ -599,7 +599,7 @@ namespace ACE.Server.WorldObjects
         /// <summary>JawnTide My Mule: the most items one mule window lists (mule_window_max_items, 100 to 10000).</summary>
         public static int MuleWindowMaxItems => (int)Math.Clamp(ACE.Server.Managers.PropertyManager.GetLong("mule_window_max_items").Item, 100, 10000);
 
-        /// <summary>JawnTide My Mule: the icons of the digits 0 to 9, shown on the numbered page entries of a mule window</summary>
+        /// <summary>JawnTide My Mule: the pictures of the digits 0 to 9, drawn over the icon of each numbered page entry of a mule window</summary>
         public static readonly uint[] MulePageIcons =
         {
             0x06004568, 0x0600455E, 0x06004566, 0x06004558, 0x06004560, 0x0600455C, 0x0600455A, 0x06004562, 0x06004564, 0x0600456A
