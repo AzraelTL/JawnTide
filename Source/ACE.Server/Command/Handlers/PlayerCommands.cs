@@ -1446,6 +1446,12 @@ namespace ACE.Server.Command.Handlers
                 return;
             }
 
+            if (ACE.Server.Entity.BannedNameWords.Contains(newName))
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, $"Error, unable to rename your character to \"{newName}\" as that name is not allowed on this server.", ChatMessageType.Broadcast);
+                return;
+            }
+
             if (PropertyManager.GetBool("creature_name_check").Item && DatabaseManager.World.IsCreatureNameInWorldDatabase(newName))
             {
                 CommandHandlerHelper.WriteOutputInfo(session, $"Error, unable to rename your character to \"{newName}\" as that name matches a creature name.", ChatMessageType.Broadcast);
@@ -1571,6 +1577,12 @@ namespace ACE.Server.Command.Handlers
             if (PropertyManager.GetBool("taboo_table").Item && DatManager.PortalDat.TabooTable.ContainsBadWord(newTitle.ToLowerInvariant()))
             {
                 CommandHandlerHelper.WriteOutputInfo(session, $"Error, unable to set your character title to \"{newTitle}\" as that name is not allowed per the taboo table.", ChatMessageType.Broadcast);
+                return;
+            }
+
+            if (ACE.Server.Entity.BannedNameWords.Contains(newTitle))
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, $"Error, unable to set your character title to \"{newTitle}\" as that title is not allowed on this server.", ChatMessageType.Broadcast);
                 return;
             }            
 

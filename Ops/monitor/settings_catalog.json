@@ -4196,6 +4196,14 @@
    "area": "Server & everything else"
   },
   {
+   "key": "banned_name_words",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "JawnTide: comma-separated words that may not appear in a character name (creation and /buyrename) or a custom title, on top of the game's own taboo table. A word is matched anywhere in the name, ignoring case, spaces and punctuation, so keep to whole words: a short one blocks every name that contains it. /banword add, remove, list and check manage it in game",
+   "area": "Server & everything else"
+  },
+  {
    "key": "taboo_table",
    "type": "bool",
    "default": "true",

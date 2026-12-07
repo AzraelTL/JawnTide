@@ -56,6 +56,12 @@ namespace ACE.Server.Network.Handlers
                 return;
             }
 
+            if (ACE.Server.Entity.BannedNameWords.Contains(characterCreateInfo.Name))
+            {
+                SendCharacterCreateResponse(session, CharacterGenerationVerificationResponse.NameBanned);
+                return;
+            }
+
             if (PropertyManager.GetBool("creature_name_check").Item && DatabaseManager.World.IsCreatureNameInWorldDatabase(characterCreateInfo.Name))
             {
                 SendCharacterCreateResponse(session, CharacterGenerationVerificationResponse.NameBanned);

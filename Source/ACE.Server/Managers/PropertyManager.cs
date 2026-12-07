@@ -1076,7 +1076,8 @@ namespace ACE.Server.Managers
                 ("rare_audit_webhook", new Property<string>("", "Webhook to be send rare audit messages.")),
                 ("world_boss_webhook", new Property<string>("", "Webhook to be send world boss messages.")),
                 ("globalchatgag_ip_list", new Property<string>("", "List of IPs that are global chat gagged")),
-                ("pk_kills_webhook", new Property<string>("", "Webhook used for sending PK Kill messages."))
+                ("pk_kills_webhook", new Property<string>("", "Webhook used for sending PK Kill messages.")),
+                ("banned_name_words", new Property<string>("", "JawnTide: comma-separated words that may not appear in a character name (creation and /buyrename) or a custom title, on top of the game's own taboo table. A word is matched anywhere in the name, ignoring case, spaces and punctuation, so keep to whole words: a short one blocks every name that contains it"))
                 );
     }
 }
