@@ -7,6 +7,8 @@
 #   read, add and delete ace_shard.suit_plan: suits saved on the Suit Builder page (/suit), for /mule suit CODE in game
 #   read  ace_web.suit_char_item: what the account's characters carry and what's in their house storage chests (Suit Builder)
 #   read ace_shard.mule_guest: which mules the Suit Builder may also search (ones the account's characters are guests of)
+#   read  ace_shard.account_bank: bank balances, for the My accounts page (/accounts)
+# and gives the game server (ace) read on the two item views, for /find in game (it searches every account a login holds).
 # Grants go to every host entry web already has. Prints the grants it made.
 set -euo pipefail
 cd ~/jawntide-server
@@ -156,6 +158,10 @@ docker compose exec -T ace-db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -
   UNION ALL SELECT CONCAT(\"GRANT SELECT, INSERT, DELETE ON ace_shard.suit_plan TO web@\", QUOTE(host), \";\") FROM mysql.user WHERE user = \"web\"
     AND EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = \"ace_shard\" AND table_name = \"suit_plan\")
   UNION ALL SELECT CONCAT(\"GRANT SELECT ON ace_shard.mule_guest TO web@\", QUOTE(host), \";\") FROM mysql.user WHERE user = \"web\"
-    AND EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = \"ace_shard\" AND table_name = \"mule_guest\")" > /tmp/market-grants.sql
+    AND EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = \"ace_shard\" AND table_name = \"mule_guest\")
+  UNION ALL SELECT CONCAT(\"GRANT SELECT ON ace_shard.account_bank TO web@\", QUOTE(host), \";\") FROM mysql.user WHERE user = \"web\"
+    AND EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = \"ace_shard\" AND table_name = \"account_bank\")
+  UNION ALL SELECT CONCAT(\"GRANT SELECT ON ace_web.market_mule_item TO ace@\", QUOTE(host), \";\") FROM mysql.user WHERE user = \"ace\"
+  UNION ALL SELECT CONCAT(\"GRANT SELECT ON ace_web.suit_char_item TO ace@\", QUOTE(host), \";\") FROM mysql.user WHERE user = \"ace\"" > /tmp/market-grants.sql
   cat /tmp/market-grants.sql; mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" < /tmp/market-grants.sql; rm -f /tmp/market-grants.sql'
 echo "marketplace ready for the website"

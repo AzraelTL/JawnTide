@@ -59,3 +59,4 @@
 2026-11-20-arena-rewards 06-arena.md
 2026-11-22-stage2 07-loot-stages.md
 2026-11-22-blazing-heart-50 24-darkbeat.md
+2026-12-07-linked-accounts 27-website-account.md

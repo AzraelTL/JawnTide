@@ -28,6 +28,20 @@ CREATE TABLE IF NOT EXISTS wiki_user (
   last_login DATETIME NULL
 ) ENGINE=InnoDB;
 
+-- every game account a login holds, its first one included. A player adds more on the My accounts page (/accounts) by
+-- typing a code in game with a character on that account, which proves it is theirs. An account is held by one login only.
+-- char_id / char_name: the character that typed the code (the account's label on the site, and the character that
+-- counts if staff tick it as a wiki contributor).
+CREATE TABLE IF NOT EXISTS user_account (
+  account_id INT UNSIGNED PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  char_id INT UNSIGNED NOT NULL,
+  char_name VARCHAR(32) NOT NULL,
+  added_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
+  KEY (user_id)
+) ENGINE=InnoDB;
+INSERT IGNORE INTO user_account (account_id, user_id, char_id, char_name) SELECT account_id, id, char_id, name FROM wiki_user;
+
 -- codes shown on the website; the game server fills account and character when the player types /wiki CODE
 CREATE TABLE IF NOT EXISTS link_code (
   code CHAR(8) PRIMARY KEY,

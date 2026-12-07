@@ -184,6 +184,11 @@ def _plans(account):
         return []
 
 
+def _other_accounts(user, account):
+    """The other game accounts on this login (My accounts, /accounts): [dict(id, label)]."""
+    return [a for a in (user.get("accounts") or []) if a["id"] != account]
+
+
 def page(h, user, query):
     if not user:
         return market._page(h, "Suit Builder", '<h1>Suit Builder</h1><p>The Suit Builder searches your mule (and, if you like, your characters, '
@@ -203,17 +208,40 @@ def page(h, user, query):
     missing += _rows_for(ch, "c", inv, items, chl)
     missing += _rows_for(hs, "h", inv, items, hsl)
     sources += [dict(k="c", n="My characters (worn and in packs)", on=False), dict(k="h", n="My house storage chests", on=False)]
+    # the player's other accounts (added on /accounts): each one's mule, characters and house chests
+    everything = bool(query and (query.get("items") or [""])[0])
+    others = _other_accounts(user, account)
+    include = everything or bool(query and (query.get("all") or [""])[0])      # their items are only loaded when asked for
+    for a in (others if include else []):
+        k, who = a["id"], a["label"]
+        missing += _rows_for(market._mule_items(k), f"g:{k}", inv, items)
+        och, ochl, ohs, ohsl = _carried(k)
+        missing += _rows_for(och, f"c:{k}", inv, items, ochl)
+        missing += _rows_for(ohs, f"h:{k}", inv, items, ohsl)
+        sources += [dict(k=f"g:{k}", n=f"{who}'s account: mule", on=everything),
+                    dict(k=f"c:{k}", n=f"{who}'s account: characters", on=everything),
+                    dict(k=f"h:{k}", n=f"{who}'s account: house chests", on=everything)]
+    if everything:      # /suit?items=1 (Search all my items): everything the player owns, on the Item search tab
+        for src in sources:
+            src["on"] = True
     for owner, label in _guest_mules(account):
+        if any(x["k"] == f"g:{owner}" for x in sources):
+            continue
         _rows_for(market._mule_items(owner), f"g:{owner}", inv, items)
         sources.append(dict(k=f"g:{owner}", n=label, on=False))
     market_items, market_rows = _market_items()
     items.extend(market_items)
     inv.extend(market_rows)
     sources.append(dict(k="m", n=f"Items for sale on the Market ({len(market_rows)})", on=False))
-    data = dict(items=items, inv=inv, sources=sources, chars=_characters(account), ratings=RATINGS, csrf=user["csrf"],
+    data = dict(items=items, inv=inv, sources=sources, chars=_characters(account), ratings=RATINGS, csrf=user["csrf"], tab="items" if everything else "",
                 plans=[dict(code=p[0], name=p[1], n=len([x for x in (p[2] or "").split(",") if x]), at=p[3].strftime("%b %d")) for p in _plans(account)])
     note = (f'<p class="muted">{missing} item{"s" if missing != 1 else ""} can\'t be used yet: the game server hasn\'t read '
             f'{"their" if missing != 1 else "its"} details. Summon your mule, log the character in and out, or open and close the house chest once, then reload this page.</p>' if missing else "")
+    if others:
+        note += ('<p class="muted">Showing every account on your login. <a href="/suit">Just the account in use</a> &middot; <a href="/accounts">My accounts</a></p>' if include else
+                 f'<p>You have {len(others)} other account{"s" if len(others) != 1 else ""} on your login. '
+                 f'<a href="/suit?all=1">Include {"them" if len(others) != 1 else "it"} in the Suit Builder</a> or '
+                 f'<a href="/suit?items=1">search all my items</a>.</p>')
     blob = json.dumps(data, default=str).replace("</", "<\\/")
     body = (f'<h1>Suit Builder</h1><p><b>Suit search</b> finds the best suit in your mule (and, if you like, the mules you\'re a guest of and the Market) for the slots and spells you pick; <b>Item search</b> lists every item in a sortable table with filters. '
             f'Save a suit, then in game open your mule and type <code>/mule suit CODE</code> to show just those items. '
@@ -246,18 +274,27 @@ def save(h, user):
     mine = {int(r[0]) for r in market._mule_items(account)}
     for owner, _ in _guest_mules(account):
         mine |= {int(r[0]) for r in market._mule_items(owner)}
+    # the player's other accounts: a suit may use their mules too, and is saved on each account that has a piece of it,
+    # so /mule suit CODE works on whichever of those mules is open
+    also = []
+    for a in _other_accounts(user, account):
+        theirs = {int(r[0]) for r in market._mule_items(a["id"])}
+        if theirs & set(guids):
+            also.append(a["id"])
+        mine |= theirs
     if any(g not in mine for g in guids):
         return out(400, {"error": "Some of those items aren't in your mule anymore. Reload the page and search again."})
     code = None
     for _ in range(10):
         c = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(5))
-        if not market._q("SELECT 1 FROM suit_plan WHERE account_Id = %s AND code = %s", (account, c), one=True):
+        if not any(market._q("SELECT 1 FROM suit_plan WHERE account_Id = %s AND code = %s", (acc, c), one=True) for acc in [account] + also):
             code = c
             break
     if not code:
         return out(503, {"error": "Try again."})
-    market._x("INSERT INTO suit_plan (account_Id, code, name, items, created_At) VALUES (%s, %s, %s, %s, UTC_TIMESTAMP())",
-              (account, code, name, ",".join(map(str, guids))))
+    for acc in [account] + also:
+        market._x("INSERT INTO suit_plan (account_Id, code, name, items, created_At) VALUES (%s, %s, %s, %s, UTC_TIMESTAMP())",
+                  (acc, code, name, ",".join(map(str, guids))))
     try:
         market._x("DELETE FROM suit_plan WHERE account_Id = %s AND id NOT IN (SELECT id FROM (SELECT id FROM suit_plan WHERE account_Id = %s "
                   "ORDER BY id DESC LIMIT %s) k)", (account, account, KEEP_PLANS))
@@ -283,6 +320,8 @@ def card(h, user, query):
         owner, view = account, "market_mule_item"
     elif src in ("c", "h"):
         owner, view = account, "suit_char_item"
+    elif src[:2] in ("g:", "c:", "h:") and src[2:].isdigit() and any(a["id"] == int(src[2:]) for a in _other_accounts(user, account)):
+        owner, view = int(src[2:]), "market_mule_item" if src[0] == "g" else "suit_char_item"     # another account on this login
     elif src.startswith("g:") and src[2:].isdigit() and any(o == int(src[2:]) for o, _ in _guest_mules(account)):
         owner, view = int(src[2:]), "market_mule_item"
     if owner is None:
@@ -308,7 +347,7 @@ def handle(h, method):
         elif path == "/suit/save" and method == "POST":
             save(h, user)
         elif path == "/suit" and method == "GET":
-            page(h, user, None)
+            page(h, user, parse_qs(url.query))
         else:
             wiki._send(h, 405, "Method not allowed", "text/plain")
     except Exception:
@@ -465,6 +504,7 @@ function resolve(k){const kk=k.toLowerCase();
 const S={slots:new Set(SLOTS.map(s=>s[0]).filter(s=>s!=='uabd')),want:[],set:'',setN:5,set2:'',setN2:4,onlySets:false,reduce:true,cov:'out',mats:new Set(['metal','leather','cloth','other']),
   F:{alBody:'',alExt:'',lvMin:'',lvMax:'',loreMax:'',valMax:'',wkMin:'',wkMax:'',re:'',minLeg:'',minEpic:'',minOff:'',minDef:'',minTot:''},obs:null,al:1,rate:{},imp:{armor:{m:'off',t:4},under:{m:'off',t:4}},char:D.chars[0]?D.chars[0].n:'',noreq:false,
   noatt:false,locked:new Set(),excluded:new Set(),results:null,busy:false,msg:'',src:new Set((D.sources||[]).filter(x=>x.on).map(x=>x.k))};
+if(D.tab)S.tab=D.tab;
 // which spells to list: only cantrips (Minor/Major/Epic/Legendary), or every spell; remembered in this browser
 try{S.allSpells=localStorage.getItem('suitAllSpells')==='1'}catch(e){S.allSpells=false}
 try{S.view=localStorage.getItem('suitView')==='list'?'list':'doll'}catch(e){S.view='doll'}

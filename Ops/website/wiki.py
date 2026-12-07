@@ -195,21 +195,55 @@ def _new_session(user_id):
     return token
 
 
+def _user_accounts(uid, first, name):
+    """Every game account a login holds, its first one first: [dict(id, label, first)]. More are added on /accounts."""
+    out = [dict(id=int(first), label=name, first=True)]
+    try:
+        rows = _q("SELECT account_id, char_name FROM user_account WHERE user_id = %s ORDER BY added_at, account_id", (uid,))
+    except Exception:
+        return out      # ace_wiki.user_account isn't there yet (wiki-setup.sh not run since this was added)
+    out += [dict(id=int(a), label=n, first=False) for a, n in rows if int(a) != int(first)]
+    return out
+
+
+def _owner_of(account_id):
+    """The login that holds a game account, as its first account or as one added later: (user id, login name), or None."""
+    row = _q("SELECT id, name FROM wiki_user WHERE account_id = %s", (account_id,), one=True)
+    if row:
+        return row
+    try:
+        return _q("SELECT u.id, u.name FROM user_account a JOIN wiki_user u ON u.id = a.user_id WHERE a.account_id = %s", (account_id,), one=True)
+    except Exception:
+        return None
+
+
 def _current_user(h):
     cookie = h.headers.get("Cookie", "")
     m = re.search(r"(?:^|;\s*)jtw=([0-9a-f]{64})", cookie)
     if not m:
         return None
-    # anyone registered can sign in; editing needs their linked character ticked as the account's contributor
+    # anyone registered can sign in; editing needs a character they linked with ticked as its account's contributor
     # (checked on every request, so ticking or unticking takes effect right away). Staff can always edit.
-    row = _q("SELECT u.id, u.name, u.is_admin, u.blocked, s.csrf, s.token, c.char_id FROM session s JOIN wiki_user u ON u.id = s.user_id "
-             "LEFT JOIN contributor c ON c.account_id = u.account_id AND c.char_id = u.char_id "
-             "WHERE s.token = %s AND s.expires_at > UTC_TIMESTAMP()", (m.group(1),), one=True)
+    tail = "FROM session s JOIN wiki_user u ON u.id = s.user_id WHERE s.token = %s AND s.expires_at > UTC_TIMESTAMP()"
+    head = "SELECT u.id, u.name, u.is_admin, u.blocked, s.csrf, s.token, u.account_id, "
+    try:
+        row = _q(head + "(SELECT 1 FROM contributor c WHERE (c.account_id = u.account_id AND c.char_id = u.char_id) OR EXISTS "
+                 "(SELECT 1 FROM user_account a WHERE a.user_id = u.id AND a.account_id = c.account_id AND a.char_id = c.char_id) LIMIT 1) " + tail,
+                 (m.group(1),), one=True)
+    except Exception:   # no user_account table yet
+        row = _q(head + "(SELECT 1 FROM contributor c WHERE c.account_id = u.account_id AND c.char_id = u.char_id LIMIT 1) " + tail,
+                 (m.group(1),), one=True)
     if not row:
         return None
-    admin, blocked, contributor = bool(row[2]), bool(row[3]), row[6] is not None
+    admin, blocked, contributor = bool(row[2]), bool(row[3]), row[7] is not None
+    accounts = _user_accounts(row[0], row[6], row[1])
+    # which account the Market and the Suit Builder work on: the one picked on /accounts (remembered in this browser)
+    active = accounts[0]["id"]
+    pick = re.search(r"(?:^|;\s*)jta=(\d{1,10})(?:;|$)", cookie)
+    if pick and any(a["id"] == int(pick.group(1)) for a in accounts):
+        active = int(pick.group(1))
     return dict(id=row[0], name=row[1], admin=admin, blocked=blocked, csrf=row[4], token=row[5], contributor=contributor,
-                editor=(contributor or admin) and not blocked)
+                editor=(contributor or admin) and not blocked, accounts=accounts, account=active)
 
 
 def _client_ip(h):
@@ -255,6 +289,7 @@ def _page(h, title, body, user, status=200):
            f'<a href="/wiki/contributors">Contributors</a><a href="/wiki/new">New article</a>'
            f'<form class="wsearch" action="/wiki" method="get"><input name="q" placeholder="Search the wiki" aria-label="Search the wiki"></form>'
            + (f'<span class="who">Signed in as <b>{e(user["name"])}</b>{" (staff)" if user["admin"] else "" if user["editor"] else " (waiting for contributor approval)"}'
+              f' <a href="/accounts">My accounts</a>'
               f'<form method="post" action="/wiki/logout"><input type="hidden" name="csrf" value="{user["csrf"]}"><button class="link">Sign out</button></form></span>'
               if user else '<span class="who"><a href="/wiki/login">Sign in</a> or <a href="/wiki/link">link your game account</a></span>')
            + '</div>')
@@ -514,6 +549,10 @@ def _link_page(h, user, query):
                      f'<p class="muted">Waiting for the game server…</p><meta http-equiv="refresh" content="4">', user)
     existing = _q("SELECT name FROM wiki_user WHERE account_id = %s", (row[1],), one=True)
     name = row[2]
+    if not existing:
+        held = _owner_of(row[1])       # an account added to a login on /accounts: the login keeps its name
+        if held:
+            existing, name = held, held[1]
     what = "set a new password" if existing else "pick a wiki password"
     _page(h, "Pick a password",
           f'<h1>Linked to {e(row[2])}</h1><p class="lede">Your account is confirmed. Now {what}. You will sign in as <b>{e(name)}</b>.</p>'
@@ -543,22 +582,35 @@ def _link_finish(h, user):
     name = char_name
     if _q("SELECT 1 FROM wiki_user WHERE name = %s AND account_id <> %s", (name, account_id), one=True):
         name = f"{char_name[:26]}-{account_id % 10000}"     # a deleted character's name reused by someone else
+    held = None if existing else _owner_of(account_id)
     if existing:
         # same account: the login follows the account's current contributor character (its name may have changed)
         uid = existing[0]
         _x("UPDATE wiki_user SET char_id = %s, name = %s, pass_hash = %s, pass_salt = %s, is_admin = %s WHERE id = %s",
            (char_id, name, ph, salt, admin, uid))
         _x("DELETE FROM session WHERE user_id = %s", (uid,))    # a password reset signs out everywhere else
+    elif held:
+        # an account added to a login on /accounts: typing a code with it resets that login's password (its name stays)
+        uid = held[0]
+        _x("UPDATE wiki_user SET pass_hash = %s, pass_salt = %s, is_admin = GREATEST(is_admin, %s) WHERE id = %s", (ph, salt, admin, uid))
+        _x("DELETE FROM session WHERE user_id = %s", (uid,))
     else:
         uid = _x("INSERT INTO wiki_user (account_id, char_id, name, pass_hash, pass_salt, is_admin) VALUES (%s, %s, %s, %s, %s, %s)",
                  (account_id, char_id, name, ph, salt, admin))
+    if not held:
+        try:    # the login's first account, in the list of accounts it holds
+            _x("INSERT INTO user_account (account_id, user_id, char_id, char_name) VALUES (%s, %s, %s, %s) "
+               "ON DUPLICATE KEY UPDATE char_id = IF(user_id = VALUES(user_id), VALUES(char_id), char_id), "
+               "char_name = IF(user_id = VALUES(user_id), VALUES(char_name), char_name)", (account_id, uid, char_id, name))
+        except Exception:
+            pass    # no user_account table yet (wiki-setup.sh)
     _x("UPDATE link_code SET used_at = UTC_TIMESTAMP() WHERE code = %s", (code,))
     _redirect(h, "/wiki", cookie=_new_session(uid))
 
 
 def _login(h, user, method, query):
     nxt = (query.get("next", ["/wiki"])[0] or "/wiki")
-    if not (nxt.startswith("/wiki") or nxt.startswith("/market") or nxt.startswith("/suit") or nxt == "/fatefall" or nxt == "/patch-notes") or nxt.startswith("//"): nxt = "/wiki"
+    if not (nxt.startswith("/wiki") or nxt.startswith("/market") or nxt.startswith("/suit") or nxt == "/accounts" or nxt == "/fatefall" or nxt == "/patch-notes") or nxt.startswith("//"): nxt = "/wiki"
     def form(err=""):
         _page(h, "Sign in", f'<h1>Sign in</h1><p class="lede">One sign-in for the wiki, the Market and the Suit Builder.</p>{f"<p class=err>{e(err)}</p>" if err else ""}'
               f'<form class="wedit" method="post" action="/wiki/login?next={quote(nxt)}">'

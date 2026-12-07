@@ -21,6 +21,7 @@ from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlencode, urlparse
 
+import accounts
 import fatefall
 import market
 import patchnotes
@@ -877,6 +878,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if fatefall.handle(self, "POST"):
                 return
+            if accounts.handle(self, "POST"):
+                return
             if suit.handle(self, "POST"):
                 return
             if market.handle(self, "POST"):
@@ -894,6 +897,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         try:
             if fatefall.handle(self, "GET"):
+                return
+            if accounts.handle(self, "GET"):
                 return
             if suit.handle(self, "GET"):
                 return

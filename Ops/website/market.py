@@ -156,7 +156,9 @@ def _forget_cache():
 
 
 def _account(user):
-    """The game account behind a wiki login."""
+    """The game account a signed-in player is working on: the one picked on /accounts (their first, unless they hold more and picked another)."""
+    if user.get("account") is not None:
+        return user["account"]
     row = wiki._q("SELECT account_id FROM wiki_user WHERE id = %s", (user["id"],), one=True)
     return row[0] if row else None
 
@@ -178,9 +180,9 @@ def _mule_items(account_id):
     """The account's mule items. The last column is the item's details (None until the game server has saved them)."""
     cols = "item_Guid, name, material, stack_Size, item_Type, icon_Id, icon_Overlay_Id, icon_Overlay2_Id, icon_Underlay_Id, ui_Effects, attuned, bonded"
     try:
-        return _q(f"SELECT {cols}, details FROM {VIEW_DB}.market_mule_item WHERE account_Id = %s ORDER BY name LIMIT 3000", (account_id,))
+        return _q(f"SELECT {cols}, details FROM {VIEW_DB}.market_mule_item WHERE account_Id = %s ORDER BY name LIMIT 6000", (account_id,))
     except Exception:   # the view from before market-setup.sh was run again: no details column
-        return [r + (None,) for r in _q(f"SELECT {cols} FROM {VIEW_DB}.market_mule_item WHERE account_Id = %s ORDER BY name LIMIT 3000", (account_id,))]
+        return [r + (None,) for r in _q(f"SELECT {cols} FROM {VIEW_DB}.market_mule_item WHERE account_Id = %s ORDER BY name LIMIT 6000", (account_id,))]
 
 
 # ---------------------------------------------------------------- formatting
@@ -357,10 +359,19 @@ def appraise(d):
 
 # ---------------------------------------------------------------- pages
 
+def _account_note(user):
+    """For a player who holds more than one game account: which one the Market and the Suit Builder are working on."""
+    accounts = user.get("accounts") or []
+    if len(accounts) < 2:
+        return ""
+    label = next((a["label"] for a in accounts if a["id"] == user.get("account")), "?")
+    return f', using <b>{e(label)}</b>\'s account (<a href="/accounts">change</a>)'
+
+
 def _page(h, title, body, user, status=200, refresh=None, nav="/market"):
     bar = (f'<div class="wikibar"><a href="/market">Market</a><a href="/market/mine">My market</a><a href="/suit">Suit Builder</a>'
            f'<form class="wsearch" action="/market" method="get"><input name="q" placeholder="Search the market" aria-label="Search the market"></form>'
-           + (f'<span class="who">Signed in as <b>{e(user["name"])}</b></span>' if user
+           + (f'<span class="who">Signed in as <b>{e(user["name"])}</b>{_account_note(user)} <a href="/accounts">My accounts</a></span>' if user
               else '<span class="who"><a href="/wiki/login?next=/market/mine">Sign in</a> or <a href="/wiki/link">link your game account</a></span>')
            + '</div>')
     page = _layout(nav, title, f"<style>{CSS}</style>" + bar + body, None)
