@@ -246,6 +246,28 @@ namespace ACE.Server.WorldObjects
                     !pkPlayer.VictimIsAllegianceMateAlt(this) &&
                     IsDifferentIPAddress(pkPlayer);
 
+                // JawnTide: a kill of a farmed-out victim, or one more from the same victim than the limit allows, gives no
+                // PK quest credit (PkFarmGuard). Nor does a kill the same-target rule above already refused a reward for.
+                if (isPkQuestEligible && !ACE.Server.Entity.ArenaLocation.IsArenaLocation(Location))
+                {
+                    var verdict = PkFarmGuard.NoteKill(pkPlayer, this, out _);
+
+                    if (verdict == PkFarmGuard.Verdict.PairLimit)
+                    {
+                        isPkQuestEligible = false;
+                        pkPlayer.Session.Network.EnqueueSend(new GameMessageSystemChat(
+                            $"You have earned PK quest credit from {Name} too many times recently: this kill gives none.", ChatMessageType.Broadcast));
+                    }
+                    else if (verdict != PkFarmGuard.Verdict.Credit)
+                    {
+                        isPkQuestEligible = false;
+                        pkPlayer.Session.Network.EnqueueSend(new GameMessageSystemChat(
+                            $"{Name} has been defeated too often recently: this kill gives no PK quest credit.", ChatMessageType.Broadcast));
+                    }
+                    else if (killDiminished)
+                        isPkQuestEligible = false;
+                }
+
                 if (isPkQuestEligible)
                 {
                     pkPlayer.CompletePkQuestTasks(PKQuests.PKQuests_KillAnywhere);

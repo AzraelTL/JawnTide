@@ -980,6 +980,102 @@
    "area": "Arena"
   },
   {
+   "key": "pk_farm_guard",
+   "type": "bool",
+   "default": "true",
+   "jawntide": true,
+   "desc": "JawnTide: keeps farmed players out of the PK quest credit pool. A victim who has died to PK kills too often (pk_farm_deaths_limit, pk_farm_burst_limit) gives no PK quest credit, and one killer only gets so many credits from one victim (pk_farm_pair_limit). Only PK quest credit is withheld. /pkfarm lists and overrides",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_deaths_limit",
+   "type": "long",
+   "default": "6",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: a victim (character, account or address) who has died to quest-eligible PK kills this many times in pk_farm_deaths_hours gives no PK quest credit until old deaths leave the window. 0 = off",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_deaths_hours",
+   "type": "double",
+   "default": "24",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the window, in hours, pk_farm_deaths_limit counts a victim's PK deaths over",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_burst_limit",
+   "type": "long",
+   "default": "3",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the same as pk_farm_deaths_limit, for deaths in the last pk_farm_burst_minutes. 0 = off",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_burst_minutes",
+   "type": "double",
+   "default": "30",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the window, in minutes, pk_farm_burst_limit counts a victim's PK deaths over",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_pair_limit",
+   "type": "long",
+   "default": "3",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the same killer (account or address) gets PK quest credit from the same victim (account or address) at most this many times in pk_farm_pair_hours. 0 = no limit",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_pair_hours",
+   "type": "double",
+   "default": "24",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the window, in hours, pk_farm_pair_limit counts credits from the same victim over",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_blocked",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: character ids that never give PK quest credit when killed (set with /pkfarm block)",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_exempt",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: character ids that are never treated as farmed out (set with /pkfarm exempt)",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "arena_1v1_min_damage",
+   "type": "long",
+   "default": "100",
+   "jawntide": true,
+   "desc": "JawnTide arenas: in a 1v1, a player who did not win and dealt less damage than this gets no rewards and no PK quest progress for the match. 0 = off",
+   "area": "Arena"
+  },
+  {
+   "key": "arena_1v1_pair_limit",
+   "type": "long",
+   "default": "5",
+   "jawntide": true,
+   "desc": "JawnTide arenas: the same two players (accounts or addresses) are rewarded, and get PK quest progress, for at most this many 1v1 matches against each other in arena_1v1_pair_hours. 0 = no limit",
+   "area": "Arena"
+  },
+  {
+   "key": "arena_1v1_pair_hours",
+   "type": "double",
+   "default": "24",
+   "jawntide": true,
+   "desc": "JawnTide arenas: the window, in hours, arena_1v1_pair_limit counts matches between the same two players over",
+   "area": "Arena"
+  },
+  {
    "key": "arenas_reward_min_age",
    "type": "long",
    "default": "864000",

@@ -639,6 +639,7 @@ namespace ACE.Server.Managers
                 ("arena_allow_same_ip_match", new Property<bool>(false, "enable this allow two characters connected from the same IP to be matched in an arena event")),
                 ("arena_allow_observers", new Property<bool>(true, "enable this to allow players to watch arena matches as invisible observers")),
                 ("arenas_disable_rewards", new Property<bool>(false, "JawnTide: if TRUE, arena events grant no rewards (no XP, luminance or items) to winners, losers or draws. Stats and rankings are still recorded")),
+                ("pk_farm_guard", new Property<bool>(true, "JawnTide: keeps farmed players out of the PK quest credit pool. A victim who has died to PK kills too often (pk_farm_deaths_limit, pk_farm_burst_limit) gives no PK quest credit, and one killer only gets so many credits from one victim (pk_farm_pair_limit). Only PK quest credit is withheld. /pkfarm lists and overrides")),
                 ("tinker_lotto_enabled", new Property<bool>(false, "enables the tinkering lotto feature")),
                 ("market_enabled", new Property<bool>(true, "JawnTide: if FALSE, the game server stops carrying out jawntide.com marketplace requests (they wait until it is turned back on)")),
                 ("force_logout_materialization", new Property<bool>(true, "forces players to materialize on logut")),
@@ -762,6 +763,11 @@ namespace ACE.Server.Managers
                 ("arenas_min_level", new Property<long>(25, "the minimum level required to join an arena queue")),
                 ("arenas_reward_min_level", new Property<long>(25, "the minimum level required to get arena rewards")),
                 ("arenas_reward_min_age", new Property<long>(864000, "the minimum in-game age in seconds required to get arena rewards")),
+                ("arena_1v1_min_damage", new Property<long>(100, "JawnTide arenas: in a 1v1, a player who did not win and dealt less damage than this gets no rewards and no PK quest progress for the match. 0 = off")),
+                ("arena_1v1_pair_limit", new Property<long>(5, "JawnTide arenas: the same two players (accounts or addresses) are rewarded, and get PK quest progress, for at most this many 1v1 matches against each other in arena_1v1_pair_hours. 0 = no limit")),
+                ("pk_farm_deaths_limit", new Property<long>(6, "JawnTide PK farm guard: a victim (character, account or address) who has died to quest-eligible PK kills this many times in pk_farm_deaths_hours gives no PK quest credit until old deaths leave the window. 0 = off")),
+                ("pk_farm_burst_limit", new Property<long>(3, "JawnTide PK farm guard: the same, for deaths in the last pk_farm_burst_minutes. 0 = off")),
+                ("pk_farm_pair_limit", new Property<long>(3, "JawnTide PK farm guard: the same killer (account or address) gets PK quest credit from the same victim (account or address) at most this many times in pk_farm_pair_hours. 0 = no limit")),
                 ("pvp_chug_timer", new Property<long>(0, "the minimum time in milliseconds between chugs. if a chug is used within X milliseconds of a previous one, it will heal for 0. if value is set to 0 the feature is disabled.")),
                 ("minimum_portalspace_seconds", new Property<long>(3, "the minimum number of seconds a player must be in portal space before exiting")),
                 ("vendor_max_items_per_sale", new Property<long>(24, "the maximum number of items a player can sell to a vendor in a single transaction")),
@@ -1036,6 +1042,10 @@ namespace ACE.Server.Managers
                 ("pk_kill_window_hours", new Property<double>(1.0, "sliding-window length (hours) for same-target PK diminishing returns")),
                 ("pk_kill_diminish_threshold", new Property<double>(3.0, "number of kills against the same victim (per character AND per account) within the window before rewards are suppressed")),
                 ("pk_kill_diminish_hours", new Property<double>(3.0, "hours the diminishing-returns suppression lasts once the threshold is exceeded")),
+                ("pk_farm_deaths_hours", new Property<double>(24.0, "JawnTide PK farm guard: the window, in hours, pk_farm_deaths_limit counts a victim's PK deaths over")),
+                ("pk_farm_burst_minutes", new Property<double>(30.0, "JawnTide PK farm guard: the window, in minutes, pk_farm_burst_limit counts a victim's PK deaths over")),
+                ("pk_farm_pair_hours", new Property<double>(24.0, "JawnTide PK farm guard: the window, in hours, pk_farm_pair_limit counts credits from the same victim over")),
+                ("arena_1v1_pair_hours", new Property<double>(24.0, "JawnTide arenas: the window, in hours, arena_1v1_pair_limit counts matches between the same two players over")),
 
                 // Season rolling XP cap
                 ("rolling_xp_modifier_max", new Property<double>(3.0, "end-of-ramp value for xp_modifier when rolling_xp_modifier_enabled is true; the modifier curves from 0.25x at season start up to this")),
@@ -1077,6 +1087,8 @@ namespace ACE.Server.Managers
                 ("world_boss_webhook", new Property<string>("", "Webhook to be send world boss messages.")),
                 ("globalchatgag_ip_list", new Property<string>("", "List of IPs that are global chat gagged")),
                 ("pk_kills_webhook", new Property<string>("", "Webhook used for sending PK Kill messages.")),
+                ("pk_farm_blocked", new Property<string>("", "JawnTide PK farm guard: character ids that never give PK quest credit when killed (set with /pkfarm block)")),
+                ("pk_farm_exempt", new Property<string>("", "JawnTide PK farm guard: character ids that are never treated as farmed out (set with /pkfarm exempt)")),
                 ("banned_name_words", new Property<string>("", "JawnTide: comma-separated words that may not appear in a character name (creation and /buyrename) or a custom title, on top of the game's own taboo table. A word is matched anywhere in the name, ignoring case, spaces and punctuation, so keep to whole words: a short one blocks every name that contains it"))
                 );
     }

@@ -1507,6 +1507,23 @@ namespace ACE.Server.Entity
                 return false;
             }
 
+            // JawnTide: in a 1v1, a player who didn't win and barely fought earns nothing, and the same two players are only
+            // rewarded for so many matches against each other (PkFarmGuard)
+            if (ActiveEvent != null && string.Equals(ActiveEvent.EventType, "1v1", StringComparison.OrdinalIgnoreCase))
+            {
+                var minDamage = PropertyManager.GetLong("arena_1v1_min_damage").Item;
+                var won = ActiveEvent.WinningTeamGuid.HasValue && arenaPlayer.TeamGuid == ActiveEvent.WinningTeamGuid;
+
+                if (minDamage > 0 && !won && arenaPlayer.TotalDmgDealt < minDamage)
+                    return false;
+
+                var opponent = allArenaPlayers?.FirstOrDefault(x => x.CharacterId != arenaPlayer.CharacterId && x.TeamGuid != arenaPlayer.TeamGuid);
+
+                if (opponent != null && !PkFarmGuard.ArenaPairAllowed(ActiveEvent.Id, arenaPlayer.CharacterId, player.Account?.AccountId, arenaPlayer.PlayerIP,
+                        opponent.CharacterId, PlayerManager.FindByGuid(opponent.CharacterId)?.Account?.AccountId, opponent.PlayerIP))
+                    return false;
+            }
+
             //You can't get more than 40 rewards per day
             if (player.ArenaDailyRewardCount >= 40 && (player.ArenaDailyRewardTimestamp ?? 0) >= Time.GetUnixTime(DateTime.Today))
             {
