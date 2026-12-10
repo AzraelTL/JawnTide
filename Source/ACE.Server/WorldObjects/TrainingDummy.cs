@@ -121,7 +121,9 @@ namespace ACE.Server.WorldObjects
             public uint CharacterId;
             public string Name;
             public int Level;
-            public DateTime Start, Last, LastReport;
+            public DateTime Start, Last, LastReport, LastAttack;
+            /// <summary>The weapon (or wand and spell) this session is recording, and the one the session before it recorded.</summary>
+            public string Loadout, PreviousLoadout;
             public int Attacks, Hits, Evaded, Resisted, Crits, HitsAtLastReport;
             public long Damage;
             public string Attacker;
@@ -697,18 +699,60 @@ namespace ACE.Server.WorldObjects
 
         // ---------------------------------------------------------------- recording
 
-        private DummySession SessionFor(Player p)
+        /// <summary>The session an attack belongs to. A different weapon (or wand and spell) than the session is recording
+        /// closes that session on the spot, saved the same as the 15 second timeout would, and starts a new one: one weapon
+        /// per session, so each gets its own damage per second. Returns null for a stray hit from the weapon just put away
+        /// (an arrow or spell still in the air), which is not recorded.</summary>
+        private DummySession SessionFor(Player p, string loadout, bool joinOnly = false)
         {
             var now = DateTime.UtcNow;
-            if (!sessions.TryGetValue(p.Guid.Full, out var s))
+            sessions.TryGetValue(p.Guid.Full, out var s);
+
+            var split = PropertyManager.GetBool("target_drudge_split_sessions").Item;
+            if (split && s != null && loadout == s.PreviousLoadout && loadout != s.Loadout && (now - s.Start).TotalSeconds < 4)
+                return null;
+
+            // joinOnly: a spell that is not the attacker's own cast (a weapon's cast-on-strike) goes into the session as it is
+            if (joinOnly)
+                loadout = null;
+
+            string previous = null;
+            if (split && s != null && loadout != null && s.Loadout != null && s.Loadout != loadout)
             {
-                s = new DummySession { CharacterId = p.Guid.Full, Name = p.Name, Level = p.Level ?? 0, Start = now, LastReport = now };
-                sessions[p.Guid.Full] = s;
-                p.Session?.Network.EnqueueSend(new GameMessageSystemChat($"[{Name}] Recording your damage. Report 15 seconds after your last hit.", ChatMessageType.Broadcast));
+                previous = s.Loadout;
+                sessions.Remove(p.Guid.Full);
+                Finish(s);
+                s = null;
             }
+
+            if (s == null)
+            {
+                s = new DummySession { CharacterId = p.Guid.Full, Name = p.Name, Level = p.Level ?? 0, Start = now, LastReport = now, LastAttack = now, PreviousLoadout = previous };
+                sessions[p.Guid.Full] = s;
+                if (previous == null)
+                    p.Session?.Network.EnqueueSend(new GameMessageSystemChat($"[{Name}] Recording your damage. Each weapon gets its own session: switching weapons saves the one before. Report 15 seconds after your last hit, or /dummy next.", ChatMessageType.Broadcast));
+            }
+
+            if (loadout != null && s.Loadout == null)
+                s.Loadout = loadout;
             s.Last = now;
+            s.LastAttack = now;
             s.Attacker = AttackerSkills(p);
             return s;
+        }
+
+        /// <summary>What a melee or missile attacker is holding: both weapons when dual wielding, the launcher and its ammo for missile.</summary>
+        private static string WeaponLoadout(Player p, WorldObject weapon, WorldObject ammo)
+        {
+            if (ammo != null)
+                return $"w{weapon?.Guid.Full ?? 0}:{ammo.WeenieClassId}";
+
+            var main = p.GetEquippedMeleeWeapon(true);
+            var off = p.GetDualWieldWeapon();
+            if (off != null && (weapon == null || weapon == main || weapon == off))
+                return $"w{main?.Guid.Full ?? 0}+{off.Guid.Full}";
+
+            return $"w{weapon?.Guid.Full ?? 0}";
         }
 
         private static string AttackerSkills(Player p)
@@ -749,9 +793,11 @@ namespace ACE.Server.WorldObjects
 
             lock (sessionLock)
             {
-                var s = SessionFor(p);
                 var weapon = de.Weapon;
                 var ammo = damageSource != null && damageSource != weapon && damageSource != p ? damageSource : null;
+                var s = SessionFor(p, WeaponLoadout(p, weapon, ammo));
+                if (s == null)
+                    return;
                 var st = Src(s, $"w{weapon?.Guid.Full ?? 0}:{ammo?.WeenieClassId ?? 0}");
 
                 if (st.Info == null)
@@ -789,7 +835,9 @@ namespace ACE.Server.WorldObjects
 
             lock (sessionLock)
             {
-                var s = SessionFor(p);
+                var s = SessionFor(p, $"s{spell.Id}:{launcher?.Guid.Full ?? 0}", p.CombatMode != CombatMode.Magic);
+                if (s == null)
+                    return;
                 var st = Src(s, $"s{spell.Id}:{launcher?.Guid.Full ?? 0}");
 
                 if (st.Info == null)
@@ -833,10 +881,13 @@ namespace ACE.Server.WorldObjects
 
             lock (sessionLock)
             {
-                if (!sessions.ContainsKey(p.Guid.Full))
+                if (!sessions.TryGetValue(p.Guid.Full, out var s))
                     return; // only while that player is attacking
 
-                var s = SessionFor(p);
+                // ticks still landing after the attacker stopped are left out: they would add damage without adding time.
+                // A tick never keeps a session open or counts as time, only attacks do
+                if ((DateTime.UtcNow - s.LastAttack).TotalSeconds > DotGraceSeconds(s))
+                    return;
                 var st = Src(s, $"dot:{damageType}");
                 if (st.Info == null)
                 {
@@ -857,6 +908,20 @@ namespace ACE.Server.WorldObjects
         {
             lock (sessionLock)
                 return sessions.Remove(characterId);
+        }
+
+        /// <summary>Closes that character's session now and saves it, the same as the 15 second timeout would (/dummy next).</summary>
+        public bool FinishSession(uint characterId)
+        {
+            DummySession s;
+            lock (sessionLock)
+            {
+                if (!sessions.TryGetValue(characterId, out s))
+                    return false;
+                sessions.Remove(characterId);
+            }
+            Finish(s);
+            return s.Attacks > 0 || s.Damage > 0;
         }
 
         // ---------------------------------------------------------------- reports
@@ -880,7 +945,7 @@ namespace ACE.Server.WorldObjects
             {
                 foreach (var s in sessions.Values.ToList())
                 {
-                    if ((now - s.Last).TotalSeconds >= 15)
+                    if ((now - s.LastAttack).TotalSeconds >= 15)
                     {
                         finished.Add(s);
                         sessions.Remove(s.CharacterId);
@@ -901,7 +966,24 @@ namespace ACE.Server.WorldObjects
                 Finish(s);
         }
 
-        private static double Seconds(DummySession s) => Math.Max(1.0, (s.Last - s.Start).TotalSeconds);
+        /// <summary>The time a session's damage is spread over. Attacks are counted from the first to the last, which is one
+        /// attack interval short of the time they really took (5 swings span 4 gaps), so that interval is added back. Without
+        /// it a short session reads too high, and a slow weapon more so than a fast one.</summary>
+        private static double Seconds(DummySession s)
+        {
+            var span = (s.LastAttack - s.Start).TotalSeconds;
+            if (s.Attacks >= 2 && span > 0)
+                span *= s.Attacks / (double)(s.Attacks - 1);
+            return Math.Max(1.0, span);
+        }
+
+        /// <summary>How long after the last attack a damage-over-time tick still counts: a little over one attack interval.</summary>
+        private static double DotGraceSeconds(DummySession s)
+        {
+            var span = (s.LastAttack - s.Start).TotalSeconds;
+            var interval = s.Attacks >= 2 ? span / (s.Attacks - 1) : 0;
+            return Math.Max(5.0, interval * 1.5);
+        }
         private static double Dps(DummySession s) => s.Damage / Seconds(s);
         private static string Pct(int n, int of) => of == 0 ? "0%" : $"{100.0 * n / of:0.#}%";
 

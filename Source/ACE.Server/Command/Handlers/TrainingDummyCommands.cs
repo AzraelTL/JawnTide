@@ -58,7 +58,8 @@ namespace ACE.Server.Command.Handlers
             "Shows a Target Drudge's setup (select it, or stand within 30 m of one). Every drudge uses the one setup set on the admin page. Place one with @createinst 4290001 (saved) or @create 4290001 (until restart).",
             "/dummy - its setup\n" +
             "/dummy clean - removes debuffs players cast on it (keeps its own buffs)\n" +
-            "/dummy reset - restarts your damage session on it\n" +
+            "/dummy next - saves your damage session now, so your next hit starts a new one (switching weapons does this by itself)\n" +
+            "/dummy reset - throws your damage session away without saving it\n" +
             "Anyone can attack it: a player's attacks take the PvP damage path. Sessions are on the LAN admin page.")]
         public static void HandleDummy(Session session, params string[] parameters)
         {
@@ -127,12 +128,17 @@ namespace ACE.Server.Command.Handlers
                     Say($"Removed the debuffs on {dummy.Name}.");
                     return;
 
+                case "next":
+                case "save":
+                    Say(dummy.FinishSession(player.Guid.Full) ? "Session saved. Your next hit starts a new one." : "You have no session on it.");
+                    return;
+
                 case "reset":
                     Say(dummy.ResetSession(player.Guid.Full) ? "Your session on it was cleared." : "You have no session on it.");
                     return;
 
                 default:
-                    Say("/dummy - its setup | /dummy clean - remove debuffs players cast on it | /dummy reset - restart your damage session. The setup itself is set on the admin page.");
+                    Say("/dummy - its setup | /dummy clean - remove debuffs players cast on it | /dummy next - save your damage session now | /dummy reset - throw your damage session away. The setup itself is set on the admin page.");
                     return;
             }
         }

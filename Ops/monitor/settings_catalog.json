@@ -3828,6 +3828,14 @@
    "area": "Combat & magic"
   },
   {
+   "key": "target_drudge_split_sessions",
+   "type": "bool",
+   "default": "true",
+   "jawntide": true,
+   "desc": "if TRUE, a Target Drudge closes and saves an attacker's damage session as soon as they hit it with a different weapon (or a different wand or spell), so every weapon gets its own session and its own damage per second. If FALSE, a session only ends 15 seconds after the last hit or with /dummy next, and everything used in between is recorded in the one session",
+   "area": "Combat & magic"
+  },
+  {
    "key": "target_drudge_underclothes_armor",
    "type": "long",
    "default": "0",
