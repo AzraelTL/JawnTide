@@ -164,6 +164,8 @@ namespace ACE.Server.WorldObjects
 
             Placement = (Placement)(item.HookPlacement ?? (int)ACE.Entity.Enum.Placement.Hook);
 
+            ApplyHookTurn(item.GetProperty(PropertyFloat.HookTurnDegrees) ?? 0);
+
             item.EmoteManager.SetProxy(this);
 
             House.HouseCurrentHooksUsable--;
@@ -173,6 +175,45 @@ namespace ACE.Server.WorldObjects
             SaveBiotaToDatabase();
 
             EnqueueBroadcast(new GameMessageUpdateObject(this));
+        }
+
+        /// <summary>
+        /// JawnTide: faces the hook the way the world data places it, turned by that many degrees about the vertical.
+        /// An item on a hook is drawn as the hook itself, facing the way the hook faces, and some models (a creature used
+        /// as a hook item) face the wrong way that way round: the item says how far to turn (HookTurnDegrees).
+        /// Always worked out from the placed heading, never from the current one, so it cannot add up over time.
+        /// </summary>
+        private void ApplyHookTurn(double degrees)
+        {
+            try
+            {
+                if (Location == null)
+                    return;
+
+                var placed = DatabaseManager.World.GetCachedInstancesByLandblock((ushort)(Location.Cell >> 16))?.FirstOrDefault(i => i.Guid == Guid.Full);
+
+                if (placed == null)
+                    return;
+
+                var heading = new System.Numerics.Quaternion(placed.AnglesX, placed.AnglesY, placed.AnglesZ, placed.AnglesW);
+
+                if (Math.Abs(degrees) > 0.01)
+                    heading = System.Numerics.Quaternion.Normalize(heading * System.Numerics.Quaternion.CreateFromAxisAngle(System.Numerics.Vector3.UnitZ, (float)(degrees * Math.PI / 180.0)));
+
+                var now = Location.Rotation;
+
+                if (Math.Abs(System.Numerics.Quaternion.Dot(now, heading)) > 0.9999f)
+                    return;
+
+                Location.Rotation = heading;
+
+                if (PhysicsObj?.Position?.Frame != null)
+                    PhysicsObj.Position.Frame.Orientation = heading;
+            }
+            catch (Exception ex)
+            {
+                log.Error($"Hook 0x{Guid.Full:X8}: could not turn the hooked item: {ex.Message}");
+            }
         }
 
         private static readonly ConcurrentDictionary<uint, WorldObject> cachedHookReferences = new ConcurrentDictionary<uint, WorldObject>();
@@ -206,6 +247,8 @@ namespace ACE.Server.WorldObjects
 
             if (MotionTableId == 0)
                 CurrentMotionState = null;
+
+            ApplyHookTurn(0);
 
             removedItem.EmoteManager.ClearProxy();
 

@@ -245,6 +245,10 @@ namespace ACE.Entity.Enum.Properties
 
         LastTeleportEndTimestamp = 52001,
 
+        /// <summary>JawnTide: on an item, the degrees it is turned (about the vertical) when it sits on a house hook.
+        /// For an item whose model faces the wrong way on a hook: 180 turns it round. See Hook.ApplyHookTurn</summary>
+        HookTurnDegrees = 9200,
+
         //Bounty Props
         BountyCreationTimestamp = 53003,
         BountyEndTimestamp = 53004,

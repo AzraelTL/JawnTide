@@ -24,7 +24,8 @@ VALUES (480002,  13, True ) /* Ethereal */
 
 INSERT INTO `weenie_properties_float` (`object_Id`, `type`, `value`)
 VALUES (480002,  39,     1.5) /* DefaultScale */
-     , (480002,  54,       3) /* UseRadius */;
+     , (480002,  54,       3) /* UseRadius */
+     , (480002, 9200,    180) /* HookTurnDegrees (JawnTide): the model faces backwards on a hook, turn it round */;
 
 INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
 VALUES (480002,   1, 'Withered Way') /* Name */
