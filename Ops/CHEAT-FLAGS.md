@@ -39,6 +39,41 @@ moves after standing still, and anything that does not show in movement.
 
 One line for a player in a week is nothing. The same player on several lines, or a large number on one line, is a pattern.
 
+## HOP: a position the character could not have reached (hop_guard)
+
+`HOP kind=standing moved=20.0m in=0.31s allowed=4.0m rise=0.0m maxSpeed=11.3 runSkill=400 in10s=3 refused=1 from=... to=...`
+
+Written when a client reports a position it could not have moved to. Unlike the lines above, this one can also
+**refuse** the position: the server keeps the character where it was and sends the client back.
+
+| `kind` | Means |
+|---|---|
+| `standing` | The client had no forward, backward or sidestep key down, was on the ground, and nothing was playing out for it on the server (no swing, emote, turn, jump or walk-up to a target). Its next position was more than `hop_guard_standing_distance` away. A client that starts moving always sends the key press first, from where it stands, so lag does not cause this. |
+| `speed` | Further than its fastest run allows, after allowing for time with nothing arriving (lag) up to `hop_guard_seconds`. |
+
+`in10s` = how many in the last 10 seconds: several a fraction of a second apart is a tool retrying after being sent back.
+`refused=1` = the position was refused. `rise` = change in height.
+
+| `hop_guard` | |
+|---|---|
+| 0 | Off |
+| 1 | Log only (default) |
+| 2 | Refuse `standing` hops, log `speed` |
+| 3 | Refuse both |
+
+Not counted as a hop: teleports, portals, recalls, death, logging in, sliding down a slope, a melee attacker carried
+along by its target, and staff characters.
+
+Not stopped: a hop made while a movement key is held, up to about `hop_guard_seconds` of running distance, and the
+server does not check for walls in between. Those show as `speed` lines once they add up to more than the character can run.
+
+| Setting | Default | |
+|---|---|---|
+| `hop_guard` | 1 | See above (`/modifylong hop_guard N`) |
+| `hop_guard_standing_distance` | 4 | Metres: a move from a standstill further than this is a hop |
+| `hop_guard_ratio` | 1.3 | Times the fastest run a character may travel |
+| `hop_guard_seconds` | 1.5 | Seconds of travel banked while nothing arrives. Higher = more lag tolerance, larger hop gets through while running |
+
 ## Settings
 
 | Setting | Default | |

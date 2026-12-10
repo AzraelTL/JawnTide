@@ -519,6 +519,11 @@ namespace ACE.Server.WorldObjects
                 return false;
             }
 
+            // JawnTide (hop_guard): a position this character could not have reached by moving is refused here, before
+            // anything takes it, and the client is sent back to where the server has it
+            if (!forceUpdate && !Teleporting && HopGuardRefuses(newPosition, clientContact))
+                return false;
+
             // JawnTide jump sync measuring: the first on-ground position the client reports after a jump is its landing.
             // Note where the server's own simulation has the player before this position replaces it
             var jumpSyncLanding = jumpSyncTracking && !forceUpdate && clientContact == true && PhysicsObj != null;

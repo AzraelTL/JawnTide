@@ -54,6 +54,7 @@ function seen(n) { if (!(n in last) || ts > last[n]) last[n] = ts; names[n] = 1 
     a = s; sub(/^.* acct="/, "", a); sub(/"$/, "", a); acct[n] = a;
     c[n, k] += 1 + num("more"); seen(n);
     if (k == "CLOCK") gain[n] += num("gained");
+    if (k == "HOP") { v = num("moved"); if (v > hopmax[n]) hopmax[n] = v; if (msg ~ / kind=standing /) hopstand[n]++; if (msg ~ / refused=1/) hoprefused[n]++ }
     if (k == "SPEED") { v = num("times"); if (v > worst[n]) worst[n] = v; v = num("farthest"); if (v > hop[n]) hop[n] = v }
     if (k == "JUMP") { if (num("maxUp") > 0) { v = num("up") / num("maxUp"); if (v > high[n]) high[n] = v } if (num("maxAlong") > 0) { v = num("along") / num("maxAlong"); if (v > high[n]) high[n] = v } }
   }
@@ -64,8 +65,8 @@ function seen(n) { if (!(n in last) || ts > last[n]) last[n] = ts; names[n] = 1 
 }
 END {
   for (n in names) {
-    score = c[n, "CLOCK"] * 3 + c[n, "SPEED"] * 3 + c[n, "JUMP"] * 3 + c[n, "kick"] * 5 + c[n, "sync"] + c[n, "far"] + c[n, "zpos"];
-    printf "%d\t%-22s %-14s clock %d (%.1fs gained)  speed %d (worst x%.2f, longest single move %dm)  jump %d (worst x%.2f)  | old checks: timesync %d, kicked %d, 50m+ %d, z-pos %d | last %s\n", score, n, (acct[n] == "" ? "-" : acct[n]), c[n, "CLOCK"], gain[n], c[n, "SPEED"], worst[n], hop[n], c[n, "JUMP"], high[n], c[n, "sync"], c[n, "kick"], c[n, "far"], c[n, "zpos"], last[n]
+    score = c[n, "HOP"] * 4 + c[n, "CLOCK"] * 3 + c[n, "SPEED"] * 3 + c[n, "JUMP"] * 3 + c[n, "kick"] * 5 + c[n, "sync"] + c[n, "far"] + c[n, "zpos"];
+    printf "%d\t%-22s %-14s clock %d (%.1fs gained)  speed %d (worst x%.2f, longest single move %dm)  jump %d (worst x%.2f)  hop %d (longest %dm, from a standstill %d, refused %d)  | old checks: timesync %d, kicked %d, 50m+ %d, z-pos %d | last %s\n", score, n, (acct[n] == "" ? "-" : acct[n]), c[n, "CLOCK"], gain[n], c[n, "SPEED"], worst[n], hop[n], c[n, "JUMP"], high[n], c[n, "HOP"], hopmax[n], hopstand[n], hoprefused[n], c[n, "sync"], c[n, "kick"], c[n, "far"], c[n, "zpos"], last[n]
   }
 }
 ' | sort -rn | cut -f2-)
