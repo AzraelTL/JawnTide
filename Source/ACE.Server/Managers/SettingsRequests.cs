@@ -171,14 +171,18 @@ namespace ACE.Server.Managers
                 if (worn == "strip")
                     sets.Add("worn_Items = NULL");
 
-                // the kit: every drudge wears copies of what this character wears, or "none"
+                // the kit: every drudge wears copies of what this character wears, or "none". The items are saved with the
+                // setup as they are at this moment, and stay until the next copy
                 Player snapshotOf = null;
+                string kitToSave = null;
+                var clearKit = worn == "strip";
                 if (req.TryGetProperty("kit", out var k) && k.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(k.GetString()))
                 {
                     var kitName = k.GetString().Trim();
                     if (kitName.Equals("none", StringComparison.OrdinalIgnoreCase))
                     {
                         sets.Add("worn_Items = NULL");
+                        clearKit = true;
                         note += "; no kit";
                     }
                     else if (PlayerManager.GetOnlinePlayer(kitName) is Player online)
@@ -201,6 +205,8 @@ namespace ACE.Server.Managers
                                 && ((EquipMask)Convert.ToInt32(x[1]) & ~TrainingDummy.WearableSlots) == 0).Select(x => Convert.ToUInt32(x[0]).ToString()).ToList();
                             sets.Add("worn_Items = @kit");
                             args.Add(("@kit", string.Join(",", ids)));
+                            kitToSave = TrainingDummy.SerializeKitFromDatabase(ids.Select(uint.Parse));
+                            clearKit = kitToSave == null;
                             note += $"; wearing {ch[0][1]}'s kit ({ids.Count} items, as last saved)";
                         }
                     }
@@ -209,6 +215,9 @@ namespace ACE.Server.Managers
                 sets.Add("updated_At = @t");
                 db.PvpToolsExecute("INSERT IGNORE INTO training_dummy (dummy_Guid, updated_At) VALUES (0, @t);", ("@t", DateTime.UtcNow));
                 var n = db.PvpToolsExecute($"UPDATE training_dummy SET {string.Join(", ", sets)} WHERE dummy_Guid = @g;", args.ToArray());
+                if (n > 0 && (kitToSave != null || clearKit))
+                    TrainingDummy.SaveKitSnapshot(kitToSave);
+
                 if (n > 0)
                 {
                     // the page shows this row's setup in words; a loaded drudge writes its own, so write it here
@@ -241,6 +250,7 @@ namespace ACE.Server.Managers
                                     "UPDATE training_dummy SET worn_Items = @w, spells = @s, melee_Defense = @me, missile_Defense = @mi, magic_Defense = @ma, description = @d, updated_At = @t WHERE dummy_Guid = 0;",
                                     ("@w", string.Join(",", shot.Items)), ("@s", string.Join(",", shot.Spells)), ("@me", shot.Melee), ("@mi", shot.Missile), ("@ma", shot.Magic),
                                     ("@d", shot.Description), ("@t", DateTime.UtcNow));
+                                TrainingDummy.SaveKitSnapshot(shot.Kit);
                                 var count = TrainingDummy.ReloadAllShared();
                                 Done("applied", $"copied {who.Name}: {shot.Items.Count} worn items, {shot.Spells.Count} active buffs, defenses {shot.Melee}/{shot.Missile}/{shot.Magic}; {count} placed drudge{(count == 1 ? "" : "s")} updated now");
                             });

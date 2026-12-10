@@ -199,13 +199,24 @@ namespace ACE.Server.WorldObjects
 
                 var r = rows.Count > 0 ? rows[0] : null;
 
-                // the kit: the items a player wore when it was picked on the admin page, read as last saved
-                var kit = new List<ACE.Entity.Models.Biota>();
-                foreach (var id in ParseIds(r?[9]?.ToString()))
+                // the kit: the items a character wore when they were copied, exactly as saved at that moment. It stays until
+                // the next copy, whatever happens to the original items
+                EnsureSnapshotColumn();
+                var saved = DatabaseManager.Shard.BaseDatabase.PvpToolsQuery("SELECT worn_Snapshot FROM training_dummy WHERE dummy_Guid = 0;");
+                var kit = DeserializeKit(saved != null && saved.Count > 0 ? saved[0][0]?.ToString() : null);
+
+                // a setup from before kits were saved: the original items, read as last saved, and kept from now on
+                if (kit.Count == 0)
                 {
-                    var b = DatabaseManager.Shard.BaseDatabase.GetBiota(id, true);
-                    if (b != null)
-                        kit.Add(ACE.Database.Adapter.BiotaConverter.ConvertToEntityBiota(b));
+                    var ids = ParseIds(r?[9]?.ToString());
+                    foreach (var id in ids)
+                    {
+                        var b = DatabaseManager.Shard.BaseDatabase.GetBiota(id, true);
+                        if (b != null)
+                            kit.Add(ACE.Database.Adapter.BiotaConverter.ConvertToEntityBiota(b));
+                    }
+                    if (kit.Count > 0)
+                        SaveKitSnapshot(SerializeKit(kit.Select(b => (b, (System.Threading.ReaderWriterLockSlim)null))));
                 }
 
                 EnqueueAction(new ActionEventDelegate(() =>
@@ -247,6 +258,124 @@ namespace ACE.Server.WorldObjects
             public List<uint> Spells = new List<uint>();
             public int Melee, Missile, Magic;
             public string Description;
+            /// <summary>The worn items themselves, as they are right now (SerializeKit).</summary>
+            public string Kit;
+        }
+
+        // ---------------------------------------------------------------- the saved kit
+
+        private class KitItem
+        {
+            public uint Id { get; set; }
+            public uint Wcid { get; set; }
+            public Dictionary<int, int> Int { get; set; }
+            public Dictionary<int, long> Int64 { get; set; }
+            public Dictionary<int, bool> Bool { get; set; }
+            public Dictionary<int, double> Float { get; set; }
+            public Dictionary<int, string> String { get; set; }
+            public Dictionary<int, uint> DID { get; set; }
+            public List<int> Spells { get; set; }
+        }
+
+        /// <summary>
+        /// JawnTide: the worn items of a copied character, saved with the drudge setup (training_dummy.worn_Snapshot) so the
+        /// drudges keep exactly what was copied until the next copy. Before this they re-read the original items every time
+        /// they loaded, so changing or destroying an original changed the drudges, or left them in the plain typed armor.
+        /// Holds what WearCopy uses: every int, int64, bool, float, string and data id property, and the item's spells.
+        /// </summary>
+        public static string SerializeKit(IEnumerable<(ACE.Entity.Models.Biota biota, System.Threading.ReaderWriterLockSlim rwLock)> items)
+        {
+            var list = new List<KitItem>();
+            foreach (var (b, rwLock) in items)
+            {
+                if (b == null)
+                    continue;
+                rwLock?.EnterReadLock();
+                try
+                {
+                    list.Add(new KitItem
+                    {
+                        Id = b.Id,
+                        Wcid = b.WeenieClassId,
+                        Int = b.PropertiesInt?.ToDictionary(kv => (int)kv.Key, kv => kv.Value),
+                        Int64 = b.PropertiesInt64?.ToDictionary(kv => (int)kv.Key, kv => kv.Value),
+                        Bool = b.PropertiesBool?.ToDictionary(kv => (int)kv.Key, kv => kv.Value),
+                        Float = b.PropertiesFloat?.ToDictionary(kv => (int)kv.Key, kv => kv.Value),
+                        String = b.PropertiesString?.ToDictionary(kv => (int)kv.Key, kv => kv.Value),
+                        DID = b.PropertiesDID?.ToDictionary(kv => (int)kv.Key, kv => kv.Value),
+                        Spells = b.PropertiesSpellBook?.Keys.ToList(),
+                    });
+                }
+                finally
+                {
+                    rwLock?.ExitReadLock();
+                }
+            }
+            return list.Count == 0 ? null : JsonSerializer.Serialize(list);
+        }
+
+        /// <summary>The saved kit as item records WearCopy can put on. Empty when there is none or it can't be read.</summary>
+        public static List<ACE.Entity.Models.Biota> DeserializeKit(string json)
+        {
+            var kit = new List<ACE.Entity.Models.Biota>();
+            if (string.IsNullOrWhiteSpace(json))
+                return kit;
+            try
+            {
+                foreach (var it in JsonSerializer.Deserialize<List<KitItem>>(json) ?? new List<KitItem>())
+                {
+                    if (it == null || it.Wcid == 0)
+                        continue;
+                    kit.Add(new ACE.Entity.Models.Biota
+                    {
+                        Id = it.Id,
+                        WeenieClassId = it.Wcid,
+                        PropertiesInt = it.Int?.ToDictionary(kv => (PropertyInt)kv.Key, kv => kv.Value),
+                        PropertiesInt64 = it.Int64?.ToDictionary(kv => (PropertyInt64)kv.Key, kv => kv.Value),
+                        PropertiesBool = it.Bool?.ToDictionary(kv => (PropertyBool)kv.Key, kv => kv.Value),
+                        PropertiesFloat = it.Float?.ToDictionary(kv => (PropertyFloat)kv.Key, kv => kv.Value),
+                        PropertiesString = it.String?.ToDictionary(kv => (PropertyString)kv.Key, kv => kv.Value),
+                        PropertiesDID = it.DID?.ToDictionary(kv => (PropertyDataId)kv.Key, kv => kv.Value),
+                        PropertiesSpellBook = it.Spells?.Distinct().ToDictionary(id => id, id => 2.0f),
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                log4net.LogManager.GetLogger(typeof(TrainingDummy)).Error($"[DUMMY] The saved Target Drudge kit could not be read: {ex.Message}");
+                kit.Clear();
+            }
+            return kit;
+        }
+
+        private static int snapshotColumnChecked;
+
+        /// <summary>Adds the worn_Snapshot column if the database update has not been applied. Once per server run.</summary>
+        public static void EnsureSnapshotColumn()
+        {
+            if (System.Threading.Interlocked.Exchange(ref snapshotColumnChecked, 1) != 0)
+                return;
+            DatabaseManager.Shard.BaseDatabase.PvpToolsExecute("ALTER TABLE `training_dummy` ADD COLUMN IF NOT EXISTS `worn_Snapshot` MEDIUMTEXT NULL;");
+        }
+
+        /// <summary>Saves (or with null, clears) the kit every drudge wears. Call off the game thread.</summary>
+        public static void SaveKitSnapshot(string json)
+        {
+            EnsureSnapshotColumn();
+            DatabaseManager.Shard.BaseDatabase.PvpToolsExecute("UPDATE training_dummy SET worn_Snapshot = @k WHERE dummy_Guid = 0;", ("@k", (object)json ?? DBNull.Value));
+        }
+
+        /// <summary>The kit for a list of item guids, read from the database as last saved (a character who is offline).</summary>
+        public static string SerializeKitFromDatabase(IEnumerable<uint> ids)
+        {
+            var items = new List<(ACE.Entity.Models.Biota, System.Threading.ReaderWriterLockSlim)>();
+            foreach (var id in ids)
+            {
+                var b = DatabaseManager.Shard.BaseDatabase.GetBiota(id, true);
+                if (b != null)
+                    items.Add((ACE.Database.Adapter.BiotaConverter.ConvertToEntityBiota(b), null));
+            }
+            return SerializeKit(items);
         }
 
         /// <summary>
@@ -264,6 +393,7 @@ namespace ACE.Server.WorldObjects
             }).ToList();
             var wornGuids = new HashSet<uint>(worn.Select(i => i.Guid.Full));
             shot.Items = worn.Select(i => i.Guid.Full).ToList();
+            shot.Kit = SerializeKit(worn.Select(i => (i.Biota, i.BiotaDatabaseLock)));
 
             void Take(WorldObject from, Func<ACE.Entity.Models.PropertiesEnchantmentRegistry, bool> keep)
             {
@@ -675,8 +805,10 @@ namespace ACE.Server.WorldObjects
         public string DescribeSetup()
         {
             var buffs = Buffs.Count == 0 ? "none" : string.Join(", ", Buffs.Select(SpellName));
-            return $"armor {Armor} (head, hands, feet {ArmorExtremities}), melee defense {MeleeDef}, missile defense {MissileDef}, magic defense {MagicDef}, " +
-                   $"damage resist rating {Drr}, crit damage resist rating {Cdr}, PK damage resist rating {Pkdr}, buffs: {buffs}; wearing: {DescribeWorn()}";
+            // with a copied kit on, the armor is the kit's own pieces: the two typed numbers are not worn
+            var armor = wornFrom.Count > 0 ? "armor from the copied kit" : $"armor {Armor} (head, hands, feet {ArmorExtremities})";
+            return $"{armor}, melee defense {MeleeDef}, missile defense {MissileDef}, magic defense {MagicDef}, " +
+                   $"damage resist rating {Drr}, crit damage resist rating {Cdr}, PK damage resist rating {Pkdr}; wearing: {DescribeWorn()}; buffs: {buffs}";
         }
 
         /// <summary>Finds a spell by id or exact name (case does not matter).</summary>
