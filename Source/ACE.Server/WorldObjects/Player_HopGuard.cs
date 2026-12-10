@@ -13,12 +13,14 @@ namespace ACE.Server.WorldObjects
     /// JawnTide: refuses a position from the client that the character could not have reached by moving
     /// (setting hop_guard). See Ops/CHEAT-FLAGS.md.
     ///
-    /// Two cases, measured over the ground from the position the client reported before this one (its own trail, so a
+    /// Three cases, measured over the ground from the position the client reported before this one (its own trail, so a
     /// server copy that has fallen behind for some other reason is not mistaken for a hop):
     ///  - standing: the client had no forward, backward or sidestep command in, was on the ground, and nothing was
     ///    playing out in the server's own copy of it (no swing, emote, turn, jump or walk-up), and its next position
     ///    is somewhere else. A client that is about to move always sends the movement command first, from where it
     ///    stands, so lag cannot produce this.
+    ///  - wall (hop_guard_walls): a move faster than it can run whose straight line goes through something solid
+    ///    in the server's copy of the world.
     ///  - speed: further than its fastest run allows. Time is banked while nothing arrives (lag) up to
     ///    hop_guard_seconds, so positions held up by a stall and arriving together are not refused.
     ///
@@ -142,13 +144,32 @@ namespace ACE.Server.WorldObjects
                     allowed = hopBudget + 2.0;
                 }
 
+                // through something solid (hop_guard_walls). Only asked of a move that is faster than this character runs
+                // for the time since its last position, so ordinary movement is never checked. The server sweeps the
+                // straight line from its own copy to the reported spot through its own copy of the world
+                var wallMode = PropertyManager.GetLong("hop_guard_walls").Item;
+                var reached = along;
+
+                if (kind != "standing" && wallMode > 0 && along >= 5.0 && along > rate * Math.Max(elapsed, 0.25) + 3.0
+                    && !IsJumping && (now - LastJumpTime).TotalSeconds >= 4.0 && !sliding)
+                {
+                    var shortBy = HopGuardPathShortBy(newPosition, along);
+
+                    if (shortBy != null && shortBy.Value > Math.Max(3.0, along * 0.3))
+                    {
+                        kind = "wall";
+                        reached = Math.Max(0.0, along - shortBy.Value);
+                        allowed = reached;
+                    }
+                }
+
                 if (kind == null)
                 {
                     HopGuardNote(now, HopGuardStanding(clientContact, serverMoving), along, newPosition);
                     return false;
                 }
 
-                var refuse = kind == "standing" ? mode >= 2 : mode >= 3;
+                var refuse = kind == "standing" ? mode >= 2 : kind == "wall" ? wallMode >= 2 : mode >= 3;
 
                 // several in a row a moment apart is what the tool does when it is sent back
                 if ((now - hopChainStart).TotalSeconds > 10.0)
@@ -205,6 +226,34 @@ namespace ACE.Server.WorldObjects
 
                 return false;
             }
+        }
+
+        /// <summary>
+        /// How far short of the reported spot the server's own sweep through the world ends (over the ground).
+        /// Null = could not be judged (the server's copy is not where the client's last position was)
+        /// </summary>
+        private double? HopGuardPathShortBy(ACE.Entity.Position newPosition, double along)
+        {
+            var po = PhysicsObj;
+
+            if (po == null || po.CurCell == null || po.Position == null)
+                return null;
+
+            var from = new Physics.Common.Position(po.Position);
+            var to = new Physics.Common.Position(newPosition);
+
+            // the sweep starts at the server's copy: only meaningful when that is about where the client's last position was
+            var fromCopy = Math.Sqrt(from.Distance2DSquared(to));
+
+            if (Math.Abs(fromCopy - along) > 6.0)
+                return null;
+
+            var trans = po.transition_world_only(from, to);
+
+            if (trans == null)
+                return fromCopy;
+
+            return Math.Sqrt(trans.SpherePath.CurPos.Distance2DSquared(to));
         }
 
         /// <summary>

@@ -3828,6 +3828,14 @@
    "area": "Combat & magic"
   },
   {
+   "key": "hop_guard_walls",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "part of hop_guard. When a client reports a move faster than its character can run, the server traces the straight line to the reported spot through its own copy of the world (walls, floors, doors; other creatures are not counted). 0 = off. 1 = only write a [FLAG] HOP kind=wall line when something solid is in the way. 2 = also refuse the move and send the client back. Ordinary movement is never traced",
+   "area": "Combat & magic"
+  },
+  {
    "key": "hop_guard",
    "type": "long",
    "default": "1",

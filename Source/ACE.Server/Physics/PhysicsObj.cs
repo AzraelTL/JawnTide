@@ -4116,6 +4116,31 @@ namespace ACE.Server.Physics
             return trans;
         }
 
+        /// <summary>
+        /// JawnTide: the same sweep as transition(), but other creatures are not in the way: only the world itself
+        /// (walls, floors, doors, scenery). Nothing is moved. Used to ask whether a reported move goes through something solid
+        /// </summary>
+        public Transition transition_world_only(Position oldPos, Position newPos)
+        {
+            var trans = Transition.MakeTransition();
+            if (trans == null) return null;
+
+            var objectInfo = get_object_info(trans, false);
+            trans.InitObject(this, objectInfo.State | ObjectInfoState.IgnoreCreatures);
+
+            if (PartArray == null || PartArray.GetNumSphere() == 0)
+                trans.InitSphere(1, PhysicsGlobals.DummySphere, 1.0f);
+            else
+                trans.InitSphere(PartArray.GetNumSphere(), PartArray.GetSphere(), Scale);
+
+            trans.InitPath(CurCell, oldPos, newPos);
+
+            var validPos = trans.FindValidPosition();
+            trans.CleanupTransition();
+            if (!validPos) return null;
+            return trans;
+        }
+
         public void unpack_movement(Object addr, uint size)
         {
             if (MovementManager == null)
