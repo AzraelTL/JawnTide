@@ -208,6 +208,9 @@ namespace ACE.Server.WorldObjects
         {
             HasPerformedActionsSinceLastMovementUpdate = true;
 
+            // JawnTide (hop_guard): a movement command came in since the last position was looked at
+            hopCommands++;
+
             if (!FastTick)
                 return;
 

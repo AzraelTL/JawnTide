@@ -17,12 +17,14 @@ namespace ACE.Server.WorldObjects
     /// server copy that has fallen behind for some other reason is not mistaken for a hop):
     ///  - standing: the client had no forward, backward or sidestep command in, was on the ground, and nothing was
     ///    playing out in the server's own copy of it (no swing, emote, turn, jump or walk-up), and its next position
-    ///    is somewhere else. A client that is about to move always sends the movement command first, from where it
-    ///    stands, so lag cannot produce this.
+    ///    is somewhere else, with no movement command received in between. A client that is about to move always
+    ///    sends the movement command first, so lag cannot produce this.
     ///  - wall (hop_guard_walls): a move faster than it can run whose straight line goes through something solid
     ///    in the server's copy of the world.
     ///  - speed: further than its fastest run allows. Time is banked while nothing arrives (lag) up to
-    ///    hop_guard_seconds, so positions held up by a stall and arriving together are not refused.
+    ///    hop_guard_seconds, so positions held up by a stall and arriving together are not refused; and one position
+    ///    may not cover more than the time since the last one allows. A jump or a fall counts in full: a client sends
+    ///    no positions while it is in the air.
     ///
     /// A refused position leaves the server's copy where it was and sends the client back there.
     /// Teleports, portals, recalls, death and logging in start the measuring over. Staff characters are left out.
@@ -34,6 +36,16 @@ namespace ACE.Server.WorldObjects
         private double hopBudget;
         private double? hopTeleportStamp;
         private DateTime hopServerMoved;
+
+        // movement commands (MoveToState) received, and how many had been when the last position was looked at.
+        // Only the newest position is looked at each tick, so a key press and the position after it can arrive
+        // together and be seen as one: a command since the last look means the character may have started moving
+        private int hopCommands;
+        private int hopCommandsSeen;
+
+        // time in the interval before this one that its movement did not use up
+        private double hopSpare;
+        private double hopRate;
 
         // the position the client reported last (or where it was sent back to)
         private uint hopRefCell;
@@ -88,6 +100,7 @@ namespace ACE.Server.WorldObjects
 
                 var ratio = Math.Max(1.0, PropertyManager.GetDouble("hop_guard_ratio").Item);
                 var rate = MovementFlags.MaxRunSpeed(hopRunSkill) * ratio;
+                hopRate = rate;
                 var cap = Math.Max(10.0, rate * Math.Max(0.5, PropertyManager.GetDouble("hop_guard_seconds").Item));
 
                 var elapsed = Math.Max(0.0, (now - hopLast).TotalSeconds);
@@ -123,6 +136,21 @@ namespace ACE.Server.WorldObjects
                 string kind = null;
                 var allowed = 0.0;
 
+                var commandSince = hopCommands != hopCommandsSeen;
+                hopCommandsSeen = hopCommands;
+
+                // in the air: a client sends no positions while it jumps or falls, so the whole gap is travel time
+                // however long it is, not a stall to be capped
+                var jumped = IsJumping || (now - LastJumpTime).TotalSeconds < elapsed + 2.0;
+                var airborne = jumped || rise < -3.0;
+
+                // what one position may cover: the time since the last one, plus what the interval before it left
+                // unused (positions held up and arriving one after another), at the fastest run with headroom
+                var burst = rate * (Math.Min(elapsed, 10.0) + Math.Min(hopSpare, 1.0)) + 3.0;
+
+                if (airborne)
+                    hopBudget = Math.Max(hopBudget, rate * Math.Min(elapsed, 10.0));
+
                 var standingDistance = Math.Max(1.0, PropertyManager.GetDouble("hop_guard_standing_distance").Item);
 
                 // from a standstill. Not counted: something still playing out in the server's own copy with no movement key
@@ -133,7 +161,7 @@ namespace ACE.Server.WorldObjects
                 var sliding = rise < 0 && -rise >= along * 0.5;
                 var atServerSpot = Location.Cell >> 16 == newPosition.Cell >> 16 && Location.SquaredDistanceTo(newPosition) <= standingDistance * standingDistance;
 
-                if (hopPrevStanding && !serverMoving && !playingOut && !sliding && !atServerSpot && along > standingDistance)
+                if (hopPrevStanding && !commandSince && !keyDown && !serverMoving && !playingOut && !sliding && !atServerSpot && along > standingDistance)
                 {
                     kind = "standing";
                     allowed = standingDistance;
@@ -143,6 +171,11 @@ namespace ACE.Server.WorldObjects
                     kind = "speed";
                     allowed = hopBudget + 2.0;
                 }
+                else if (along > burst && !airborne)
+                {
+                    kind = "speed";
+                    allowed = burst;
+                }
 
                 // through something solid (hop_guard_walls). Only asked of a move that is faster than this character runs
                 // for the time since its last position, so ordinary movement is never checked. The server sweeps the
@@ -150,8 +183,8 @@ namespace ACE.Server.WorldObjects
                 var wallMode = PropertyManager.GetLong("hop_guard_walls").Item;
                 var reached = along;
 
-                if (kind != "standing" && wallMode > 0 && along >= 5.0 && along > rate * Math.Max(elapsed, 0.25) + 3.0
-                    && !IsJumping && (now - LastJumpTime).TotalSeconds >= 4.0 && !sliding)
+                if (kind != "standing" && wallMode > 0 && along >= 5.0 && along > rate * (Math.Max(elapsed, 0.25) + Math.Min(hopSpare, 1.0)) + 3.0
+                    && !jumped && (now - LastJumpTime).TotalSeconds >= 4.0 && !sliding)
                 {
                     var shortBy = HopGuardPathShortBy(newPosition, along);
 
@@ -188,7 +221,7 @@ namespace ACE.Server.WorldObjects
                     hopHeldBack = 0;
 
                     log.Warn($"[FLAG] HOP name=\"{Name}\" acct=\"{Session?.Account}\" pk={(FastTick ? 1 : 0)} kind={kind} moved={along:0.0}m in={elapsed:0.00}s allowed={allowed:0.0}m " +
-                             $"rise={rise:0.0}m maxSpeed={MovementFlags.MaxRunSpeed(hopRunSkill):0.0} runSkill={hopRunSkill} in10s={hopChain} refused={(refuse ? 1 : 0)}{(more > 0 ? $" more={more}" : "")} " +
+                             $"rise={rise:0.0}m maxSpeed={MovementFlags.MaxRunSpeed(hopRunSkill):0.0} runSkill={hopRunSkill} in10s={hopChain} cmd={(commandSince ? 1 : 0)} key={(keyDown ? 1 : 0)} air={(airborne ? 1 : 0)} refused={(refuse ? 1 : 0)}{(more > 0 ? $" more={more}" : "")} " +
                              $"from=0x{hopRefCell:X8} [{hopRefX:0.0} {hopRefY:0.0} {hopRefZ:0.0}] to={newPosition.ToLOCString()}");
                 }
                 else
@@ -203,6 +236,7 @@ namespace ACE.Server.WorldObjects
                 // the time still counts towards the next position; the distance was not travelled.
                 // The client is sent to where the server has it, so that is where its next position is measured from
                 hopLast = now;
+                hopSpare = 0.0;
                 hopRefCell = Location.Cell;
                 hopRefX = Location.Pos.X;
                 hopRefY = Location.Pos.Y;
@@ -281,6 +315,10 @@ namespace ACE.Server.WorldObjects
 
         private void HopGuardNote(DateTime now, bool standing, double travelled, ACE.Entity.Position reported)
         {
+            // the part of this interval the movement did not need, at the pace it is allowed
+            var took = hopLast == default ? 0.0 : Math.Max(0.0, (now - hopLast).TotalSeconds);
+            hopSpare = hopRate > 0 ? Math.Max(0.0, took - travelled / hopRate) : 0.0;
+
             hopLast = now;
             hopPrevStanding = standing;
 
