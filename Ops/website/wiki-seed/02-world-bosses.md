@@ -14,6 +14,7 @@ World bosses spawn one at a time, every few hours. There are two kinds: **town b
 | Xa'thrix (K'nath Brood Empress) | Level 250 | Xa'thrix's Core |
 | Carbonek (Diamond Colossus) | Level 250 | Carbonek's Heart |
 | Gorgluuk (Burun Warking) | Level 250 | Gorgluuk's Idol |
+| Hivemind (Swarm Sovereign) | Level 250 | Hivemind's Stinger |
 
 ### Finding them
 - When a town boss spawns, a second line hints at the part of the world it's in, by Town Network wing: north (Aluvian towns), east (Sho towns), west (Gharu'ndim towns), or "a town accessible from the southern doors of the Town Network".
@@ -52,6 +53,9 @@ A colossal diamond golem. Frost melee and spells. Shifts shields like Khaz': Dia
 
 ### Gorgluuk
 The burun warking. Acid melee and spells. Calls his warband (Burun Savages, Shamans, Soothsayers and Fiends), Torrential Acid, and an Acid Ring.
+
+### Hivemind
+A vast swarm with a single mind. Piercing melee and force spells, and it is weakest to slashing. Calls the hive (five kinds of Hiveborn wasps, casting acid, lightning and curses), Rain of Stingers, and a Stinger Ring.
 
 ## Indoor bosses
 Aerbax and the Tusker Queen live in their own dungeons. Their entry idols remove rare-item buffs when you enter.

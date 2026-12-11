@@ -236,6 +236,14 @@ namespace ACE.Server.Entity.WorldBoss
                     gorgluuk.IsMidLevel = true;
                     _worldBossMap.Add(520290, gorgluuk);
 
+                    var hivemind = new WorldBoss();
+                    hivemind.WeenieID = 520330;
+                    hivemind.Name = "Hivemind";
+                    hivemind.SpawnMsg = "A low drone rises over Dereth, so deep it is felt in the teeth before it is heard. Birds fall silent, and a dark cloud that is not a cloud rolls in against the wind. Hivemind, the Swarm Sovereign, has taken wing with every wasp of its hive, and it has chosen a town to strip to the bone.";
+                    hivemind.SpawnLocations = townSpawnLocations;
+                    hivemind.IsMidLevel = true;
+                    _worldBossMap.Add(520330, hivemind);
+
                     //Aerbax in Lesser Battle Dungeon
                     var aerbax = new WorldBoss();
                     aerbax.WeenieID = 49009000;
@@ -420,7 +428,8 @@ namespace ACE.Server.Entity.WorldBoss
                         520231, // Goop Scoop's Ichor
                         520251, // Xa'thrix's Core
                         520271, // Carbonek's Heart
-                        520291  // Gorgluuk's Idol
+                        520291, // Gorgluuk's Idol
+                        520331  // Hivemind's Stinger
                     };
                 }
 

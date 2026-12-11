@@ -4,7 +4,7 @@ The world bosses are in three groups, each with its own switch (a live setting, 
 
 * `disable_world_bosses` (default true) covers Bael'Zharon, Martine, the Olthoi King, Goop Scoop, Aerbax and the Tusker Queen. Turn them on with `@modifybool disable_world_bosses false`.
 * `disable_low_level_world_bosses` (default true) covers Moloch, Khaz' and Death. Turn them on with `@modifybool disable_low_level_world_bosses false`.
-* `disable_mid_level_world_bosses` (default true) covers Xa'thrix, Carbonek and Gorgluuk. Turn them on with `@modifybool disable_mid_level_world_bosses false`.
+* `disable_mid_level_world_bosses` (default true) covers Xa'thrix, Carbonek, Gorgluuk and Hivemind. Turn them on with `@modifybool disable_mid_level_world_bosses false`.
 
 While either group is on, the manager spawns one boss at a time, every 3 to 11 hours, picked only from the groups that are on. 60% of picks are an indoor boss with a statue and 40% a roaming town boss; when the groups that are on have only one kind (for example only the low-level group, which is all town bosses), it always picks that kind.
 `@worldbossspawn <wcid>` spawns that boss right away, even when its group is switched off; with no wcid it picks from the groups that are on, or from every boss when both are off. `@worldbossinfo` shows the active boss.
@@ -21,6 +21,7 @@ While either group is on, the manager spawns one boss at a time, every 3 to 11 h
 | Xa'thrix (K'nath Brood Empress) | 520250 | Town | Level 250 | Xa'thrix's Core 520251 | 520252 | WorldBossCompleted8 |
 | Carbonek (Diamond Colossus) | 520270 | Town | Level 250 | Carbonek's Heart 520271 | 520272 | WorldBossCompleted9 |
 | Gorgluuk (Burun Warking) | 520290 | Town | Level 250 | Gorgluuk's Idol 520291 | 520292 | WorldBossCompleted10 |
+| Hivemind (Swarm Sovereign) | 520330 | Town | Level 250 | Hivemind's Stinger 520331 | 520332 | WorldBossCompleted11 |
 | Aerbax | 49009000 | Indoor | | | | |
 | Tusker Queen | 49009300 | Indoor | | | | |
 
@@ -104,3 +105,25 @@ Effective skill = the init value in the file + the attribute bonus.
 
 Minions are the stock creatures (look, creature type, armor shape, attacks) at level 250 strength: 10,000 health (golems 12,000), attributes 360-380, about 700 effective attack, 500 base armor keeping the stock creature's armor ratios, hardest hit 110, stock spells upgraded to their Incantation versions (volleys swapped for arcs), XpOverride 2,000,000 and the Royal Olthoi helpers' loot (2111). They regenerate while the boss lives.
 Token looks: the gift box like the other town tokens, with icons from the K'nath Core, the Glacial Golem Heart and the Burun Idol, and glows Lightning, Frost and Acid.
+
+## Hivemind (Dec 11, 2026)
+
+A fourth mid-level town boss, on the same switch (`disable_mid_level_world_bosses`) and with the same rewards, loot generator layout, token rules and town spawning as Xa'thrix, Carbonek and Gorgluuk. The Aidoneus turn-in (WorldBossCompleted11) is in both Aidoneus files. Stats are a first pass, untested in game.
+
+| | Hivemind |
+|---|---|
+| Look | Aggressive Swarm (31849), scale 3.0 |
+| Title | Swarm Sovereign |
+| Level shown | 250 |
+| Creature type | Wall (64) |
+| Health | 350,000 |
+| Attributes, attack, defenses, armor | same as Xa'thrix (550 base armor) |
+| Element | Pierce (melee 110 / 95) |
+| Weak to | Slash (resist 0.85) |
+| Spells (Incantation, no volleys) | Force Bolt, Arc, Streak, Piercing Vuln, Frailty |
+| Specials (per boss attack) | Call the Hive 4% (refills minions), Rain of Stingers 3% (Force Strike 1835), Stinger Ring 5% (Force Ring 1786) |
+| Minions (9) | 2 each Hiveborn Killer Phyntos Soldier, Giant Phyntos Wasp, Black Phyntos Wasp, Venomous Brier Wasp, 1 Hiveborn Poisonous Brier Wasp (520333-520337) |
+
+The body parts are the stock swarm's nine (its combat table needs them), with the boss's armor and pierce damage on the two attacking parts.
+Minions are the stock wasps (41800, 28253, 28248, 52619, 52620) built the same way as the other mid-level minions: level 250, 10,000 health, attributes 360-380, 500 base armor keeping the stock armor ratios, hardest hit 110, stock spells upgraded to Incantation (volleys dropped), XpOverride 2,000,000, loot 2111. Soldier and Giant cast acid, Black casts lightning, Venomous casts Acid Vulnerability and Poisoned Vitality, Poisonous casts Imperil.
+Token: Hivemind's Stinger 520331, the gift box with the Phyntos Stinger icon and the Piercing glow; quest HivemindsStinger (3 minutes). It is in the world boss trophy list (WorldBoss.cs), so My Mule refuses it like the others.

@@ -649,7 +649,7 @@ namespace ACE.Server.Managers
                 ("disable_pvp_cleave", new Property<bool>(false, "disables melee cleave attacks from targeting players")),
                 ("disable_world_bosses", new Property<bool>(true, "disables spawning of world bosses")),
                 ("disable_low_level_world_bosses", new Property<bool>(true, "JawnTide: disables spawning of the lower-level world bosses (Moloch, Khaz', Death); disable_world_bosses covers all the others")),
-                ("disable_mid_level_world_bosses", new Property<bool>(true, "JawnTide: disables spawning of the mid-level world bosses tuned for level 250 (Xa'thrix, Carbonek, Gorgluuk)")),
+                ("disable_mid_level_world_bosses", new Property<bool>(true, "JawnTide: disables spawning of the mid-level world bosses tuned for level 250 (Xa'thrix, Carbonek, Gorgluuk, Hivemind)")),
                 ("jump_cancels_melee", new Property<bool>(false, "cancels melee attacks when the target is jumping")),
                 ("cheat_flag_log", new Property<bool>(true, "JawnTide: writes a [FLAG] line to the server log when a client reports more than its character can do: a jump or a travel speed above what the server's own Run and Jump skill for it allow, a single move that is too far, or a client clock that gains on real time. Log only, for staff; nothing is refused, changed or shown to players. See Ops/CHEAT-FLAGS.md")),
                 ("jump_use_client_start", new Property<bool>(false, "JawnTide: a jump starts from the spot and facing the client sends in its jump packet, instead of the server's own estimate of where the player is")),

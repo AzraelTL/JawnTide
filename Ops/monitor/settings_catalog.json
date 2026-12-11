@@ -32,7 +32,7 @@
    "type": "bool",
    "default": "true",
    "jawntide": true,
-   "desc": "disables spawning of the mid-level world bosses tuned for level 250 (Xa'thrix, Carbonek, Gorgluuk)",
+   "desc": "disables spawning of the mid-level world bosses tuned for level 250 (Xa'thrix, Carbonek, Gorgluuk, Hivemind)",
    "area": "World bosses & events"
   },
   {

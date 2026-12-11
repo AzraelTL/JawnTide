@@ -61,3 +61,4 @@
 2026-11-22-blazing-heart-50 24-darkbeat.md
 2026-12-07-linked-accounts 27-website-account.md
 2026-12-10-mule-rares 10-my-mule.md
+2026-12-11-hivemind 02-world-bosses.md
