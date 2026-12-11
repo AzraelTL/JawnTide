@@ -21,7 +21,7 @@ Everything you store is shared by all the characters on your account.
 
 ## What it holds
 - Up to **5,100** stacks or items (20 storage containers of 255, added automatically as they fill).
-- Not allowed: pyreals, containers (packs) and attuned items.
+- Not allowed: pyreals, containers (packs), attuned items, rares, world boss trophies, and Darkbeat's, Hera's and Shimmering Skeleton keys. Those stay at risk while you carry them. Any already in your mule can still be taken out.
 - Gems, keys, spell components, mana stones and other plain items **stack up to 1,000** in the mule. When you take them out, you get fresh copies in normal stack sizes.
 
 > Charged mana stones and other items with their own charge or state come back as fresh copies, so take out what you need before you store partly used items.

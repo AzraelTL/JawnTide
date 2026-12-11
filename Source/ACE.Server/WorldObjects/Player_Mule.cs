@@ -1389,6 +1389,13 @@ namespace ACE.Server.WorldObjects
                     continue;
                 }
 
+                // JawnTide: rares and world boss trophies stay at risk while carried too. Ones already stored can still be taken out
+                if (wo.GetProperty(PropertyInt.RareId).HasValue || ACE.Server.Entity.WorldBoss.WorldBosses.IsWorldBossTrophy(wo.WeenieClassId))
+                {
+                    Session.Network.EnqueueSend(new GameEventCommunicationTransientString(Session, $"{wo.Name} cannot be stored in your mule."));
+                    continue;
+                }
+
                 // No Bonded/IsSellable/Retained/item-category checks here: the mule is personal
                 // storage that never changes ownership (deposits/withdrawals are always zero-cost,
                 // non-transactional moves, even when made by a guest with house storage access
