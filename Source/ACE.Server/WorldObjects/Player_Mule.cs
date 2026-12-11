@@ -1330,6 +1330,14 @@ namespace ACE.Server.WorldObjects
                 Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, guid));
             }
 
+            // an item the mule doesn't take: say so, and hand the item back to the client. The client holds an item it has
+            // put up for sale until the server answers for it; without the answer it stays held and the player has to relog
+            void Refuse(string message, WorldObject item)
+            {
+                Session.Network.EnqueueSend(new GameEventCommunicationTransientString(Session, message));
+                Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, item.Guid.Full));
+            }
+
             log.Info($"[MULE] {Name} (0x{Guid}) deposit request: {string.Join(", ", itemProfiles.Select(p => $"0x{p.ObjectGuid:X8} x{p.Amount}"))}");
 
             foreach (var itemProfile in itemProfiles)
@@ -1359,7 +1367,7 @@ namespace ACE.Server.WorldObjects
 
                 if (wo.ItemType == ItemType.Money || wo.WeenieType == WeenieType.Container)
                 {
-                    Session.Network.EnqueueSend(new GameEventCommunicationTransientString(Session, "You cannot store currency or containers in your mule."));
+                    Refuse("You cannot store currency or containers in your mule.", wo);
                     continue;
                 }
 
@@ -1378,21 +1386,21 @@ namespace ACE.Server.WorldObjects
                 // withdrawn by another.
                 if (wo.Attuned >= AttunedStatus.Attuned)
                 {
-                    Session.Network.EnqueueSend(new GameEventCommunicationTransientString(Session, $"{wo.Name} is attuned and cannot be stored in your mule."));
+                    Refuse($"{wo.Name} is attuned and cannot be stored in your mule.", wo);
                     continue;
                 }
 
                 // JawnTide: Darkbeat, Hera and Shimmering Skeleton keys stay at risk while carried (no bank, no mule)
                 if (BankInfo.Currencies.Any(c => c.WithdrawOnly && c.Wcid == wo.WeenieClassId))
                 {
-                    Session.Network.EnqueueSend(new GameEventCommunicationTransientString(Session, $"{wo.Name} cannot be stored in your mule."));
+                    Refuse($"{wo.Name} cannot be stored in your mule.", wo);
                     continue;
                 }
 
                 // JawnTide: rares and world boss trophies stay at risk while carried too. Ones already stored can still be taken out
                 if (wo.GetProperty(PropertyInt.RareId).HasValue || ACE.Server.Entity.WorldBoss.WorldBosses.IsWorldBossTrophy(wo.WeenieClassId))
                 {
-                    Session.Network.EnqueueSend(new GameEventCommunicationTransientString(Session, $"{wo.Name} cannot be stored in your mule."));
+                    Refuse($"{wo.Name} cannot be stored in your mule.", wo);
                     continue;
                 }
 
