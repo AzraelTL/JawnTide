@@ -50,6 +50,7 @@ Written when a client reports a position it could not have moved to. Unlike the 
 |---|---|
 | `standing` | The client had no forward, backward or sidestep key down, was on the ground, and nothing was playing out for it on the server (no swing, emote, turn, jump or walk-up to a target). Its next position was more than `hop_guard_standing_distance` away. A client that starts moving always sends the key press first, from where it stands, so lag does not cause this. |
 | `wall` | A move faster than the character runs, and the server's own trace of the straight line to the reported spot is stopped by something solid (`allowed` = how far the trace got). Set by `hop_guard_walls`, separately from the other two. Can also happen to an honest player who runs round a corner during a lag stall. |
+| `inside` | Indoors, a move of any length that ends at a spot inside none of the rooms (in a wall, or behind one), and the server's own trace to it is stopped on the way (`allowed` = how far the trace got). Also set by `hop_guard_walls`. |
 | `speed` | One position covers more ground than the time since the last one allows, or further than its fastest run allows, after allowing for time with nothing arriving (lag) up to `hop_guard_seconds`. |
 
 `cmd=1` = a movement command arrived since the last position (so not a standstill). `key=1` = a movement key is down.

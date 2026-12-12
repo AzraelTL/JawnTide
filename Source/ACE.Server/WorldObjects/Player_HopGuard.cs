@@ -13,7 +13,7 @@ namespace ACE.Server.WorldObjects
     /// JawnTide: refuses a position from the client that the character could not have reached by moving
     /// (setting hop_guard). See Ops/CHEAT-FLAGS.md.
     ///
-    /// Three cases, measured over the ground from the position the client reported before this one (its own trail, so a
+    /// Four cases, measured over the ground from the position the client reported before this one (its own trail, so a
     /// server copy that has fallen behind for some other reason is not mistaken for a hop):
     ///  - standing: the client had no forward, backward or sidestep command in, was on the ground, and nothing was
     ///    playing out in the server's own copy of it (no swing, emote, turn, jump or walk-up), and its next position
@@ -21,6 +21,8 @@ namespace ACE.Server.WorldObjects
     ///    sends the movement command first, so lag cannot produce this.
     ///  - wall (hop_guard_walls): a move faster than it can run whose straight line goes through something solid
     ///    in the server's copy of the world.
+    ///  - inside (hop_guard_walls): indoors, a move of any length that ends in a wall or outside every room, and the
+    ///    server's own sweep to it is stopped on the way.
     ///  - speed: further than its fastest run allows. Time is banked while nothing arrives (lag) up to
     ///    hop_guard_seconds, so positions held up by a stall and arriving together are not refused; and one position
     ///    may not cover more than the time since the last one allows. A jump or a fall counts in full: a client sends
@@ -196,13 +198,29 @@ namespace ACE.Server.WorldObjects
                     }
                 }
 
+                // indoors, at a spot that is inside none of the rooms (hop_guard_walls): in a wall, or in the nothing behind
+                // one. Asked of every indoor move however short. Both must agree: the spot is in no room, and the
+                // server's own sweep to it is stopped on the way
+                if (kind == null && wallMode > 0 && (newPosition.Cell & 0xFFFF) >= 0x100 && along + Math.Abs(rise) > 0.3
+                    && HopGuardOutsideRooms(newPosition))
+                {
+                    var shortBy = HopGuardPathShortBy(newPosition, along, true);
+
+                    if (shortBy != null && shortBy.Value > 0.75)
+                    {
+                        kind = "inside";
+                        reached = Math.Max(0.0, along - shortBy.Value);
+                        allowed = reached;
+                    }
+                }
+
                 if (kind == null)
                 {
                     HopGuardNote(now, HopGuardStanding(clientContact, serverMoving), along, newPosition);
                     return false;
                 }
 
-                var refuse = kind == "standing" ? mode >= 2 : kind == "wall" ? wallMode >= 2 : mode >= 3;
+                var refuse = kind == "standing" ? mode >= 2 : kind == "wall" || kind == "inside" ? wallMode >= 2 : mode >= 3;
 
                 // several in a row a moment apart is what the tool does when it is sent back
                 if ((now - hopChainStart).TotalSeconds > 10.0)
@@ -266,7 +284,7 @@ namespace ACE.Server.WorldObjects
         /// How far short of the reported spot the server's own sweep through the world ends (over the ground).
         /// Null = could not be judged (the server's copy is not where the client's last position was)
         /// </summary>
-        private double? HopGuardPathShortBy(ACE.Entity.Position newPosition, double along)
+        private double? HopGuardPathShortBy(ACE.Entity.Position newPosition, double along, bool withHeight = false)
         {
             var po = PhysicsObj;
 
@@ -284,10 +302,49 @@ namespace ACE.Server.WorldObjects
 
             var trans = po.transition_world_only(from, to);
 
+            // withHeight: a spot straight above or below counts too (into a floor or a ceiling)
             if (trans == null)
-                return fromCopy;
+                return withHeight ? from.Distance(to) : fromCopy;
 
-            return Math.Sqrt(trans.SpherePath.CurPos.Distance2DSquared(to));
+            return withHeight ? trans.SpherePath.CurPos.Distance(to) : Math.Sqrt(trans.SpherePath.CurPos.Distance2DSquared(to));
+        }
+
+        // heights above the feet the spot is tried at: all of them must be outside every room
+        private static readonly float[] hopInsideHeights = { 0.15f, 0.5f, 1.0f };
+
+        /// <summary>
+        /// TRUE = an indoor position that is inside none of the rooms of its landblock, at any of the heights tried.
+        /// The room the client names is tried first, so a position in the open costs three lookups
+        /// </summary>
+        private static bool HopGuardOutsideRooms(ACE.Entity.Position pos)
+        {
+            var rooms = Physics.Util.AdjustCell.Get(pos.Cell >> 16)?.EnvCells;
+
+            // nothing to judge by
+            if (rooms == null || rooms.Count == 0)
+                return false;
+
+            var index = (int)(pos.Cell & 0xFFFF) - 0x100;
+            var named = index >= 0 && index < rooms.Count && rooms[index].ID == pos.Cell ? rooms[index] : null;
+
+            foreach (var height in hopInsideHeights)
+            {
+                var point = new System.Numerics.Vector3(pos.Pos.X, pos.Pos.Y, pos.Pos.Z + height);
+
+                if (named != null && named.point_in_cell(point))
+                    return false;
+            }
+
+            foreach (var height in hopInsideHeights)
+            {
+                var point = new System.Numerics.Vector3(pos.Pos.X, pos.Pos.Y, pos.Pos.Z + height);
+
+                foreach (var room in rooms)
+                    if (room != named && room.point_in_cell(point))
+                        return false;
+            }
+
+            return true;
         }
 
         /// <summary>
