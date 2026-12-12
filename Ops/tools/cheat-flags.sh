@@ -54,7 +54,7 @@ function seen(n) { if (!(n in last) || ts > last[n]) last[n] = ts; names[n] = 1 
     a = s; sub(/^.* acct="/, "", a); sub(/"$/, "", a); acct[n] = a;
     c[n, k] += 1 + num("more"); seen(n);
     if (k == "CLOCK") gain[n] += num("gained");
-    if (k == "HOP") { v = num("moved"); if (v > hopmax[n]) hopmax[n] = v; if (msg ~ / kind=standing /) hopstand[n]++; if (msg ~ / kind=wall /) hopwall[n]++; if (msg ~ / refused=1/) hoprefused[n]++ }
+    if (k == "HOP") { v = num("moved"); if (v > hopmax[n]) hopmax[n] = v; if (msg ~ / kind=standing /) hopstand[n]++; if (msg ~ / kind=(wall|inside) /) hopwall[n]++; if (msg ~ / refused=1/) hoprefused[n]++ }
     if (k == "SPEED") { v = num("times"); if (v > worst[n]) worst[n] = v; v = num("farthest"); if (v > hop[n]) hop[n] = v }
     if (k == "JUMP") { if (num("maxUp") > 0) { v = num("up") / num("maxUp"); if (v > high[n]) high[n] = v } if (num("maxAlong") > 0) { v = num("along") / num("maxAlong"); if (v > high[n]) high[n] = v } }
   }
