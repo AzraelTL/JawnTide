@@ -284,6 +284,63 @@ namespace ACE.Server.Command.Handlers
             actionChain.EnqueueChain();
         }
 
+        /// <summary>
+        /// One weapon of the set /weapontest runs: what it is filed under, and the weapon itself (not in anyone's pack)
+        /// </summary>
+        internal class TestWeapon
+        {
+            public string Category;
+            public string Kind;
+            public string Variant;      // AR, CS, CB, Plain or Hollow
+            public int Wield;
+            public WorldObject Weapon;
+        }
+
+        internal static readonly string[] WeaponCategories = { "heavy", "light", "finesse", "twohanded", "missile" };
+
+        /// <summary>
+        /// Only one of /maxweapons and /weapontest rolls at a time. FALSE = the other is still at it
+        /// </summary>
+        internal static bool TryBegin() => Interlocked.CompareExchange(ref busy, 1, 0) == 0;
+
+        internal static void End() => Interlocked.Exchange(ref busy, 0);
+
+        /// <summary>
+        /// Every kind of one category at its highest wield requirement: one with each imbue and one with none.
+        /// The same weapons /maxweapons hands out. Call on a background thread, between TryBegin and End.
+        /// </summary>
+        internal static List<TestWeapon> BuildTopSet(Session session, string category)
+        {
+            var set = new List<TestWeapon>();
+
+            var maxTier = (int)PropertyManager.GetLong("loot_max_tier").Item;
+            if (maxTier < 1 || maxTier > 8)
+                maxTier = 8;
+
+            foreach (var kind in GetBest(session, category, maxTier))
+            {
+                if (kind.Value.Count == 0)
+                    continue;
+
+                var wield = kind.Value.Keys.Max();
+                var best = kind.Value[wield];
+
+                var variants = Imbues.Select(i => (i.code.ToUpperInvariant(), i.effect, i.material)).ToList();
+                variants.Add(("Plain", ImbuedEffectType.Undef, default(MaterialType)));
+
+                foreach (var variant in variants)
+                {
+                    var wo = RollOne(category, kind.Key, wield, best);
+                    if (wo == null)
+                        break;
+
+                    Perfect(wo, category, best, variant.Item2, variant.Item3, variant.Item1.ToUpperInvariant());
+                    set.Add(new TestWeapon { Category = category, Kind = kind.Key, Variant = variant.Item1, Wield = wield, Weapon = wo });
+                }
+            }
+            return set;
+        }
+
         private static string Describe(string category, Best b)
         {
             if (category == "missile")
@@ -500,12 +557,19 @@ namespace ACE.Server.Command.Handlers
             if (b.Speed != int.MaxValue && category != "caster")
                 wo.WeaponTime = b.Speed;
 
-            wo.ImbuedEffect = imbue;
-            if (RecipeManager.IconUnderlay.TryGetValue(imbue, out var underlay))
-                wo.IconUnderlayId = underlay;
-            wo.NumTimesTinkered = TinkerCount + 1;
-            wo.TinkerLog = string.Join(",", Enumerable.Repeat((int)tinker, iron)
-                .Concat(Enumerable.Repeat((int)MaterialType.Granite, TinkerCount - iron)).Append((int)imbueMaterial));
+            // ImbuedEffectType.Undef = no imbue: the nine tinkers only (the baseline the imbues are compared with)
+            var imbued = imbue != ImbuedEffectType.Undef;
+
+            if (imbued)
+            {
+                wo.ImbuedEffect = imbue;
+                if (RecipeManager.IconUnderlay.TryGetValue(imbue, out var underlay))
+                    wo.IconUnderlayId = underlay;
+            }
+            wo.NumTimesTinkered = TinkerCount + (imbued ? 1 : 0);
+
+            var tinkers = Enumerable.Repeat((int)tinker, iron).Concat(Enumerable.Repeat((int)MaterialType.Granite, TinkerCount - iron));
+            wo.TinkerLog = string.Join(",", imbued ? tinkers.Append((int)imbueMaterial) : tinkers);
 
             // Epic cantrips, the best Tier 7 loot gives. Only on a weapon that already holds spells, so its mana is set up.
             if (wo.ItemMaxMana != null)

@@ -62,7 +62,7 @@ namespace ACE.Server.WorldObjects
 
         // ---------------------------------------------------------------- weapon stats for the session record
 
-        private static void AddItemStats(Dictionary<string, object> d, string prefix, WorldObject wo)
+        internal static void AddItemStats(Dictionary<string, object> d, string prefix, WorldObject wo)
         {
             if (wo == null)
                 return;

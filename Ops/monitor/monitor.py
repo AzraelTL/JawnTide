@@ -365,7 +365,7 @@ def page(title, body, refresh=True):
         status += f' <span class="err">Last error: {e(err)}</span>'
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {'<meta http-equiv="refresh" content="300">' if refresh else ""}<title>{e(title)} - JawnTide monitor</title><style>{STYLE}</style></head><body>
-<header><b>JawnTide monitor</b><nav><a href="/">Accounts</a><a href="/find">Find</a><a href="/levels">Levels</a><a href="/allegiances">Allegiances</a><a href="/top">Top holders</a><a href="/bank">Bank</a><a href="/ips">Shared IPs</a><a href="/settings">Settings</a><a href="/casting">Casting</a><a href="/pvp">PvP damage</a><a href="/dummy">Target Drudge</a></nav>
+<header><b>JawnTide monitor</b><nav><a href="/">Accounts</a><a href="/find">Find</a><a href="/levels">Levels</a><a href="/allegiances">Allegiances</a><a href="/top">Top holders</a><a href="/bank">Bank</a><a href="/ips">Shared IPs</a><a href="/settings">Settings</a><a href="/casting">Casting</a><a href="/pvp">PvP damage</a><a href="/dummy">Target Drudge</a><a href="/weapons">Weapon tests</a></nav>
 <span class="muted">{status}</span></header><main>{body}</main></body></html>"""
 
 
@@ -1421,6 +1421,209 @@ Change settings on <a href="/pvp">PvP damage</a>, then attack again to compare.{
     return page("Target Drudge", body, refresh=False)
 
 
+# ---------------------------------------------------------------- weapon tests (/weapontest in game)
+
+WT_CATEGORIES = [("heavy", "Heavy Weapons"), ("light", "Light Weapons"), ("finesse", "Finesse Weapons"),
+                 ("twohanded", "Two Handed Combat"), ("missile", "Missile Weapons")]
+WT_VARIANTS = [("AR", "Armor Rending"), ("CS", "Critical Strike"), ("CB", "Crippling Blow"), ("Plain", "No imbue"), ("Hollow", "Hollow")]
+WT_COLS = ("id, category, kind, variant, weapon_Name, wield, bar, attacks, strikes, hits, evaded, crits, damage, crit_Damage, min_Hit, max_Hit, "
+           "seconds, evade_Chance, crit_Chance, attack_Skill, defense_Skill, info")
+WT_SORT_JS = """<script>
+document.querySelectorAll('table.sortable').forEach(function (t) {
+  t.querySelectorAll('thead th').forEach(function (th, col) {
+    th.style.cursor = 'pointer';
+    th.title = 'Click to sort';
+    th.addEventListener('click', function () {
+      var body = t.tBodies[0], rows = Array.prototype.slice.call(body.rows);
+      var down = th.dataset.dir !== 'down';
+      t.querySelectorAll('thead th').forEach(function (o) { delete o.dataset.dir; });
+      th.dataset.dir = down ? 'down' : 'up';
+      function val(r) { var c = r.cells[col]; var v = c.dataset.v !== undefined ? c.dataset.v : c.textContent.trim(); var n = parseFloat(v); return isNaN(n) || c.dataset.t ? v.toLowerCase() : n; }
+      rows.sort(function (a, b) { var x = val(a), y = val(b); if (typeof x !== typeof y) { x = String(x); y = String(y); } return (x < y ? -1 : x > y ? 1 : 0) * (down ? -1 : 1); });
+      rows.forEach(function (r) { body.appendChild(r); });
+    });
+  });
+});
+</script>"""
+
+
+def wt_rows(run_key):
+    """One weapon test's rows as dicts, with the figures worked out from the counts."""
+    out = []
+    for r in shard_rows(f"SELECT {WT_COLS} FROM weapon_test_result WHERE run_Key = %s ORDER BY id", [run_key]):
+        (rid, cat, kind, variant, name, wield, bar, attacks, strikes, hits, evaded, crits, damage, crit_damage, mn, mx,
+         secs, evade_chance, crit_chance, attack_skill, defense_skill, info) = r
+        try:
+            info = json.loads(info or "{}")
+        except ValueError:
+            info = {}
+        d = dict(id=rid, category=cat, kind=kind, variant=variant, weapon=name, wield=wield, bar=bar or 0, attacks=attacks, strikes=strikes, hits=hits,
+                 evaded=evaded, crits=crits, damage=int(damage or 0), crit_damage=int(crit_damage or 0), min=mn, max=mx, seconds=secs or 0,
+                 evade_chance=evade_chance or 0, crit_chance=crit_chance or 0, attack_skill=attack_skill, defense_skill=defense_skill, info=info)
+        d["missile"] = cat == "missile"
+        d["strikes_per_attack"] = strikes / attacks if attacks else 0
+        d["hit_pct"] = 100.0 * hits / strikes if strikes else 0
+        d["crit_pct"] = 100.0 * crits / hits if hits else 0
+        d["avg_hit"] = d["damage"] / hits if hits else 0
+        d["avg_crit"] = d["crit_damage"] / crits if crits else 0
+        d["avg_normal"] = (d["damage"] - d["crit_damage"]) / (hits - crits) if hits > crits else 0
+        d["per_attack"] = d["damage"] / attacks if attacks else 0
+        d["attack_time"] = d["seconds"] / attacks if attacks else 0
+        d["dps"] = d["damage"] / d["seconds"] if d["seconds"] else 0
+        d["damage_type"] = ", ".join(k for k, _ in sorted((info.get("damage_types") or {}).items(), key=lambda kv: -kv[1])) or info.get("damage_type", "")
+        out.append(d)
+    return out
+
+
+def wt_group_label(d):
+    """Missile rows are compared within one accuracy, so each accuracy is its own group."""
+    label = dict(WT_CATEGORIES).get(d["category"], d["category"])
+    return f"{label}, {d['bar'] * 100:.0f}% accuracy" if d["missile"] else label
+
+
+def wt_groups(rows):
+    order = {c: i for i, (c, _) in enumerate(WT_CATEGORIES)}
+    groups = {}
+    for d in rows:
+        groups.setdefault((order.get(d["category"], 99), d["bar"] if d["missile"] else 0, wt_group_label(d)), []).append(d)
+    return [(k[2], v) for k, v in sorted(groups.items())]
+
+
+def wt_summary(rows):
+    """Average damage per second of every weapon kind, by skill and imbue."""
+    variants = [v for v, _ in WT_VARIANTS if any(d["variant"] == v for d in rows)]
+    head = "".join(f'<th class="n">{e(dict(WT_VARIANTS)[v])}</th>' for v in variants)
+    body = []
+    for label, group in wt_groups(rows):
+        cells = []
+        for v in variants:
+            vals = [d["dps"] for d in group if d["variant"] == v and d["attacks"]]
+            if not vals:
+                cells.append('<td class="n muted">-</td>')
+                continue
+            avg = sum(vals) / len(vals)
+            cells.append(f'<td class="n" data-v="{avg:.2f}"><b>{avg:,.1f}</b> <span class="muted">{min(vals):,.0f} to {max(vals):,.0f}</span></td>')
+        body.append(f'<tr><td data-t="1">{e(label)}</td>{"".join(cells)}</tr>')
+    return (f'<div class="wrap"><table class="sortable"><thead><tr><th>Skill</th>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>')
+
+
+def wt_table(group):
+    best = max((d["dps"] for d in group), default=0) or 1
+    missile = any(d["missile"] for d in group)
+    out = []
+    for d in sorted(group, key=lambda d: -d["dps"]):
+        info = d["info"]
+        skip = ("damage_types", "attack_types", "problem")
+        stats = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in info.items() if k not in skip and not isinstance(v, (dict, list)))
+        if info.get("attack_types"):
+            stats += ". Swings: " + ", ".join(f"{k} {v}" for k, v in info["attack_types"].items())
+        if info.get("damage_types"):
+            stats += ". Hits by damage type: " + ", ".join(f"{k} {v}" for k, v in info["damage_types"].items())
+        problem = f'<br><span class="err">Not tested: {e(info["problem"])}</span>' if info.get("problem") else ""
+        variant = dict(WT_VARIANTS).get(d["variant"], d["variant"])
+        share = 100.0 * d["dps"] / best
+        out.append(
+            f'<tr><td data-t="1"><b>{e(d["kind"])}</b>{problem}</td><td data-t="1">{e(variant)}</td><td class="n">{d["wield"]}</td>'
+            + (f'<td data-t="1">{e(info.get("ammo_name", ""))}</td>' if missile else "")
+            + f'<td data-t="1">{e(d["damage_type"])}</td>'
+            f'<td class="n">{d["strikes_per_attack"]:.2f}</td>'
+            f'<td class="n" data-v="{d["hit_pct"]:.3f}">{d["hit_pct"]:.1f}%</td>'
+            f'<td class="n" data-v="{d["crit_pct"]:.3f}">{d["crit_pct"]:.1f}%</td>'
+            f'<td class="n" data-v="{d["avg_hit"]:.2f}">{d["avg_hit"]:,.1f}</td>'
+            f'<td class="n" data-v="{d["avg_normal"]:.2f}">{d["avg_normal"]:,.1f}</td>'
+            f'<td class="n" data-v="{d["avg_crit"]:.2f}">{d["avg_crit"]:,.1f}</td>'
+            f'<td class="n">{d["min"]:,}</td><td class="n">{d["max"]:,}</td>'
+            f'<td class="n" data-v="{d["per_attack"]:.2f}">{d["per_attack"]:,.1f}</td>'
+            f'<td class="n" data-v="{d["attack_time"]:.4f}">{d["attack_time"]:.2f}s</td>'
+            f'<td class="n" data-v="{d["dps"]:.3f}"><b>{d["dps"]:,.1f}</b></td>'
+            f'<td class="n" data-v="{share:.2f}">{share:.0f}%</td>'
+            f'<td class="n">{d["attack_skill"]:,} / {d["defense_skill"]:,}</td>'
+            f'<td class="n">{d["attacks"]:,} / {d["strikes"]:,} / {d["hits"]:,} / {d["crits"]:,}</td>'
+            f'<td class="wrapd"><details><summary>{e(d["weapon"])}</summary><span class="muted">{e(stats)}</span></details></td></tr>')
+    return ('<div class="wrap"><table class="sortable"><thead><tr><th>Weapon</th><th>Imbue</th><th class="n">Wield</th>'
+            + ("<th>Ammunition</th>" if missile else "")
+            + '<th>Damage type</th><th class="n">Strikes per attack</th><th class="n">Hit chance</th><th class="n">Crit rate</th>'
+            '<th class="n">Avg hit</th><th class="n">Avg normal hit</th><th class="n">Avg crit</th><th class="n">Min</th><th class="n">Max</th>'
+            '<th class="n">Damage per attack</th><th class="n">Attack time</th><th class="n">Damage per second</th><th class="n">Of the best</th>'
+            '<th class="n">Attack / defense skill</th><th class="n">Attacks / strikes / hits / crits</th><th>Weapon and its stats</th></tr></thead>'
+            f'<tbody>{"".join(out)}</tbody></table></div>')
+
+
+def wt_runs(limit=30):
+    return shard_rows("SELECT run_Key, started_At, seconds, character_Name, attacks_Per_Weapon, attack_Height, target_Position, target_Setup, attacker, settings "
+                      "FROM weapon_test_run ORDER BY run_Key DESC LIMIT %s", [limit])
+
+
+def weapons_csv(run_key):
+    import csv
+    import io
+    runs = [r for r in wt_runs(500) if str(r[0]) == str(run_key)] if run_key else wt_runs(1)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    cols = ["category", "kind", "variant", "weapon", "wield", "bar", "attacks", "strikes", "hits", "evaded", "crits", "damage", "crit_damage", "min", "max",
+            "seconds", "strikes_per_attack", "hit_pct", "crit_pct", "avg_hit", "avg_normal", "avg_crit", "per_attack", "attack_time", "dps",
+            "evade_chance", "crit_chance", "attack_skill", "defense_skill", "damage_type"]
+    names = {"bar": "power_or_accuracy", "variant": "imbue", "dps": "damage_per_second", "per_attack": "damage_per_attack", "attack_time": "seconds_per_attack"}
+    w.writerow(["run", "started_utc", "character", "attack_height", "position"] + [names.get(c, c) for c in cols] + ["weapon_stats", "target_setup"])
+    for run in runs:
+        key, started, _, who, _, height, position, setup = run[:8]
+        for d in wt_rows(key):
+            vals = [round(d[c], 4) if isinstance(d[c], float) else d[c] for c in cols]
+            w.writerow([key, fmt_t(started), who, height, position] + vals + [json.dumps(d["info"]), setup or ""])
+    return buf.getvalue()
+
+
+def weapons_page(run_key):
+    try:
+        runs = wt_runs()
+    except Exception as ex:
+        return page("Weapon tests", f'<h2>Weapon tests</h2><p class="muted">No weapon test has been saved yet. In game, as an admin, stand in front of a '
+                    f'Target Drudge with empty hands and type <code>/weapontest</code>.</p><p class="muted">({e(ex)})</p>', refresh=False)
+    if not runs:
+        return page("Weapon tests", '<h2>Weapon tests</h2><p class="muted">No weapon test has been saved yet. In game, as an admin, stand in front of a '
+                    'Target Drudge with empty hands and type <code>/weapontest</code>.</p>', refresh=False)
+    run = next((r for r in runs if str(r[0]) == str(run_key)), runs[0])
+    key, started, secs, who, attacks, height, position, setup, attacker, settings = run
+    rows = wt_rows(key)
+
+    picker = " ".join((f'<b>{fmt_t(r[1])}</b>' if r[0] == key else f'<a href="/weapons?run={r[0]}">{fmt_t(r[1])}</a>') + f' <span class="muted">{e(r[3])}</span>,'
+                      for r in runs).rstrip(",")
+
+    cat = {r["key"]: r for r in load_catalog()["settings"]}
+    try:
+        snap = json.loads(settings or "{}")
+    except ValueError:
+        snap = {}
+    diff = [f"{k} = {norm(cat[k]['type'], v)}" for k, v in sorted(snap.items())
+            if k in cat and norm(cat[k]["type"], v) != norm(cat[k]["type"], cat[k]["default"])]
+    try:
+        att = json.loads(attacker or "{}")
+    except ValueError:
+        att = {}
+    att_text = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in att.items() if k != "buffs")
+
+    tested = [d for d in rows if d["attacks"]]
+    tables = "".join(f"<h2>{e(label)}</h2>{wt_table(group)}" for label, group in wt_groups(rows))
+    body = f"""<h2>Weapon tests</h2>
+<p class="muted">Each test is one <code>/weapontest</code> in game: every high end weapon run against a Target Drudge by the server's own hit calculation,
+without anyone swinging. Nothing here comes from real swings; the Target Drudge page has those. Tests: {picker}</p>
+<p><b>{fmt_t(started)} UTC</b> by {e(who)}: {len(tested)} rows, {attacks:,} attacks each, attack height {e(height)}, standing {e(position)}, took {secs:.0f} seconds.
+<a href="/weapons.csv?run={key}">Download as CSV</a></p>
+<details><summary>The Target Drudge it was run against</summary><p class="wrapd">{e(setup or "")}</p></details>
+<details><summary>The attacker</summary><p class="wrapd">{e(att_text)}</p><p class="wrapd muted">Buffs: {e(att.get("buffs", "") or "none")}</p></details>
+<details><summary>PvP settings changed from default at the time ({len(diff)})</summary><p>{"<br>".join(e(x) for x in diff) or "none"}</p></details>
+<h2>Damage per second by skill and imbue</h2>
+<p class="muted">The average over every weapon kind of that skill, with the lowest and highest kind beside it. Melee is at a full power bar.
+Change settings on <a href="/pvp">PvP damage</a>, run <code>/weapontest</code> again, and compare the two tests.</p>
+{wt_summary(tested)}
+<p class="muted">In the tables below, click a column heading to sort. <b>Strikes per attack</b> is how many times one attack hits (multi-strike weapons and
+two handed weapons strike more than once). <b>Hit chance</b> is strikes that were not evaded. <b>Attack time</b> is the swing at the attacker's speed plus the
+power bar refill for melee, and aim, reload and the accuracy bar refill for missile, as the server times them; a real fight adds lag and movement.
+<b>Of the best</b> compares damage per second with the best weapon in the same table.</p>
+{tables}{WT_SORT_JS}"""
+    return page("Weapon tests", body, refresh=False)
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         url = urlparse(self.path)
@@ -1496,6 +1699,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(data)
                 return
+            elif url.path == "/weapons.csv":
+                data = weapons_csv(q.get("run", [""])[0]).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", 'attachment; filename="weapon-test.csv"')
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            elif url.path == "/weapons":
+                body = weapons_page(q.get("run", [""])[0])
             elif url.path == "/dummy":
                 body = dummy_page(q.get("name", [""])[0], q.get("sent", [""])[0], q.get("bad", [""])[0])
             elif url.path == "/health":
