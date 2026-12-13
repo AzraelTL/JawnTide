@@ -78,7 +78,7 @@ A mule window lists one page of items at a time (a few hundred), because a list 
 `/mule comps on` (with the mule open) shows only spell components: tapers, scarabs, pea and the rest, in one short list sorted by name, however much else the mule holds. It's handy for a meta that restocks components from your mule: open the mule, send `/mule comps on`, then buy. `/mule comps off`, or reopening the mule, shows everything again.
 
 ## Allegiance Mule
-A mule that hangs on a **mansion** hook, for everyone your mansion trusts. The Town Treasurers sell it for **1,500 PK Trophies**.
+A mule that hangs on a **mansion** hook, for everyone your mansion trusts. The Town Treasurers sell it for **1,500 PK Trophies**. It has its own article: [[Allegiance Mule]].
 - Hang it on any of your mansion's hooks, then use it to bring out the mule. It only works on a mansion (not a cottage, villa or apartment).
 - It holds **5,000 items**, separate from everyone's own My Mule and from the mansion's chests.
 - It has **its own permission list**, separate from the mansion's storage chests. The owner and every character on the owner's account can always use it. The owner sets who else can, with the same kind of commands as house storage:
