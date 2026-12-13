@@ -1,4 +1,5 @@
-DELETE FROM `landblock_instance` WHERE `landblock` = 0xE8F0;
+-- JawnTide: normal world content. The Town Control version is in towncontrol/E8F0.sql (variation 2).
+DELETE FROM `landblock_instance` WHERE `landblock` = 0xE8F0 AND `variation_id` IS NULL;
 
 INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `angles_W`, `angles_X`, `angles_Y`, `angles_Z`, `is_Link_Child`, `last_Modified`)
 VALUES (0x7E8F0000, 5000216, 0xE8F00040, 188.854, 190.187, 0.055, -0.301812, 0, 0, -0.953368, False, '2023-01-08 18:02:22'); /* Gate */

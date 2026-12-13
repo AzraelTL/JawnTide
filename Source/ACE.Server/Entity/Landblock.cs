@@ -69,6 +69,14 @@ namespace ACE.Server.Entity
         /// </summary>
         private readonly HashSet<ObjectGuid> instanceContentGuids = new HashSet<ObjectGuid>();
 
+        /// <summary>
+        /// TRUE = this copy spawned the object from its world content (so it stays for as long as the copy does)
+        /// </summary>
+        public bool IsInstanceContent(ObjectGuid guid)
+        {
+            return IsInstance && instanceContentGuids.Contains(guid);
+        }
+
         public void MarkInstanceContent(WorldObject wo)
         {
             if (IsInstance && wo != null)

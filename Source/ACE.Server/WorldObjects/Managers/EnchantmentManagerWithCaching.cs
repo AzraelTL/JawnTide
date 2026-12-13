@@ -166,6 +166,18 @@ namespace ACE.Server.WorldObjects.Managers
         }
 
 
+        /// <summary>
+        /// JawnTide: takes an enchantment out of the registry with nothing sent to anyone
+        /// (for one that was added the same way, see Player_WeaponTest)
+        /// </summary>
+        public void RemoveUnseen(uint spellId, uint casterGuid)
+        {
+            if (WorldObject.Biota.PropertiesEnchantmentRegistry.TryRemoveEnchantment((int)spellId, casterGuid, WorldObject.BiotaDatabaseLock))
+                WorldObject.ChangesDetected = true;
+
+            ClearCache();
+        }
+
         private void ClearCache()
         {
             hasEnchantments = null;

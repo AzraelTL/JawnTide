@@ -56,8 +56,16 @@ A small web page for the LAN that shows, per account:
   the time. Place one in game with `@createinst 4290001` and set it up with `/dummy` (`/help dummy`). A player's hits on it take the
   PvP damage path, it never dies and gives no skill training.
 
+- **Weapon tests** (`/weapons`): the results of `/weapontest` in game (`WeaponTestCommands.cs`, `Player_WeaponTest.cs`). An admin stands in front of a
+  Target Drudge with empty hands and types it; the server runs its real hit calculation thousands of times per weapon against that drudge, with
+  no swinging, no damage and nothing added to the drudge's own sessions. The set is what `/maxweapons` makes (every kind at its highest wield
+  requirement with Armor Rending, Critical Strike, Crippling Blow and no imbue) plus the Hollow weapons; melee at full power, every launcher at
+  20% and at 100% accuracy. The page shows damage per second by skill and imbue, then one sortable table per skill (hit chance, crit rate,
+  average, normal and crit hit, min, max, damage per attack, attack time, damage per second, the weapon's stats), the drudge's setup, the attacker
+  and the PvP settings changed from default, with a **CSV download** (`/weapons.csv?run=...`). Older tests stay listed for comparing.
+
 Pages: `/` accounts (click a currency header to sort), `/account?name=...`, `/levels`, `/allegiances`, `/top` top 15 holders per
-currency, `/ips` IPs shared by several accounts, `/settings` server settings, `/casting` casting and movement. Open it from any machine on the LAN: **http://192.168.0.190:8080**
+currency, `/ips` IPs shared by several accounts, `/settings` server settings, `/casting` casting and movement, `/dummy` Target Drudge, `/weapons` weapon tests. Open it from any machine on the LAN: **http://192.168.0.190:8080**
 
 ## How it works
 
