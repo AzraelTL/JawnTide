@@ -113,8 +113,11 @@ def take_snapshot():
                                  bank={w: 0 for w in WCIDS})
 
         chars = {}
+        # deleted = marked deleted, or deleted in game with the restore window over (the mark is only set the next time
+        # the account opens its character list)
         for (cid, aid, name, deleted, age, level, xp, cell) in query(cur, """
-                SELECT c.id, c.account_Id, c.name, c.is_Deleted, COALESCE(a.value, 0), COALESCE(l.value, 1),
+                SELECT c.id, c.account_Id, c.name, (c.is_Deleted = 1 OR (c.delete_Time > 0 AND c.delete_Time < UNIX_TIMESTAMP())),
+                       COALESCE(a.value, 0), COALESCE(l.value, 1),
                        COALESCE(x.value, 0), p.obj_Cell_Id
                 FROM ace_shard.`character` c
                 LEFT JOIN ace_shard.biota_properties_int a ON a.object_Id = c.id AND a.type = %s

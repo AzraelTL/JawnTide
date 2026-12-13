@@ -137,7 +137,7 @@ def _carried(account):
 def _characters(account):
     try:
         rows = market._q("SELECT c.name, COALESCE(l.value, 1) FROM `character` c LEFT JOIN biota_properties_int l ON l.object_Id = c.id AND l.type = 25 "
-                         "WHERE c.account_Id = %s AND c.is_Deleted = 0 ORDER BY c.name", (account,))
+                         f"WHERE c.account_Id = %s AND NOT {market.gone_sql()} ORDER BY c.name", (account,))
         return [dict(n=r[0], lv=int(r[1])) for r in rows]
     except Exception:
         return []
@@ -147,7 +147,7 @@ def _guest_mules(account):
     """Mules this account's characters were added to as guests: [(owner account, name to show)]."""
     try:
         rows = market._q("SELECT g.account_Id, MIN(g.added_By), MIN(c.name) FROM mule_guest g JOIN `character` c ON c.id = g.guest_Id "
-                         "WHERE c.account_Id = %s AND c.is_Deleted = 0 AND g.account_Id <> %s GROUP BY g.account_Id", (account, account))
+                         f"WHERE c.account_Id = %s AND NOT {market.gone_sql()} AND g.account_Id <> %s GROUP BY g.account_Id", (account, account))
         return [(int(r[0]), f"{r[1] or 'another player'}'s mule (guest as {r[2]})") for r in rows]
     except Exception:
         return []

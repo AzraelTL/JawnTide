@@ -80,9 +80,18 @@ def take_snapshot():
         now = q("SELECT NOW()")[0][0]
         admin_accounts = {r[0] for r in q("SELECT accountId FROM ace_auth.account WHERE accessLevel > 0")}
 
+        # deleted = marked deleted, or deleted in game with the restore window over (the game only sets the mark the next
+        # time the account opens its character list, which never happens for an account that does not come back)
+        gone = "(c.is_Deleted = 1 OR (c.delete_Time > 0 AND c.delete_Time < UNIX_TIMESTAMP()))"
+        try:
+            q("SELECT delete_Time FROM ace_shard.`character` LIMIT 1")
+        except Exception as ex:
+            print(f"character.delete_Time not readable, going by is_Deleted alone: {ex}", flush=True)
+            gone = "(c.is_Deleted = 1)"
+
         chars, admins = {}, set()
-        for cid, aid, name, deleted, level, xp, age, passup in q("""
-                SELECT c.id, c.account_Id, c.name, c.is_Deleted, COALESCE(l.value, 1), COALESCE(x.value, 0), COALESCE(a.value, 0),
+        for cid, aid, name, deleted, level, xp, age, passup in q(f"""
+                SELECT c.id, c.account_Id, c.name, {gone}, COALESCE(l.value, 1), COALESCE(x.value, 0), COALESCE(a.value, 0),
                        COALESCE(r.value, 0)
                 FROM ace_shard.`character` c
                 LEFT JOIN ace_shard.biota_properties_int l ON l.object_Id = c.id AND l.type = %s

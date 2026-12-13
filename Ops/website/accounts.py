@@ -71,7 +71,7 @@ def _characters(ids):
         marks = ",".join(["%s"] * len(ids))
         for acc, name, level in market._q(
                 "SELECT c.account_Id, c.name, COALESCE(l.value, 1) FROM `character` c LEFT JOIN biota_properties_int l ON l.object_Id = c.id AND l.type = 25 "
-                f"WHERE c.account_Id IN ({marks}) AND c.is_Deleted = 0 ORDER BY c.name", tuple(ids)):
+                f"WHERE c.account_Id IN ({marks}) AND NOT {market.gone_sql()} ORDER BY c.name", tuple(ids)):
             out[int(acc)].append((name, int(level)))
     except Exception:
         pass

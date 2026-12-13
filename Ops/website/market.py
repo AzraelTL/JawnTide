@@ -79,6 +79,25 @@ def _q(sql, args=None, one=False):
         conn.close()
 
 
+_gone_sql = None
+
+
+def gone_sql(alias="c"):
+    """SQL that is true for a character that has been deleted. The game marks is_Deleted only the next time the account
+    opens its character list after the restore window, so a deleted character of an account that never came back keeps
+    is_Deleted = 0 with a delete_Time in the past: that counts as deleted here too. Falls back to is_Deleted alone if the
+    web user cannot read delete_Time."""
+    global _gone_sql
+    if _gone_sql is None:
+        try:
+            _q("SELECT delete_Time FROM `character` LIMIT 1")
+            _gone_sql = "({a}.is_Deleted = 1 OR ({a}.delete_Time > 0 AND {a}.delete_Time < UNIX_TIMESTAMP()))"
+        except Exception as ex:
+            print(f"character.delete_Time not readable, going by is_Deleted alone: {ex}", flush=True)
+            _gone_sql = "({a}.is_Deleted = 1)"
+    return _gone_sql.format(a=alias)
+
+
 def _x(sql, args=None):
     conn = _conn()
     try:
