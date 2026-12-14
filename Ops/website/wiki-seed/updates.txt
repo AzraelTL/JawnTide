@@ -64,3 +64,4 @@
 2026-12-11-hivemind 02-world-bosses.md
 2026-12-12-allegiance-mule-article 10-my-mule.md
 2026-12-12-allegiance-mule-link 14-player-commands.md
+2026-12-13-hivemind-wasp 02-world-bosses.md

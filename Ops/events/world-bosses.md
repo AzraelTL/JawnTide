@@ -112,7 +112,7 @@ A fourth mid-level town boss, on the same switch (`disable_mid_level_world_bosse
 
 | | Hivemind |
 |---|---|
-| Look | Aggressive Swarm (31849), scale 3.0 |
+| Look | Killer Phyntos Queen (41799) in white, scale 4.0. (Until Dec 13 it used the Aggressive Swarm's look, which has no body, only a small particle cloud clients stop drawing at a distance.) Always on radar. |
 | Title | Swarm Sovereign |
 | Level shown | 250 |
 | Creature type | Wall (64) |
@@ -122,8 +122,9 @@ A fourth mid-level town boss, on the same switch (`disable_mid_level_world_bosse
 | Weak to | Slash (resist 0.85) |
 | Spells (Incantation, no volleys) | Force Bolt, Arc, Streak, Piercing Vuln, Frailty |
 | Specials (per boss attack) | Call the Hive 4% (refills minions), Rain of Stingers 3% (Force Strike 1835), Stinger Ring 5% (Force Ring 1786) |
-| Minions (9) | 2 each Hiveborn Killer Phyntos Soldier, Giant Phyntos Wasp, Black Phyntos Wasp, Venomous Brier Wasp, 1 Hiveborn Poisonous Brier Wasp (520333-520337) |
+| Minions (13) | 2 each Hiveborn Killer Phyntos Soldier, Giant Phyntos Wasp, Black Phyntos Wasp, Venomous Brier Wasp, 1 Hiveborn Poisonous Brier Wasp (520333-520337), and 4 Hiveborn Phyntos Swarm (520338), the escort |
 
-The body parts are the stock swarm's nine (its combat table needs them), with the boss's armor and pierce damage on the two attacking parts.
+The body parts are the wasp's four (head, torso, tail, wings; its combat table needs them), with the boss's armor and pierce damage on the head and tail.
+The Hiveborn Phyntos Swarm is the stock Killer Phyntos Swarm look (41801, a cluster of wasps flying together) in black at scale 1.3, with the Hiveborn Killer Phyntos Soldier's stats.
 Minions are the stock wasps (41800, 28253, 28248, 52619, 52620) built the same way as the other mid-level minions: level 250, 10,000 health, attributes 360-380, 500 base armor keeping the stock armor ratios, hardest hit 110, stock spells upgraded to Incantation (volleys dropped), XpOverride 2,000,000, loot 2111. Soldier and Giant cast acid, Black casts lightning, Venomous casts Acid Vulnerability and Poisoned Vitality, Poisonous casts Imperil.
 Token: Hivemind's Stinger 520331, the gift box with the Phyntos Stinger icon and the Piercing glow; quest HivemindsStinger (3 minutes). It is in the world boss trophy list (WorldBoss.cs), so My Mule refuses it like the others.

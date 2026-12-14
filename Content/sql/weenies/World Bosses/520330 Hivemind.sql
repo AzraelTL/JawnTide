@@ -1,4 +1,5 @@
-/* JawnTide: Hivemind, Swarm Sovereign, a mid-level town world boss tuned for level 250. Look: the stock Aggressive Swarm (31849) */
+/* JawnTide: Hivemind, Swarm Sovereign, a mid-level town world boss tuned for level 250. Look: the stock Killer Phyntos Queen (41799) in white at 4 times size, escorted by Hiveborn Phyntos Swarms.
+   (It first used the Aggressive Swarm's look, which has no body: only a small cloud of particles that clients stop drawing at any distance.) */
 
 DELETE FROM `weenie` WHERE `class_Id` = 520330;
 
@@ -8,18 +9,19 @@ VALUES (520330, 'worldbosshivemind', 10, '2026-12-11 00:00:00') /* Creature */;
 INSERT INTO `weenie_properties_int` (`object_Id`, `type`, `value`)
 VALUES (520330, 1, 16)
      , (520330, 2, 64) /* CreatureType - Wall (JawnTide: a type no slayer weapon targets) */
+     , (520330, 3, 61) /* PaletteTemplate - White */
      , (520330, 6, -1)
      , (520330, 7, -1)
      , (520330, 16, 1)
      , (520330, 25, 250) /* Level */
      , (520330, 40, 1)
      , (520330, 68, 13)
-     , (520330, 81, 9) /* MaxGeneratedObjects */
-     , (520330, 82, 9) /* InitGeneratedObjects */
+     , (520330, 81, 13) /* MaxGeneratedObjects */
+     , (520330, 82, 13) /* InitGeneratedObjects */
      , (520330, 93, 1032)
      , (520330, 101, 1)
      , (520330, 103, 3)
-     , (520330, 133, 2)
+     , (520330, 133, 4) /* ShowableOnRadar - ShowAlways */
      , (520330, 146, 400000000) /* XpOverride */
      , (520330, 386, 10) /* Overpower */;
 
@@ -40,6 +42,7 @@ VALUES (520330, 1, 5)
      , (520330, 3, 50)
      , (520330, 4, 100)
      , (520330, 5, 2)
+     , (520330, 12, 0.5) /* Shade */
      , (520330, 13, 0.85)
      , (520330, 14, 1.2)
      , (520330, 15, 1.05)
@@ -50,7 +53,7 @@ VALUES (520330, 1, 5)
      , (520330, 31, 35)
      , (520330, 34, 1)
      , (520330, 36, 1)
-     , (520330, 39, 3)
+     , (520330, 39, 4) /* DefaultScale */
      , (520330, 41, 600)
      , (520330, 43, 20)
      , (520330, 55, 110)
@@ -73,12 +76,14 @@ VALUES (520330, 1, 'Hivemind')
      , (520330, 5, 'Swarm Sovereign') /* Template - shown under the name when assessed */;
 
 INSERT INTO `weenie_properties_d_i_d` (`object_Id`, `type`, `value`)
-VALUES (520330, 1, 0x02001499)
-     , (520330, 2, 0x0900008F)
-     , (520330, 3, 0x200000C1)
-     , (520330, 4, 0x30000008)
-     , (520330, 8, 0x060016C2)
-     , (520330, 22, 0x34000022);
+VALUES (520330, 1, 0x02001121) /* Setup - Phyntos wasp */
+     , (520330, 2, 0x09000167) /* MotionTable */
+     , (520330, 3, 0x2000000E) /* SoundTable */
+     , (520330, 4, 0x30000011) /* CombatTable */
+     , (520330, 6, 0x040018FE) /* PaletteBase */
+     , (520330, 7, 0x10000564) /* ClothingBase */
+     , (520330, 8, 0x0600103A) /* Icon */
+     , (520330, 22, 0x34000022) /* PhysicsEffectTable */;
 
 INSERT INTO `weenie_properties_attribute` (`object_Id`, `type`, `init_Level`, `level_From_C_P`, `c_P_Spent`)
 VALUES (520330, 1, 520, 0, 0) /* Strength */
@@ -106,15 +111,10 @@ VALUES (520330, 6, 0, 2, 0, 220, 0, 0) /* MeleeDefense */
      , (520330, 46, 0, 2, 0, 480, 0, 0) /* FinesseWeapons */;
 
 INSERT INTO `weenie_properties_body_part` (`object_Id`, `key`, `d_Type`, `d_Val`, `d_Var`, `base_Armor`, `armor_Vs_Slash`, `armor_Vs_Pierce`, `armor_Vs_Bludgeon`, `armor_Vs_Cold`, `armor_Vs_Fire`, `armor_Vs_Acid`, `armor_Vs_Electric`, `armor_Vs_Nether`, `b_h`, `h_l_f`, `m_l_f`, `l_l_f`, `h_r_f`, `m_r_f`, `l_r_f`, `h_l_b`, `m_l_b`, `l_l_b`, `h_r_b`, `m_r_b`, `l_r_b`)
-VALUES (520330, 0, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 1, 0.33, 0, 0, 0.33, 0, 0, 0.33, 0, 0, 0.33, 0, 0) /* Head */
-     , (520330, 1, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 2, 0.44, 0.17, 0, 0.44, 0.17, 0, 0.44, 0.17, 0, 0.44, 0.17, 0) /* Chest */
-     , (520330, 2, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 3, 0, 0.17, 0, 0, 0.17, 0, 0, 0.17, 0, 0, 0.17, 0) /* Abdomen */
-     , (520330, 3, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 1, 0.23, 0.03, 0, 0.23, 0.03, 0, 0.23, 0.03, 0, 0.23, 0.03, 0) /* UpperArm */
-     , (520330, 4, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 2, 0, 0.3, 0, 0, 0.3, 0, 0, 0.3, 0, 0, 0.3, 0) /* LowerArm */
-     , (520330, 5, 2, 110, 0.5, 550, 468, 660, 578, 550, 522, 550, 522, 0, 2, 0, 0.2, 0, 0, 0.2, 0, 0, 0.2, 0, 0, 0.2, 0) /* Hand */
-     , (520330, 6, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 3, 0, 0.13, 0.18, 0, 0.13, 0.18, 0, 0.13, 0.18, 0, 0.13, 0.18) /* UpperLeg */
-     , (520330, 7, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 3, 0, 0, 0.6, 0, 0, 0.6, 0, 0, 0.6, 0, 0, 0.6) /* LowerLeg */
-     , (520330, 8, 2, 95, 0.5, 550, 468, 660, 578, 550, 522, 550, 522, 0, 3, 0, 0, 0.22, 0, 0, 0.22, 0, 0, 0.22, 0, 0, 0.22) /* Foot */;
+VALUES (520330, 0, 2, 110, 0.5, 550, 468, 660, 578, 550, 522, 550, 522, 0, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2) /* Head */
+     , (520330, 16, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 2, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4) /* Torso */
+     , (520330, 17, 2, 95, 0.5, 550, 468, 660, 578, 550, 522, 550, 522, 0, 2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2) /* Tail */
+     , (520330, 21, 2, 0, 0, 550, 468, 660, 578, 550, 522, 550, 522, 0, 2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2) /* Wings */;
 
 INSERT INTO `weenie_properties_spell_book` (`object_Id`, `spell`, `probability`)
 VALUES (520330, 4443, 2.05) /* Incantation of Force Bolt */
@@ -134,7 +134,8 @@ VALUES (520330, -1, 520333, 1, 2, 2, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
      , (520330, -1, 520334, 1, 2, 2, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
      , (520330, -1, 520335, 1, 2, 2, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
      , (520330, -1, 520336, 1, 2, 2, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
-     , (520330, -1, 520337, 1, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0);
+     , (520330, -1, 520337, 1, 1, 1, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+     , (520330, -1, 520338, 1, 4, 4, 1, 2, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0) /* Hiveborn Phyntos Swarm x4: the escort */;
 
 INSERT INTO `weenie_properties_emote` (`object_Id`, `category`, `probability`, `weenie_Class_Id`, `style`, `substyle`, `quest`, `vendor_Type`, `min_Health`, `max_Health`)
 VALUES (520330, 3 /* Death */, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
