@@ -216,11 +216,14 @@ namespace ACE.Server.WorldObjects
 
                 if (kind == null)
                 {
+                    MoveWatchNote(now, elapsed, along, rise, keyDown, airborne, null, false, newPosition);
                     HopGuardNote(now, HopGuardStanding(clientContact, serverMoving), along, newPosition);
                     return false;
                 }
 
                 var refuse = kind == "standing" ? mode >= 2 : kind == "wall" || kind == "inside" ? wallMode >= 2 : mode >= 3;
+
+                MoveWatchNote(now, elapsed, along, rise, keyDown, airborne, kind, refuse, newPosition);
 
                 // several in a row a moment apart is what the tool does when it is sent back
                 if ((now - hopChainStart).TotalSeconds > 10.0)

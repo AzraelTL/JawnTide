@@ -105,3 +105,33 @@ Lower = stricter. They can be changed in game at any time (`/modifydouble NAME V
 | kicked | `NAME - disconnected for speedhacking` | The same, 10 in a row: the server logged them off |
 | 50m+ | `MOVEMENT SPEED: NAME trying to move` | A move of over 50 m and more than a landblock, refused |
 | z-pos | `z-pos hacking detected for NAME` | Over 10 m above the last ground position, more than a second after the last jump and still in the air: pulled back. Also happens to honest players on steep ground |
+
+## Watching one character's pace (/watchmove)
+
+The checks above only write a line when a limit is passed. `/watchmove` records everything one named character does,
+so a pace held just under the limits shows up.
+
+    /watchmove Name            start, 120 minutes (the character can be offline; it is told nothing)
+    /watchmove Name 600        start, 600 minutes (at most 1440)
+    /watchmove report Name     what has been collected
+    /watchmove off Name        the report, then stop and forget
+    /watchmove list
+
+    bash ~/JawnTide/Ops/tools/move-watch.sh              # the same from the server log, every watched character
+    bash ~/JawnTide/Ops/tools/move-watch.sh 7 "Name"     # one character, with its 15 fastest stretches
+
+It adds up the ground covered in the positions the client reports and writes one `[WATCH] MOVE` line for every
+5 seconds the character spends moving. `pace` = that stretch's speed against the fastest the character can run
+(1.00), with the highest Run skill it had in the last 20 seconds. Standing still, stalls over 3 seconds and refused
+positions are left out, so a stretch is 5 seconds of movement however long it took.
+
+Reading it:
+
+- An honest character sits at or under 1.00. Stop-and-go, turning and walking pull the pace down, never up.
+- A stretch a little over 1.00 now and then is timing (positions held up and arriving late) or a slope (`rise`
+  well below 0: sliding downhill is faster than running).
+- Many stretches in one narrow band over 1.00 (most of them 1.10 to 1.20, say) is a speed tool set under the limit.
+- `peak` = the fastest single position in the stretch. It is noisy; the pace of the whole stretch is the number to use.
+
+Always watch a character you trust in the same place for comparison before deciding. Needs `hop_guard` at 1 or
+higher. Kept in memory: a restart ends every watch, the log lines stay. Nothing is posted to any channel.
