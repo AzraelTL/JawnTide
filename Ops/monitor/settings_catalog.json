@@ -3828,6 +3828,22 @@
    "area": "Combat & magic"
   },
   {
+   "key": "move_log",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "the movement record, a text file a day in the server's Logs folder (Movement_DATE.txt) for looking things up later. 0 = only characters being watched with /watchmove. 1 = every jump of every player. 2 = also a line for every 5 seconds each player spends moving (large: hundreds of MB a day on a busy server)",
+   "area": "Combat & magic"
+  },
+  {
+   "key": "move_log_days",
+   "type": "long",
+   "default": "14",
+   "jawntide": true,
+   "desc": "movement record files older than this many days are removed. 0 = keep them all",
+   "area": "Combat & magic"
+  },
+  {
    "key": "hop_guard_walls",
    "type": "long",
    "default": "1",

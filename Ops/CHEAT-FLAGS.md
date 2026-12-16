@@ -107,6 +107,22 @@ Lower = stricter. They can be changed in game at any time (`/modifydouble NAME V
 | 50m+ | `MOVEMENT SPEED: NAME trying to move` | A move of over 50 m and more than a landblock, refused |
 | z-pos | `z-pos hacking detected for NAME` | Over 10 m above the last ground position, more than a second after the last jump and still in the air: pulled back. Also happens to honest players on steep ground |
 
+## The movement record (Logs/Movement_DATE.txt)
+
+A text file a day in the server's Logs folder, apart from the server log, for looking things up later. One line per
+jump (`JUMP`) and, when asked for, per 5 seconds of movement (`MOVE`). Every line starts with the time (UTC) and the
+kind, then `name="..." acct="..."` and the details as `key=value`.
+
+| Setting | Default | |
+|---|---|---|
+| `move_log` | 1 | 0 = only characters being watched with `/watchmove`. 1 = every jump of every player. 2 = also every player's 5-second stretches (large) |
+| `move_log_days` | 14 | Files older than this are removed. 0 = keep all |
+
+    bash ~/JawnTide/Ops/tools/move-watch.sh 7 "Name"                              # summed up
+    grep -h ' JUMP name="Name" ' ~/jawntide-server/Logs/Movement_*.txt | tail     # the lines themselves
+
+Staff characters with a + are left out unless they are being watched. `watched=1` = written because of `/watchmove`.
+
 ## Watching one character's pace (/watchmove)
 
 The checks above only write a line when a limit is passed. `/watchmove` records everything one named character does,
@@ -121,7 +137,7 @@ so a pace held just under the limits shows up, and so does every jump.
     bash ~/JawnTide/Ops/tools/move-watch.sh              # the same from the server log, every watched character
     bash ~/JawnTide/Ops/tools/move-watch.sh 7 "Name"     # one character, with its 15 fastest stretches
 
-It adds up the ground covered in the positions the client reports and writes one `[WATCH] MOVE` line for every
+It adds up the ground covered in the positions the client reports and writes one `MOVE` line to the movement record for every
 5 seconds the character spends moving. `pace` = that stretch's speed against the fastest the character can run
 (1.00), with the highest Run skill it had in the last 20 seconds. Standing still, stalls over 3 seconds and refused
 positions are left out, so a stretch is 5 seconds of movement however long it took.
@@ -134,7 +150,7 @@ Reading it:
 - Many stretches in one narrow band over 1.00 (most of them 1.10 to 1.20, say) is a speed tool set under the limit.
 - `peak` = the fastest single position in the stretch. It is noisy; the pace of the whole stretch is the number to use.
 
-**Jumps.** Every jump of a watched character writes a `[WATCH] JUMP` line, and the report has a jumps section.
+**Jumps.** Every jump writes a `JUMP` line to the movement record (every player's with `move_log` at 1, otherwise watched characters only), and the `/watchmove` report has a jumps section.
 The server takes a jump's speed from the client, takes stamina for the power the client claims, and does not time
 the charge-up. So a changed client can send a full-speed jump at once, claim little power for it and pay little
 stamina, and none of the checks above object because the jump is no more than a full-power one.
@@ -149,7 +165,7 @@ An honest client: `up` follows `upForPower`, and its full-speed jumps have time 
 charge). A changed one: full speed on little claimed power, or full-speed jumps with almost no time on the ground.
 
 Always watch a character you trust in the same place for comparison before deciding. Needs `hop_guard` at 1 or
-higher. Kept in memory: a restart ends every watch, the log lines stay. Nothing is posted to any channel.
+higher. Kept in memory: a restart ends every watch, the lines in the movement record stay. Nothing is posted to any channel.
 
 ## What the hop guard lets through on purpose (lag)
 

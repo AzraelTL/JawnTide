@@ -18,7 +18,7 @@ namespace ACE.Server.Command.Handlers
             + "<name> [minutes]: start watching (default 120 minutes, at most 1440). The character does not have to be online and is told nothing.\n"
             + "report: what has been collected so far. off: the report, then stop and forget. list: everyone being watched.\n"
             + "Each line of the report is a count of 5-second stretches of movement at that pace. 1.00 = its fastest run.\n"
-            + "Needs hop_guard at 1 or higher. A restart ends every watch; the [WATCH] MOVE lines stay in the server log.")]
+            + "Needs hop_guard at 1 or higher. A restart ends every watch; the lines stay in Logs/Movement_DATE.txt.")]
         public static void HandleWatchMove(Session session, params string[] parameters)
         {
             var action = parameters[0].ToLowerInvariant();

@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 
 using ACE.Entity.Enum;
 using ACE.Server.Entity;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects
 {
@@ -73,15 +74,18 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         private void MoveWatchJump(Network.Structure.JumpPack jump, float power, float burden, int staminaCost, bool penalty)
         {
-            if (MoveWatch.IsEmpty || jump == null)
-                return;
-
-            if (!MoveWatch.TryGetValue(Name.ToLowerInvariant(), out var entry))
+            if (jump == null)
                 return;
 
             var now = DateTime.UtcNow;
 
-            if (now >= entry.Until)
+            // a watched character, or everyone (move_log 1 or higher; staff with a + are left out)
+            MoveWatchEntry entry = null;
+
+            if (!MoveWatch.IsEmpty && MoveWatch.TryGetValue(Name.ToLowerInvariant(), out var found) && now < found.Until)
+                entry = found;
+
+            if (entry == null && (IsPlussed || PropertyManager.GetLong("move_log").Item < 1))
                 return;
 
             var jumpSkill = GetCreatureSkill(Skill.Jump).Current;
@@ -108,9 +112,12 @@ namespace ACE.Server.WorldObjects
 
             var stamina = Stamina.Current;
 
-            log.Warn($"[WATCH] JUMP name=\"{Name}\" acct=\"{Session?.Account}\" power={power:0.00} up={up:0.0} upForPower={upForPower:0.0} upFull={upFull:0.0} " +
+            MoveLog.Write("JUMP", $"name=\"{Name}\" acct=\"{Session?.Account}\" power={power:0.00} up={up:0.0} upForPower={upForPower:0.0} upFull={upFull:0.0} " +
                      $"along={along:0.0} maxAlong={MovementFlags.MaxRunSpeed(runSkill):0.0} since={since:0.00} ground={ground:0.00} stamina={stamina} cost={staminaCost} " +
-                     $"pk={(PKTimerActive ? 1 : 0)} penalty={(penalty ? 1 : 0)} jumpSkill={jumpSkill} runSkill={runSkill} burden={burden:0.00} stronger={(stronger ? 1 : 0)} full={(full ? 1 : 0)} at={Location?.ToLOCString()}");
+                     $"pk={(PKTimerActive ? 1 : 0)} penalty={(penalty ? 1 : 0)} jumpSkill={jumpSkill} runSkill={runSkill} burden={burden:0.00} stronger={(stronger ? 1 : 0)} full={(full ? 1 : 0)} watched={(entry != null ? 1 : 0)} at={Location?.ToLOCString()}");
+
+            if (entry == null)
+                return;
 
             lock (entry)
             {
@@ -145,22 +152,22 @@ namespace ACE.Server.WorldObjects
 
         private void MoveWatchNote(DateTime now, double elapsed, double along, double rise, bool keyDown, bool airborne, string kind, bool refused, ACE.Entity.Position at)
         {
-            if (MoveWatch.IsEmpty)
-                return;
+            // a watched character, or everyone (move_log 2). Run out: what a watch collected stays until /watchmove off
+            MoveWatchEntry entry = null;
 
-            if (!MoveWatch.TryGetValue(Name.ToLowerInvariant(), out var entry))
-                return;
+            if (!MoveWatch.IsEmpty && MoveWatch.TryGetValue(Name.ToLowerInvariant(), out var found) && now < found.Until)
+                entry = found;
 
-            // run out: what it collected stays until /watchmove off
-            if (now >= entry.Until)
+            if (entry == null && PropertyManager.GetLong("move_log").Item < 2)
                 return;
 
             if (kind != null)
             {
                 watchFlagged++;
 
-                lock (entry)
-                    entry.Flagged++;
+                if (entry != null)
+                    lock (entry)
+                        entry.Flagged++;
             }
 
             // a refused move was not made. Standing still, and a stall of several seconds, tell nothing about pace
@@ -193,9 +200,10 @@ namespace ACE.Server.WorldObjects
             var speed = watchMetres / watchSeconds;
             var pace = speed / top;
 
-            log.Warn($"[WATCH] MOVE name=\"{Name}\" acct=\"{Session?.Account}\" pace={pace:0.00} speed={speed:0.0} top={top:0.0} runSkill={hopRunSkill} secs={watchSeconds:0.0} metres={watchMetres:0.0} " +
-                     $"peak={watchPeak:0.00} positions={watchPositions} key={watchKeySeconds / watchSeconds:0.00} air={watchAirSeconds / watchSeconds:0.00} rise={watchRise:0.0} flagged={watchFlagged} at={at.ToLOCString()}");
+            MoveLog.Write("MOVE", $"name=\"{Name}\" acct=\"{Session?.Account}\" pace={pace:0.00} speed={speed:0.0} top={top:0.0} runSkill={hopRunSkill} secs={watchSeconds:0.0} metres={watchMetres:0.0} " +
+                     $"peak={watchPeak:0.00} positions={watchPositions} key={watchKeySeconds / watchSeconds:0.00} air={watchAirSeconds / watchSeconds:0.00} rise={watchRise:0.0} flagged={watchFlagged} watched={(entry != null ? 1 : 0)} at={at.ToLOCString()}");
 
+            if (entry != null)
             lock (entry)
             {
                 var bucket = 0;

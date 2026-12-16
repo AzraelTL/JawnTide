@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# JawnTide: what /watchmove has recorded, per character, from the server log.
+# JawnTide: the movement record (Logs/Movement_DATE.txt), summed up per character.
 #
-#   bash ~/JawnTide/Ops/tools/move-watch.sh               last 7 days, one block per watched character
+#   bash ~/JawnTide/Ops/tools/move-watch.sh               last 7 days, every character with lines
 #   bash ~/JawnTide/Ops/tools/move-watch.sh 30            last 30 days
-#   bash ~/JawnTide/Ops/tools/move-watch.sh 7 "Name"      that character only, with its 15 fastest stretches
+#   bash ~/JawnTide/Ops/tools/move-watch.sh 7 "Name"      that character only, with its last 15 jumps and 15 fastest stretches
 #
 # pace 1.00 = the fastest that character can run. See Ops/CHEAT-FLAGS.md.
 
@@ -12,18 +12,24 @@ who="${2:-}"
 logs="${JAWNTIDE_LOGS:-$HOME/jawntide-server/Logs}"
 since="$(date -d "$days days ago" +%F)"
 
-files=$(ls -tr "$logs"/ACE_Log.txt* 2>/dev/null)
-lines=$( { if [ -n "$files" ]; then cat $files; else docker logs ace-server 2>&1; fi; } | awk -v since="$since" -v who="$who" '
+files=$(ls "$logs"/Movement_*.txt 2>/dev/null | sort)
+
+if [ -z "$files" ]; then
+    echo "No movement record in $logs yet (Movement_DATE.txt)"
+    exit 0
+fi
+
+lines=$(cat $files | awk -v since="$since" -v who="$who" '
     substr($0, 1, 10) < since { next }
-    index($0, "[WATCH] MOVE name=\"") == 0 { next }
-    who != "" && index($0, "[WATCH] MOVE name=\"" who "\" ") == 0 { next }
+    index($0, " MOVE name=\"") != 20 { next }
+    who != "" && index($0, " MOVE name=\"" who "\" ") != 20 { next }
     { print }')
 
 if [ -n "$lines" ]; then
 echo "$lines" | awk '
 function val(key) { if (match($0, " " key "=-?[0-9.]+")) return substr($0, RSTART + length(key) + 2, RLENGTH - length(key) - 2) + 0; return 0 }
 {
-    n = $0; sub(/^.*\[WATCH\] MOVE name="/, "", n); sub(/".*/, "", n);
+    n = $0; sub(/^.* MOVE name="/, "", n); sub(/".*/, "", n);
     p = val("pace"); s = val("secs");
     w[n]++; sum[n] += p; secs[n] += s; metres[n] += val("metres"); if (p > max[n]) max[n] = p;
     if (val("peak") > peak[n]) peak[n] = val("peak");
@@ -43,10 +49,10 @@ END {
 }'
 fi
 
-jumps=$( { if [ -n "$files" ]; then cat $files; else docker logs ace-server 2>&1; fi; } | awk -v since="$since" -v who="$who" '
+jumps=$(cat $files | awk -v since="$since" -v who="$who" '
     substr($0, 1, 10) < since { next }
-    index($0, "[WATCH] JUMP name=\"") == 0 { next }
-    who != "" && index($0, "[WATCH] JUMP name=\"" who "\" ") == 0 { next }
+    index($0, " JUMP name=\"") != 20 { next }
+    who != "" && index($0, " JUMP name=\"" who "\" ") != 20 { next }
     { print }')
 
 if [ -z "$lines" ] && [ -z "$jumps" ]; then
@@ -58,7 +64,7 @@ if [ -n "$jumps" ]; then
     echo "$jumps" | awk '
 function val(key) { if (match($0, " " key "=-?[0-9.]+")) return substr($0, RSTART + length(key) + 2, RLENGTH - length(key) - 2) + 0; return 0 }
 {
-    n = $0; sub(/^.*\[WATCH\] JUMP name="/, "", n); sub(/".*/, "", n);
+    n = $0; sub(/^.* JUMP name="/, "", n); sub(/".*/, "", n);
     j[n]++; pw[n] += val("power"); cost[n] += val("cost");
     if (val("stronger") == 1) { st[n]++; r = val("upForPower") > 0 ? val("up") / val("upForPower") : 0; if (r > worst[n]) worst[n] = r }
     if (val("power") < 0.001 && val("up") > 1) np[n]++;
@@ -76,10 +82,10 @@ fi
 
 if [ -n "$who" ] && [ -n "$jumps" ]; then
     echo "Last 15 jumps:"
-    echo "$jumps" | tail -n 15 | sed -E 's/^([0-9-]+ [0-9:]+)[^[]*\[[^]]*\][^[]*\[WATCH\] JUMP name="[^"]*" acct="[^"]*" /\1 /; s/ jumpSkill=.*$//'
+    echo "$jumps" | tail -n 15 | sed -E 's/^([0-9-]+ [0-9:]+) JUMP name="[^"]*" acct="[^"]*" /\1 /; s/ jumpSkill=.*$//'
 fi
 
 if [ -n "$who" ] && [ -n "$lines" ]; then
     echo "Fastest 15 stretches:"
-    echo "$lines" | sed -E 's/^([0-9-]+ [0-9:]+)[^[]*\[[^]]*\][^[]*\[WATCH\] MOVE name="[^"]*" acct="[^"]*" /\1 /' | awk '{ p = $0; sub(/^.* pace=/, "", p); sub(/ .*/, "", p); print p "\t" $0 }' | sort -rn | head -15 | cut -f2-
+    echo "$lines" | sed -E 's/^([0-9-]+ [0-9:]+) MOVE name="[^"]*" acct="[^"]*" /\1 /' | awk '{ p = $0; sub(/^.* pace=/, "", p); sub(/ .*/, "", p); print p "\t" $0 }' | sort -rn | head -15 | cut -f2-
 fi
