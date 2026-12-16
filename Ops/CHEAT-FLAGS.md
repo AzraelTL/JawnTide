@@ -110,7 +110,7 @@ Lower = stricter. They can be changed in game at any time (`/modifydouble NAME V
 ## Watching one character's pace (/watchmove)
 
 The checks above only write a line when a limit is passed. `/watchmove` records everything one named character does,
-so a pace held just under the limits shows up.
+so a pace held just under the limits shows up, and so does every jump.
 
     /watchmove Name            start, 120 minutes (the character can be offline; it is told nothing)
     /watchmove Name 600        start, 600 minutes (at most 1440)
@@ -133,6 +133,20 @@ Reading it:
   well below 0: sliding downhill is faster than running).
 - Many stretches in one narrow band over 1.00 (most of them 1.10 to 1.20, say) is a speed tool set under the limit.
 - `peak` = the fastest single position in the stretch. It is noisy; the pace of the whole stretch is the number to use.
+
+**Jumps.** Every jump of a watched character writes a `[WATCH] JUMP` line, and the report has a jumps section.
+The server takes a jump's speed from the client, takes stamina for the power the client claims, and does not time
+the charge-up. So a changed client can send a full-speed jump at once, claim little power for it and pay little
+stamina, and none of the checks above object because the jump is no more than a full-power one.
+
+- `power` = what the client claimed (0 to 1). `up` = the upward speed it sent. `upForPower` = what that power gives at
+  its Jump skill and load. `upFull` = a full-power jump. `stronger=1` = `up` is well above `upForPower`.
+- `since` = seconds since its jump before. `ground` = how much of that was on the ground, estimated from the time
+  the jump before spent in the air on level ground (jumping down a slope makes it look shorter).
+- `stamina` and `cost` = what it had and what the server took. `pk=1` = the PK cost (100 to 200) applied.
+
+An honest client: `up` follows `upForPower`, and its full-speed jumps have time on the ground before them (the
+charge). A changed one: full speed on little claimed power, or full-speed jumps with almost no time on the ground.
 
 Always watch a character you trust in the same place for comparison before deciding. Needs `hop_guard` at 1 or
 higher. Kept in memory: a restart ends every watch, the log lines stay. Nothing is posted to any channel.

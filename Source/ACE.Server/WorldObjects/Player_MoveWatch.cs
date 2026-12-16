@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 
+using ACE.Entity.Enum;
 using ACE.Server.Entity;
 
 namespace ACE.Server.WorldObjects
@@ -28,6 +29,18 @@ namespace ACE.Server.WorldObjects
             public int Flagged;
             public DateTime? First;
             public DateTime? Last;
+
+            // jumps
+            public int Jumps;
+            public double PowerSum;
+            public long CostSum;
+            public int Stronger;        // left the ground faster than the power it claimed gives
+            public int NoPower;         // claimed no power at all and still left the ground
+            public int Full;            // at 90% or more of a full-power jump
+            public int OutOfStamina;    // jumped with less stamina than the jump cost
+            // full-speed jumps by the time on the ground before them: under 0.25 s, to 0.5, to 1.0, longer
+            public readonly int[] FullGround = new int[4];
+            public double StrongerWorst;
         }
 
         public static readonly double[] MoveWatchEdges = { 0.90, 1.00, 1.05, 1.10, 1.20, 1.30 };
@@ -52,6 +65,84 @@ namespace ACE.Server.WorldObjects
         /// One position from the client: seconds since the one before, metres over the ground, and whether the
         /// hop guard objected to it (kind) and refused it
         /// </summary>
+        private DateTime watchLastJump;
+        private float watchLastJumpUp;
+
+        /// <summary>
+        /// A jump as the client sent it, with the stamina the server is about to take for it
+        /// </summary>
+        private void MoveWatchJump(Network.Structure.JumpPack jump, float power, float burden, int staminaCost, bool penalty)
+        {
+            if (MoveWatch.IsEmpty || jump == null)
+                return;
+
+            if (!MoveWatch.TryGetValue(Name.ToLowerInvariant(), out var entry))
+                return;
+
+            var now = DateTime.UtcNow;
+
+            if (now >= entry.Until)
+                return;
+
+            var jumpSkill = GetCreatureSkill(Skill.Jump).Current;
+            var runSkill = GetCreatureSkill(Skill.Run).Current;
+
+            var up = jump.Velocity.Z;
+            var along = MathF.Sqrt(jump.Velocity.X * jump.Velocity.X + jump.Velocity.Y * jump.Velocity.Y);
+
+            // what the power it claimed gives at this Jump skill and load, and what a full-power jump gives
+            var upForPower = (float)Math.Sqrt(Physics.Animation.MovementSystem.GetJumpHeight(burden, jumpSkill, power, 1.0f) * MovementFlags.TwiceGravity);
+            var upFull = (float)Math.Sqrt(Physics.Animation.MovementSystem.GetJumpHeight(burden, jumpSkill, 1.0f, 1.0f) * MovementFlags.TwiceGravity);
+
+            var stronger = up > upForPower * 1.15f + 0.5f;
+            var full = up >= upFull * 0.9f;
+            var noPower = power < 0.001f && up > 1.0f;
+
+            // since the jump before, and how much of that was on the ground: the time in the air of the jump before is
+            // twice its upward speed over gravity on level ground, so this is an estimate
+            var since = watchLastJump == default ? -1.0 : (now - watchLastJump).TotalSeconds;
+            var ground = since < 0 ? -1.0 : Math.Max(0.0, since - 2.0 * Math.Max(0.0f, watchLastJumpUp) / (MovementFlags.TwiceGravity / 2.0));
+
+            watchLastJump = now;
+            watchLastJumpUp = up;
+
+            var stamina = Stamina.Current;
+
+            log.Warn($"[WATCH] JUMP name=\"{Name}\" acct=\"{Session?.Account}\" power={power:0.00} up={up:0.0} upForPower={upForPower:0.0} upFull={upFull:0.0} " +
+                     $"along={along:0.0} maxAlong={MovementFlags.MaxRunSpeed(runSkill):0.0} since={since:0.00} ground={ground:0.00} stamina={stamina} cost={staminaCost} " +
+                     $"pk={(PKTimerActive ? 1 : 0)} penalty={(penalty ? 1 : 0)} jumpSkill={jumpSkill} runSkill={runSkill} burden={burden:0.00} stronger={(stronger ? 1 : 0)} full={(full ? 1 : 0)} at={Location?.ToLOCString()}");
+
+            lock (entry)
+            {
+                entry.Jumps++;
+                entry.PowerSum += power;
+                entry.CostSum += staminaCost;
+
+                if (stronger)
+                {
+                    entry.Stronger++;
+                    entry.StrongerWorst = Math.Max(entry.StrongerWorst, upForPower > 0 ? up / upForPower : 0);
+                }
+
+                if (noPower)
+                    entry.NoPower++;
+
+                if (stamina < staminaCost)
+                    entry.OutOfStamina++;
+
+                if (full)
+                {
+                    entry.Full++;
+
+                    if (ground >= 0)
+                        entry.FullGround[ground < 0.25 ? 0 : ground < 0.5 ? 1 : ground < 1.0 ? 2 : 3]++;
+                }
+
+                entry.First ??= now;
+                entry.Last = now;
+            }
+        }
+
         private void MoveWatchNote(DateTime now, double elapsed, double along, double rise, bool keyDown, bool airborne, string kind, bool refused, ACE.Entity.Position at)
         {
             if (MoveWatch.IsEmpty)

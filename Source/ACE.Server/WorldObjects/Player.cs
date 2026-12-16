@@ -1180,6 +1180,9 @@ namespace ACE.Server.WorldObjects
             LastJumpTime = DateTime.UtcNow;
             HasPerformedActionsSinceLastMovementUpdate = true;
 
+            // JawnTide: /watchmove
+            MoveWatchJump(jump, extent, burden, staminaCost, applyJumpPenalty);
+
             UpdateVitalDelta(Stamina, -staminaCost);
 
             //Console.WriteLine($"Jump velocity: {jump.Velocity}");
