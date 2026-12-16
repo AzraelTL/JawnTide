@@ -30,6 +30,10 @@ namespace ACE.Server.WorldObjects
         private readonly int[] movementFlagHeldBack = new int[2];
 
         private double? movementFlagTeleportStamp;
+
+        private uint movementFlagTrailCell;
+
+        private System.Numerics.Vector3 movementFlagTrail;
         private DateTime movementFlagNextError;
 
         private static bool MovementFlagsOn => PropertyManager.GetBool("cheat_flag_log").Item;
@@ -112,21 +116,34 @@ namespace ACE.Server.WorldObjects
 
                 movementFlagTeleportStamp = teleportStamp;
 
-                if (!fromClient || teleported || Location == null || newPosition == null || !MovementFlagsApply)
+                // the hop guard started over at this very position (it saw the character as moved by the server): so does this
+                var startedOver = HopGuardStartedOver();
+
+                if (!fromClient || teleported || startedOver || Location == null || newPosition == null || newPosition.Cell == 0 || !MovementFlagsApply)
                 {
                     movementFlags.Reset(now);
+                    movementFlagTrailCell = fromClient && newPosition != null ? newPosition.Cell : 0;
+                    movementFlagTrail = newPosition?.Pos ?? default;
                     return;
                 }
 
                 if (now >= movementFlags.NextSkillSample)
                     SampleMovementFlagSkills(now);
 
-                // a landblock is 192 m wide
-                var dx = newPosition.Pos.X - Location.Pos.X;
-                var dy = newPosition.Pos.Y - Location.Pos.Y;
-                var dz = newPosition.Pos.Z - Location.Pos.Z;
+                // measured from the position the client reported before this one, not from the server's copy: a copy the
+                // server has moved on its own in the meantime is not distance the client travelled
+                var fromCell = movementFlagTrailCell != 0 ? movementFlagTrailCell : Location.Cell;
+                var from = movementFlagTrailCell != 0 ? movementFlagTrail : Location.Pos;
 
-                var blockFrom = Location.Cell >> 16;
+                movementFlagTrailCell = newPosition.Cell;
+                movementFlagTrail = newPosition.Pos;
+
+                // a landblock is 192 m wide
+                var dx = newPosition.Pos.X - from.X;
+                var dy = newPosition.Pos.Y - from.Y;
+                var dz = newPosition.Pos.Z - from.Z;
+
+                var blockFrom = fromCell >> 16;
                 var blockTo = newPosition.Cell >> 16;
 
                 if (blockFrom != blockTo)

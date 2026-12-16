@@ -85,6 +85,7 @@ ground or made during a jump. Those show as `speed` lines once they add up to mo
 | `hop_guard_standing_distance` | 4 | Metres: a move from a standstill further than this is a hop |
 | `hop_guard_ratio` | 1.3 | Times the fastest run a character may travel |
 | `hop_guard_seconds` | 1.5 | Seconds of travel banked while nothing arrives. Higher = more lag tolerance, larger hop gets through while running |
+| `hop_guard_resync` | true | After a refusal, drop what the client sent before the send-back reached it (at most 2 s) instead of judging and logging it again |
 
 ## Settings
 
@@ -135,3 +136,24 @@ Reading it:
 
 Always watch a character you trust in the same place for comparison before deciding. Needs `hop_guard` at 1 or
 higher. Kept in memory: a restart ends every watch, the log lines stay. Nothing is posted to any channel.
+
+## What the hop guard lets through on purpose (lag)
+
+Found from the first days of running it at 3. None of these were hops:
+
+- **Positions arriving in a bunch.** A stall holds several positions up and they arrive a tenth of a second apart. Each
+  one is now also judged together with the 4 seconds before it: if that stretch as a whole fits the fastest run, the
+  position is taken. The wall check is likewise skipped when that stretch is no more than a plain run.
+- **A long gap while running.** A character with a movement key down that is silent for 2 to 6 seconds has been running
+  the whole time. The gap counts in full; `hop_guard_seconds` only caps time banked while standing.
+- **A client the server has as standing that is plainly moving.** Positions about a second apart, each within a run of
+  the last, are a moving client whatever the server has for its keys. `standing` is kept for the real case: nothing
+  for a while, then a position somewhere else with no movement command.
+- **The same refusal over and over.** After a send-back the client's earlier positions are still on their way. They
+  are dropped until the client shows it has taken the send-back (the number it puts on every position), for at most
+  2 seconds. The next `[FLAG] HOP` line for that character ends in `sync=ok:N` (N dropped, client took it) or
+  `sync=timeout:N` (it never did within 2 seconds). Many `timeout` lines for honest players = turn `hop_guard_resync` off.
+- **A destination with cell 0** is not a place and is not measured.
+
+The SPEED check now measures from the position the client reported before, not from the server's copy, and starts
+over whenever the hop guard does.

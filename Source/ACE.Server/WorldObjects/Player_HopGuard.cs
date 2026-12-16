@@ -63,6 +63,75 @@ namespace ACE.Server.WorldObjects
 
         private DateTime hopNextError;
 
+        // the last few accepted positions (seconds since the one before, metres over the ground), newest last.
+        // Positions held up by a stall arrive in a bunch: judged one at a time the later ones look like hops,
+        // judged over a few seconds they are ordinary running
+        private const int HopTrailLength = 8;
+        private const double HopTrailSeconds = 4.0;
+        private readonly double[] hopTrailTime = new double[HopTrailLength];
+        private readonly double[] hopTrailDistance = new double[HopTrailLength];
+        private int hopTrailCount;
+
+        // after a position is refused the client is sent back, but the positions it sent before that reached it are
+        // still on their way. Each position carries the number of the last send-back the client has taken: until that
+        // matches, a position is from before the send-back and is dropped without being judged again
+        private ushort hopClientForceSequence;
+        private DateTime hopAwaitUntil;
+        private int hopAwaitDropped;
+        private string hopAwaitResult = "";
+
+        // set when the measuring started over at this position (teleport, portal, first position)
+        private bool hopStartedOver;
+
+        /// <summary>
+        /// The send-back number the client put on the position or movement command it just sent
+        /// </summary>
+        public void HopGuardClientSequence(ushort forcePositionSequence)
+        {
+            hopClientForceSequence = forcePositionSequence;
+        }
+
+        /// <summary>
+        /// TRUE once after the hop guard started its measuring over at the position being taken (read by the speed check,
+        /// so both start over at the same positions)
+        /// </summary>
+        private bool HopGuardStartedOver()
+        {
+            var started = hopStartedOver;
+            hopStartedOver = false;
+            return started;
+        }
+
+        private void HopTrailAdd(double seconds, double metres)
+        {
+            if (hopTrailCount == HopTrailLength)
+            {
+                Array.Copy(hopTrailTime, 1, hopTrailTime, 0, HopTrailLength - 1);
+                Array.Copy(hopTrailDistance, 1, hopTrailDistance, 0, HopTrailLength - 1);
+                hopTrailCount--;
+            }
+
+            hopTrailTime[hopTrailCount] = seconds;
+            hopTrailDistance[hopTrailCount] = metres;
+            hopTrailCount++;
+        }
+
+        /// <summary>
+        /// The time and distance of this position together with the ones just before it, back to HopTrailSeconds ago
+        /// </summary>
+        private (double seconds, double metres) HopTrailWith(double seconds, double metres)
+        {
+            seconds = Math.Min(seconds, HopTrailSeconds);
+
+            for (var i = hopTrailCount - 1; i >= 0 && seconds < HopTrailSeconds; i--)
+            {
+                seconds += hopTrailTime[i];
+                metres += hopTrailDistance[i];
+            }
+
+            return (Math.Min(seconds, HopTrailSeconds), metres);
+        }
+
         /// <summary>
         /// Called with a position the client reported, before anything takes it. TRUE = refuse it
         /// </summary>
@@ -78,6 +147,10 @@ namespace ACE.Server.WorldObjects
                     return false;
                 }
 
+                // not a place: nothing to measure to, and not something to measure from next time
+                if (newPosition.Cell == 0)
+                    return false;
+
                 var now = DateTime.UtcNow;
 
                 var teleportStamp = LastTeleportStartTimestamp;
@@ -86,9 +159,29 @@ namespace ACE.Server.WorldObjects
                 {
                     // moved by the server, or the first position: nothing to compare with yet
                     hopTeleportStamp = teleportStamp;
+                    hopTrailCount = 0;
+                    hopAwaitUntil = default;
+                    hopStartedOver = true;
                     HopGuardNote(now, false, 0.0, newPosition);
                     hopBudget = double.MaxValue;   // topped up to its cap on the next position
                     return false;
+                }
+
+                // sent back a moment ago, and this position is from before the client took that: it was already judged
+                if (hopAwaitUntil != default)
+                {
+                    var taken = hopClientForceSequence == BitConverter.ToUInt16(Sequences.GetCurrentSequence(SequenceType.ObjectForcePosition), 0);
+
+                    if (!taken && now < hopAwaitUntil && PropertyManager.GetBool("hop_guard_resync").Item)
+                    {
+                        // the time keeps counting from the send-back: the client is moving on from there meanwhile
+                        hopAwaitDropped++;
+                        return true;
+                    }
+
+                    hopAwaitResult = $" sync={(taken ? "ok" : "timeout")}:{hopAwaitDropped}";
+                    hopAwaitUntil = default;
+                    hopAwaitDropped = 0;
                 }
 
                 // the fastest this character can run, with the highest Run skill it has had in the last 20 seconds
@@ -159,11 +252,25 @@ namespace ACE.Server.WorldObjects
                 // down (a swing, an emote, being carried along), sliding down a slope (a slide always loses height), and a
                 // client reporting from where the server already has it (it was sent there)
                 var keyDown = ((CurrentMoveToState?.RawMotionState?.Flags ?? (RawMotionFlags)0) & (RawMotionFlags.ForwardCommand | RawMotionFlags.SideStepCommand)) != 0;
+
+                // a character that is on the move and goes silent for a few seconds has been running all that time: the
+                // gap counts in full, not only up to hop_guard_seconds (that cap is for time banked standing still)
+                if (keyDown || !hopPrevStanding)
+                    hopBudget = Math.Max(hopBudget, rate * Math.Min(elapsed, 6.0));
+
+                // over the last few seconds as a whole
+                var (trailSeconds, trailMetres) = HopTrailWith(elapsed, along);
+                var trailFits = trailMetres <= rate * trailSeconds + 3.0;
+                var trailAtARun = trailMetres <= MovementFlags.MaxRunSpeed(hopRunSkill) * trailSeconds + 3.0;
+
+                // positions coming in one after another about a second apart are a client that is moving, whatever the
+                // server has for its keys. At no more than a run that is not a hop
+                var streaming = elapsed <= 1.5 && along <= rate * elapsed + 1.0;
                 var playingOut = !keyDown && PhysicsObj != null && PhysicsObj.IsMovingOrAnimating;
                 var sliding = rise < 0 && -rise >= along * 0.5;
                 var atServerSpot = Location.Cell >> 16 == newPosition.Cell >> 16 && Location.SquaredDistanceTo(newPosition) <= standingDistance * standingDistance;
 
-                if (hopPrevStanding && !commandSince && !keyDown && !serverMoving && !playingOut && !sliding && !atServerSpot && along > standingDistance)
+                if (hopPrevStanding && !commandSince && !keyDown && !serverMoving && !playingOut && !sliding && !atServerSpot && along > standingDistance && !streaming)
                 {
                     kind = "standing";
                     allowed = standingDistance;
@@ -173,7 +280,7 @@ namespace ACE.Server.WorldObjects
                     kind = "speed";
                     allowed = hopBudget + 2.0;
                 }
-                else if (along > burst && !airborne)
+                else if (along > burst && !airborne && !trailFits)
                 {
                     kind = "speed";
                     allowed = burst;
@@ -186,7 +293,7 @@ namespace ACE.Server.WorldObjects
                 var reached = along;
 
                 if (kind != "standing" && wallMode > 0 && along >= 5.0 && along > rate * (Math.Max(elapsed, 0.25) + Math.Min(hopSpare, 1.0)) + 3.0
-                    && !jumped && (now - LastJumpTime).TotalSeconds >= 4.0 && !sliding)
+                    && !jumped && (now - LastJumpTime).TotalSeconds >= 4.0 && !sliding && !trailAtARun)
                 {
                     var shortBy = HopGuardPathShortBy(newPosition, along);
 
@@ -217,6 +324,7 @@ namespace ACE.Server.WorldObjects
                 if (kind == null)
                 {
                     MoveWatchNote(now, elapsed, along, rise, keyDown, airborne, null, false, newPosition);
+                    HopTrailAdd(elapsed, along);
                     HopGuardNote(now, HopGuardStanding(clientContact, serverMoving), along, newPosition);
                     return false;
                 }
@@ -242,14 +350,17 @@ namespace ACE.Server.WorldObjects
                     hopHeldBack = 0;
 
                     log.Warn($"[FLAG] HOP name=\"{Name}\" acct=\"{Session?.Account}\" pk={(FastTick ? 1 : 0)} kind={kind} moved={along:0.0}m in={elapsed:0.00}s allowed={allowed:0.0}m " +
-                             $"rise={rise:0.0}m maxSpeed={MovementFlags.MaxRunSpeed(hopRunSkill):0.0} runSkill={hopRunSkill} in10s={hopChain} cmd={(commandSince ? 1 : 0)} key={(keyDown ? 1 : 0)} air={(airborne ? 1 : 0)} refused={(refuse ? 1 : 0)}{(more > 0 ? $" more={more}" : "")} " +
+                             $"rise={rise:0.0}m maxSpeed={MovementFlags.MaxRunSpeed(hopRunSkill):0.0} runSkill={hopRunSkill} in10s={hopChain} cmd={(commandSince ? 1 : 0)} key={(keyDown ? 1 : 0)} air={(airborne ? 1 : 0)} refused={(refuse ? 1 : 0)}{(more > 0 ? $" more={more}" : "")}{hopAwaitResult} " +
                              $"from=0x{hopRefCell:X8} [{hopRefX:0.0} {hopRefY:0.0} {hopRefZ:0.0}] to={newPosition.ToLOCString()}");
+
+                    hopAwaitResult = "";
                 }
                 else
                     hopHeldBack++;
 
                 if (!refuse)
                 {
+                    HopTrailAdd(elapsed, along);
                     HopGuardNote(now, HopGuardStanding(clientContact, serverMoving), along, newPosition);
                     return false;
                 }
@@ -263,8 +374,14 @@ namespace ACE.Server.WorldObjects
                 hopRefY = Location.Pos.Y;
                 hopRefZ = Location.Pos.Z;
 
+                hopTrailCount = 0;
+
                 Sequences.GetNextSequence(SequenceType.ObjectForcePosition);
                 SendUpdatePosition();
+
+                // what the client sent before this reaches it is dropped, for at most this long
+                hopAwaitUntil = now.AddSeconds(2.0);
+                hopAwaitDropped = 0;
 
                 return true;
             }

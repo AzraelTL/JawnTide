@@ -3844,6 +3844,14 @@
    "area": "Combat & magic"
   },
   {
+   "key": "hop_guard_resync",
+   "type": "bool",
+   "default": "true",
+   "jawntide": true,
+   "desc": "part of hop_guard. After a position is refused the client is sent back, and the positions it sent before that reached it are dropped (for at most 2 seconds) instead of being judged and logged again. false = judge every position as before",
+   "area": "Combat & magic"
+  },
+  {
    "key": "hop_guard_ratio",
    "type": "double",
    "default": "1.3",
