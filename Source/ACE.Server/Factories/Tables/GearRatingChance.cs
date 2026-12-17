@@ -52,6 +52,28 @@ namespace ACE.Server.Factories.Tables
                 return 0;
             }
 
+            // JawnTide: armor from the bonus chests can have its own rating chance and its own share of 2s
+            if (profile.Tier < 9 && roll.HasArmorLevel(wo) && !wo.IsShield)
+            {
+                var bonusChance = LootStageRates.BonusChance("loot_bonus_armor_rating_chance", profile);
+                var bonusTwos = LootStageRates.BonusChance("loot_bonus_armor_rating2_share", profile);
+
+                if (bonusChance >= 0.0 || bonusTwos >= 0.0)
+                {
+                    var rated = bonusChance >= 0.0
+                        ? ACE.Common.ThreadSafeRandom.Next(0.0f, 1.0f) < bonusChance
+                        : ACE.Common.ThreadSafeRandom.Next(0.0f, 1.0f) < Math.Clamp(PropertyManager.GetDouble("rating_drop_rate").Item, 0.0, 1.0);
+
+                    if (!rated)
+                        return 0;
+
+                    if (bonusTwos >= 0.0)
+                        return ACE.Common.ThreadSafeRandom.Next(0.0f, 1.0f) < bonusTwos ? 2 : 1;
+
+                    return ArmorRating.Roll(LootStageRates.TopQuality(profile));
+                }
+            }
+
             var rating_drop_rate = (float)Math.Max(0.0f, PropertyManager.GetDouble("rating_drop_rate").Item);
             if (rating_drop_rate > 1.0f)
             {

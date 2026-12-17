@@ -15,10 +15,21 @@ namespace ACE.Server.Command.Handlers
     /// JawnTide: /lootcheck rolls random loot with the real loot code and the live settings, and reports how often
     /// the top results came up (Epics, Legendaries, sets, ratings). It works in game, where testlootgen is console
     /// only. Nothing it rolls is kept. A tier is rolled as given, whatever loot_max_tier is, so a new stage can be
-    /// checked before it is switched on.
+    /// checked before it is switched on. A loot profile id is rolled the way its chest or monster rolls it today,
+    /// loot_max_tier included.
     /// </summary>
     public static class LootCheckCommands
     {
+        private static readonly string[] junkCantrips = { "Tinkering", "Alchemical", "Cooking", "Fletching", "Salvaging", "Monster Attunement", "Lockpick", "Fealty", "Leadership", "Jumping" };
+
+        private static bool IsJunk(string cantrip)
+        {
+            foreach (var word in junkCantrips)
+                if (cantrip.Contains(word))
+                    return true;
+            return false;
+        }
+
         [CommandHandler("lootcheck", AccessLevel.Admin, CommandHandlerFlag.None, 1,
             "Rolls random loot and reports how often Epics, sets and ratings come up. Nothing is kept.",
             "<tier 1-9, or a loot profile id> [quality 0-1, default 0] [items, default 5000, at most 20000]")]
@@ -47,6 +58,7 @@ namespace ACE.Server.Command.Handlers
 
             TreasureDeath profile = null;
             var what = "";
+            var pullSize = 0.0;
 
             if (tierOrProfile > 9)
             {
@@ -56,7 +68,10 @@ namespace ACE.Server.Command.Handlers
                     CommandHandlerHelper.WriteOutputInfo(session, $"There is no loot profile {tierOrProfile}.");
                     return;
                 }
-                what = $"loot profile {tierOrProfile} (Tier {profile.Tier}, quality {profile.LootQualityMod:0.###}), rolled at its own tier";
+                var ownTier = profile.Tier;
+                pullSize = Math.Max(1.0, (profile.MagicItemMinAmount + profile.MagicItemMaxAmount) / 2.0);
+                profile = LootGenerationFactory.ApplyLootTierCap(profile);
+                what = $"loot profile {tierOrProfile} (Tier {ownTier}, quality {profile.LootQualityMod:0.###}), rolled as its chest rolls it now (Tier {profile.Tier})";
             }
             else
             {
@@ -66,6 +81,8 @@ namespace ACE.Server.Command.Handlers
 
             int items = 0, anyCantrip = 0, anyMajor = 0, twoMajors = 0, anyEpic = 0, twoEpics = 0, anyLegendary = 0;
             int armor = 0, armorSet = 0, armorRating = 0, armorSetAndRating = 0, armorAllThree = 0, otherRating = 0;
+            int armorTwo = 0, armorTwoSet = 0, armorTwoSetEpic = 0;
+            var setCounts = new SortedDictionary<string, int>();
 
             for (var i = 0; i < numItems; i++)
             {
@@ -75,14 +92,14 @@ namespace ACE.Server.Command.Handlers
 
                 items++;
 
-                int majors = 0, epics = 0, legendaries = 0, cantrips = 0;
+                int majors = 0, epics = 0, legendaries = 0, cantrips = 0, usable = 0;
                 foreach (var spellId in wo.Biota.GetKnownSpellsIds(wo.BiotaDatabaseLock))
                 {
                     var name = new ACE.Server.Entity.Spell(spellId, false).Name ?? "";
                     if (name.StartsWith("Minor ")) cantrips++;
                     else if (name.StartsWith("Major ")) { cantrips++; majors++; }
-                    else if (name.StartsWith("Epic ")) { cantrips++; epics++; }
-                    else if (name.StartsWith("Legendary ")) { cantrips++; legendaries++; }
+                    else if (name.StartsWith("Epic ")) { cantrips++; epics++; if (!name.Contains("Bane") && !IsJunk(name)) usable++; }
+                    else if (name.StartsWith("Legendary ")) { cantrips++; legendaries++; if (!IsJunk(name)) usable++; }
                 }
 
                 if (cantrips > 0) anyCantrip++;
@@ -103,12 +120,24 @@ namespace ACE.Server.Command.Handlers
                     if (rated) armorRating++;
                     if (set && rated) armorSetAndRating++;
                     if (set && rated && epics + legendaries > 0) armorAllThree++;
+
+                    var two = (wo.GearCritDamage ?? 0) >= 2 || (wo.GearCritDamageResist ?? 0) >= 2;
+                    if (two) armorTwo++;
+                    if (two && set)
+                    {
+                        armorTwoSet++;
+                        var setName = wo.EquipmentSetId.ToString();
+                        setCounts[setName] = setCounts.TryGetValue(setName, out var seen) ? seen + 1 : 1;
+                    }
+                    if (two && set && usable > 0) armorTwoSetEpic++;
                 }
                 else if (rated)
                     otherRating++;
 
                 wo.Destroy();
             }
+
+            string PerPull(int count) => pullSize <= 0 || count == 0 ? "" : $"   about 1 per {items / pullSize / count:N0} chest pulls";
 
             string Pct(int count, int of) => of == 0 ? "none rolled" : count == 0 ? "0" : $"{count * 100.0 / of:0.##}% ({count:N0}, 1 in {(double)of / count:N0})";
 
@@ -122,7 +151,13 @@ namespace ACE.Server.Command.Handlers
                 $"Armor pieces: {armor:N0}. With a set: {Pct(armorSet, armor)}   With a rating: {Pct(armorRating, armor)}",
                 $"Armor with a set and a rating: {Pct(armorSetAndRating, armor)}   With an Epic too: {Pct(armorAllThree, armor)}",
                 $"Ratings on anything else (clothing, cloaks, jewelry): {otherRating:N0}",
+                $"Armor with crit damage or crit damage resist 2+: {Pct(armorTwo, armor)}",
+                $"  and a set: {Pct(armorTwoSet, armor)}{PerPull(armorTwoSet)}",
+                $"  and a set and a usable Epic: {Pct(armorTwoSetEpic, armor)}{PerPull(armorTwoSetEpic)}",
             };
+
+            if (setCounts.Count > 0)
+                lines.Add("  sets on those: " + string.Join(", ", System.Linq.Enumerable.Select(setCounts, kv => $"{kv.Key} {kv.Value}")));
 
             foreach (var line in lines)
                 CommandHandlerHelper.WriteOutputInfo(session, line);

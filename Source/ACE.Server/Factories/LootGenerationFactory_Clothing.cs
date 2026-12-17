@@ -649,7 +649,9 @@ namespace ACE.Server.Factories
             }
 
             // JawnTide loot stages: only this share of rolled sets is kept
-            if (wo.EquipmentSetId != null && !LootStageRates.Passes("loot_set_rate", profile))
+            var bonusSet = roll != null && roll.HasArmorLevel(wo) && LootStageRates.BonusChance("loot_bonus_armor_set_chance", profile) >= 0.0;
+
+            if (wo.EquipmentSetId != null && !bonusSet && !LootStageRates.Passes("loot_set_rate", profile))
             {
                 wo.EquipmentSetId = null;
                 return false;
@@ -1019,7 +1021,11 @@ namespace ACE.Server.Factories
                 return false;
 
             // JawnTide loot stages: only this share of rolled ratings is kept
-            if (!LootStageRates.Passes("loot_rating_rate", profile))
+            // (a bonus chest with its own armor rating chance has already had the final say)
+            var bonusRated = profile.Tier < 9 && roll.HasArmorLevel(wo) && !wo.IsShield
+                && LootStageRates.BonusChance("loot_bonus_armor_rating_chance", profile) >= 0.0;
+
+            if (!bonusRated && !LootStageRates.Passes("loot_rating_rate", profile))
                 return false;
 
             //Console.WriteLine($"TryMutateGearRating({wo.Name}, {profile.TreasureType}, {roll.ItemType}): rolled gear rating {gearRating}");

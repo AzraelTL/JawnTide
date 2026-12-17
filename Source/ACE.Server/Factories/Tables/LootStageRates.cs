@@ -41,6 +41,49 @@ namespace ACE.Server.Factories.Tables
         }
 
         /// <summary>
+        /// JawnTide: a chance set for the bonus chests alone. Returns the named setting when the profile is a bonus
+        /// profile and the setting is 0 or more, and -1 (not set: the normal rules apply) otherwise.
+        /// </summary>
+        public static double BonusChance(string setting, TreasureDeath profile)
+        {
+            if (!IsBonus(profile))
+                return -1.0;
+
+            var value = PropertyManager.GetDouble(setting).Item;
+            return value < 0.0 ? -1.0 : System.Math.Min(value, 1.0);
+        }
+
+        private static string bonusSetSource;
+        private static System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet> bonusSets = new System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet>();
+
+        /// <summary>
+        /// JawnTide: the armor sets a bonus chest picks from (loot_bonus_armor_sets, names or numbers), or an empty
+        /// list when the setting is empty or the profile is not a bonus profile: any of the usual sets
+        /// </summary>
+        public static System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet> BonusSets(TreasureDeath profile, System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet> allowed)
+        {
+            if (!IsBonus(profile))
+                return null;
+
+            var source = PropertyManager.GetString("loot_bonus_armor_sets").Item ?? "";
+            if (source != bonusSetSource)
+            {
+                var list = new System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet>();
+                foreach (var part in source.Split(',', ';', ' '))
+                {
+                    var word = part.Trim();
+                    if (word.Length == 0)
+                        continue;
+                    if (System.Enum.TryParse<ACE.Entity.Enum.EquipmentSet>(word, true, out var set) && allowed.Contains(set) && !list.Contains(set))
+                        list.Add(set);
+                }
+                bonusSets = list;
+                bonusSetSource = source;
+            }
+            return bonusSets.Count > 0 ? bonusSets : null;
+        }
+
+        /// <summary>
         /// loot_quality_edge. Below 0 (the default) loot quality works as in stock ACE: a high enough quality
         /// modifier makes Epics, sets and ratings certain. At 0 or more that is switched off: every profile rolls
         /// them at the plain table chance, and quality instead raises the kept share by (edge x quality).

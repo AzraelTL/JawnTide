@@ -58,14 +58,24 @@ namespace ACE.Server.Factories.Tables
             if ((wo.ClothingPriority == null || (wo.ClothingPriority & (CoverageMask)CoverageMaskHelper.Outerwear) == 0) && wo.ItemType != ItemType.Jewelry && !(wo.ValidLocations?.HasFlag(EquipMask.TrinketOne) ?? false) && wo.WeenieType != WeenieType.Clothing)
                 return null;
 
+            // JawnTide: armor from the bonus chests can have its own set chance and its own list of sets
+            var bonusChance = roll.HasArmorLevel(wo) ? LootStageRates.BonusChance("loot_bonus_armor_set_chance", profile) : -1.0;
+
+            if (bonusChance >= 0.0)
+            {
+                if (ThreadSafeRandom.Next(0.0f, 1.0f) >= bonusChance)
+                    return null;
+            }
             // loot quality mod?
-            if (!armorSetChance.Roll(LootStageRates.TopQuality(profile)))
+            else if (!armorSetChance.Roll(LootStageRates.TopQuality(profile)))
                 return null;
 
-            // each armor set has an even chance of being selected
-            var rng = ThreadSafeRandom.Next(0, armorSets.Count - 1);
+            var sets = (roll.HasArmorLevel(wo) ? LootStageRates.BonusSets(profile, armorSets) : null) ?? armorSets;
 
-            return armorSets[rng];
+            // each armor set has an even chance of being selected
+            var rng = ThreadSafeRandom.Next(0, sets.Count - 1);
+
+            return sets[rng];
         }
     }
 }
