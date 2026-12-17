@@ -2612,35 +2612,19 @@
    "area": "Loot & salvage"
   },
   {
-   "key": "loot_bonus_armor_rating_chance",
-   "type": "double",
-   "default": "-1",
-   "jawntide": true,
-   "desc": "chance that an armor piece from the chests in loot_bonus_profiles (Hera's Vault) has a gear rating, 0 to 1. Replaces rating_drop_rate and loot_rating_rate for that armor. Below 0 = not set, the normal rules apply",
-   "area": "Loot & salvage"
-  },
-  {
-   "key": "loot_bonus_armor_rating2_share",
-   "type": "double",
-   "default": "-1",
-   "jawntide": true,
-   "desc": "share of rated armor from the chests in loot_bonus_profiles whose rating is 2 and not 1, 0 to 1 (below loot tier 9). Below 0 = not set, the normal 5 percent",
-   "area": "Loot & salvage"
-  },
-  {
-   "key": "loot_bonus_armor_set_chance",
-   "type": "double",
-   "default": "-1",
-   "jawntide": true,
-   "desc": "chance that an armor piece from the chests in loot_bonus_profiles has an equipment set, 0 to 1. Replaces the normal 34 percent and loot_set_rate for that armor. Below 0 = not set",
-   "area": "Loot & salvage"
-  },
-  {
    "key": "loot_bonus_armor_sets",
    "type": "string",
    "default": "",
    "jawntide": true,
-   "desc": "the equipment sets armor from the chests in loot_bonus_profiles can roll, by name, comma separated: Soldiers, Adepts, Archers, Defenders, Tinkers, Crafters, Hearty, Dexterous, Wise, Swift, Hardened, Reinforced, Interlocking, Flameproof, Acidproof, Coldproof, Lightningproof. Empty = any of them",
+   "desc": "the equipment sets armor can roll from the chests in loot_bonus_profiles and from the profiles listed by id in loot_armor_odds, by name, comma separated: Soldiers, Adepts, Archers, Defenders, Tinkers, Crafters, Hearty, Dexterous, Wise, Swift, Hardened, Reinforced, Interlocking, Flameproof, Acidproof, Coldproof, Lightningproof. Empty = any of them",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_armor_odds",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "armor odds by loot profile, no spaces, for example 10006=0.25/0.25/0.34,10007=0.1/0.2/0.34,other=-/0.15/- Each entry is a death treasure profile id (10006 Hera's Vault, 10007 Darkbeat's Storage Locker), or other for every profile without its own entry (monsters and other chests), then three chances from 0 to 1: armor has a gear rating / a rating is a 2 and not a 1 / armor has an equipment set. A dash keeps the normal rule. The in game command /loottarget fills an entry in for you",
    "area": "Loot & salvage"
   },
   {

@@ -52,11 +52,12 @@ namespace ACE.Server.Factories.Tables
                 return 0;
             }
 
-            // JawnTide: armor from the bonus chests can have its own rating chance and its own share of 2s
+            // JawnTide: a loot profile can have its own armor rating chance and its own share of 2s (loot_armor_odds)
             if (profile.Tier < 9 && roll.HasArmorLevel(wo) && !wo.IsShield)
             {
-                var bonusChance = LootStageRates.BonusChance("loot_bonus_armor_rating_chance", profile);
-                var bonusTwos = LootStageRates.BonusChance("loot_bonus_armor_rating2_share", profile);
+                var armorOdds = LootStageRates.GetArmorOdds(profile);
+                var bonusChance = armorOdds.Rating;
+                var bonusTwos = armorOdds.Twos;
 
                 if (bonusChance >= 0.0 || bonusTwos >= 0.0)
                 {

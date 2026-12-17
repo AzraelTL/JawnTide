@@ -40,29 +40,90 @@ namespace ACE.Server.Factories.Tables
             return (int)System.Math.Clamp(PropertyManager.GetLong("loot_bonus_stat_rolls").Item, 1, 10);
         }
 
-        /// <summary>
-        /// JawnTide: a chance set for the bonus chests alone. Returns the named setting when the profile is a bonus
-        /// profile and the setting is 0 or more, and -1 (not set: the normal rules apply) otherwise.
-        /// </summary>
-        public static double BonusChance(string setting, TreasureDeath profile)
+        /// <summary>JawnTide: armor odds for one loot profile. A value below 0 means "not set": the normal rule applies.</summary>
+        public class ArmorOdds
         {
-            if (!IsBonus(profile))
-                return -1.0;
+            public double Rating = -1.0;    // chance an armor piece has a gear rating
+            public double Twos = -1.0;      // share of rated armor whose rating is 2 (below loot tier 9)
+            public double Set = -1.0;       // chance an armor piece has an equipment set
+            public bool Own;                // true when the profile is listed by its own id
+        }
 
-            var value = PropertyManager.GetDouble(setting).Item;
-            return value < 0.0 ? -1.0 : System.Math.Min(value, 1.0);
+        private static readonly ArmorOdds noOdds = new ArmorOdds();
+        private static string oddsSource;
+        private static System.Collections.Generic.Dictionary<uint, ArmorOdds> oddsById = new System.Collections.Generic.Dictionary<uint, ArmorOdds>();
+        private static ArmorOdds oddsOther;
+
+        /// <summary>Used by the staff loot commands to try odds out on their own thread without touching the setting</summary>
+        [System.ThreadStatic]
+        public static ArmorOdds TrialOdds;
+
+        private static double OddsPart(string text)
+        {
+            if (double.TryParse(text.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) && value >= 0.0)
+                return System.Math.Min(value, 1.0);
+            return -1.0;
+        }
+
+        /// <summary>
+        /// JawnTide: loot_armor_odds, a list such as 10006=0.25/0.25/0.34,10007=0.1/0.2/0.34,other=-/0.15/-
+        /// Each entry is a loot profile id (or "other" for every profile without an entry of its own) and three
+        /// chances: armor has a rating / a rating is a 2 / armor has a set. A dash leaves that one at the normal rule.
+        /// </summary>
+        public static ArmorOdds GetArmorOdds(TreasureDeath profile)
+        {
+            if (TrialOdds != null)
+                return TrialOdds;
+
+            var source = PropertyManager.GetString("loot_armor_odds").Item ?? "";
+            if (source != oddsSource)
+            {
+                var byId = new System.Collections.Generic.Dictionary<uint, ArmorOdds>();
+                ArmorOdds other = null;
+
+                foreach (var entry in source.Split(',', ';', ' '))
+                {
+                    var halves = entry.Split('=');
+                    if (halves.Length != 2)
+                        continue;
+
+                    var parts = halves[1].Split('/');
+                    if (parts.Length != 3)
+                        continue;
+
+                    var odds = new ArmorOdds { Rating = OddsPart(parts[0]), Twos = OddsPart(parts[1]), Set = OddsPart(parts[2]) };
+
+                    var name = halves[0].Trim();
+                    if (name.Equals("other", System.StringComparison.OrdinalIgnoreCase))
+                        other = odds;
+                    else if (uint.TryParse(name, out var id))
+                    {
+                        odds.Own = true;
+                        byId[id] = odds;
+                    }
+                }
+
+                oddsById = byId;
+                oddsOther = other;
+                oddsSource = source;
+            }
+
+            if (profile != null && oddsById.TryGetValue(profile.TreasureType, out var own))
+                return own;
+
+            return oddsOther ?? noOdds;
         }
 
         private static string bonusSetSource;
         private static System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet> bonusSets = new System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet>();
 
         /// <summary>
-        /// JawnTide: the armor sets a bonus chest picks from (loot_bonus_armor_sets, names or numbers), or an empty
-        /// list when the setting is empty or the profile is not a bonus profile: any of the usual sets
+        /// JawnTide: the armor sets a bonus chest, or a chest with odds of its own in loot_armor_odds, picks from
+        /// (loot_bonus_armor_sets, by name). Null when the setting is empty or the profile is neither: any of the usual sets
         /// </summary>
         public static System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet> BonusSets(TreasureDeath profile, System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet> allowed)
         {
-            if (!IsBonus(profile))
+            if (!IsBonus(profile) && !GetArmorOdds(profile).Own)
                 return null;
 
             var source = PropertyManager.GetString("loot_bonus_armor_sets").Item ?? "";
