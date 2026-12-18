@@ -1,12 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 using ACE.Database;
 using ACE.Database.Models.World;
 using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Factories;
+using ACE.Server.Factories.Tables;
+using ACE.Server.Managers;
 using ACE.Server.Network;
 
 namespace ACE.Server.Command.Handlers
@@ -15,23 +20,132 @@ namespace ACE.Server.Command.Handlers
     /// JawnTide: /lootcheck rolls random loot with the real loot code and the live settings, and reports how often
     /// the top results came up (Epics, Legendaries, sets, ratings). It works in game, where testlootgen is console
     /// only. Nothing it rolls is kept. A tier is rolled as given, whatever loot_max_tier is, so a new stage can be
-    /// checked before it is switched on.
+    /// checked before it is switched on. A loot profile id is rolled the way its chest or monster rolls it today,
+    /// loot_max_tier included.
+    /// /loottarget works the armor odds out for one loot profile from a target and writes them to loot_armor_odds.
     /// </summary>
     public static class LootCheckCommands
     {
+        private static readonly string[] junkCantrips = { "Tinkering", "Alchemical", "Cooking", "Fletching", "Salvaging", "Monster Attunement", "Lockpick", "Fealty", "Leadership", "Jumping" };
+
+        private static bool IsJunk(string cantrip)
+        {
+            foreach (var word in junkCantrips)
+                if (cantrip.Contains(word))
+                    return true;
+            return false;
+        }
+
+        private class Tally
+        {
+            public int Items, AnyCantrip, AnyMajor, TwoMajors, AnyEpic, TwoEpics, AnyLegendary;
+            public int Armor, ArmorSet, ArmorRating, ArmorSetAndRating, ArmorAllThree, OtherRating;
+            public int ArmorTwo, ArmorTwoSet, ArmorTwoSetEpic;
+            public SortedDictionary<string, int> SetCounts = new SortedDictionary<string, int>();
+        }
+
+        private static Tally Roll(TreasureDeath profile, int numItems)
+        {
+            var t = new Tally();
+
+            for (var i = 0; i < numItems; i++)
+            {
+                var wo = LootGenerationFactory.CreateRandomLootObjects(profile, true);
+                if (wo == null)
+                    continue;
+
+                t.Items++;
+
+                int majors = 0, epics = 0, legendaries = 0, cantrips = 0, usable = 0;
+                foreach (var spellId in wo.Biota.GetKnownSpellsIds(wo.BiotaDatabaseLock))
+                {
+                    var name = new ACE.Server.Entity.Spell(spellId, false).Name ?? "";
+                    if (name.StartsWith("Minor ")) cantrips++;
+                    else if (name.StartsWith("Major ")) { cantrips++; majors++; }
+                    else if (name.StartsWith("Epic ")) { cantrips++; epics++; if (!name.Contains("Bane") && !IsJunk(name)) usable++; }
+                    else if (name.StartsWith("Legendary ")) { cantrips++; legendaries++; if (!IsJunk(name)) usable++; }
+                }
+
+                if (cantrips > 0) t.AnyCantrip++;
+                if (majors > 0) t.AnyMajor++;
+                if (majors > 1) t.TwoMajors++;
+                if (epics > 0) t.AnyEpic++;
+                if (epics > 1) t.TwoEpics++;
+                if (legendaries > 0) t.AnyLegendary++;
+
+                var rated = (wo.GearDamage ?? 0) > 0 || (wo.GearDamageResist ?? 0) > 0 || (wo.GearCritDamage ?? 0) > 0 || (wo.GearCritDamageResist ?? 0) > 0
+                    || (wo.GearCrit ?? 0) > 0 || (wo.GearCritResist ?? 0) > 0 || (wo.GearHealingBoost ?? 0) > 0 || (wo.GearMaxHealth ?? 0) > 0;
+
+                if ((wo.ArmorLevel ?? 0) > 0 && !wo.IsShield && wo.ItemType != ItemType.Jewelry)
+                {
+                    t.Armor++;
+                    var set = wo.EquipmentSetId != null;
+                    if (set) t.ArmorSet++;
+                    if (rated) t.ArmorRating++;
+                    if (set && rated) t.ArmorSetAndRating++;
+                    if (set && rated && epics + legendaries > 0) t.ArmorAllThree++;
+
+                    var two = (wo.GearCritDamage ?? 0) >= 2 || (wo.GearCritDamageResist ?? 0) >= 2;
+                    if (two) t.ArmorTwo++;
+                    if (two && set)
+                    {
+                        t.ArmorTwoSet++;
+                        var setName = wo.EquipmentSetId.ToString();
+                        t.SetCounts[setName] = t.SetCounts.TryGetValue(setName, out var seen) ? seen + 1 : 1;
+                    }
+                    if (two && set && usable > 0) t.ArmorTwoSetEpic++;
+                }
+                else if (rated)
+                    t.OtherRating++;
+
+                wo.Destroy();
+            }
+
+            return t;
+        }
+
+        /// <summary>Magic items in one roll of the profile (one chest pull, one corpse), on average</summary>
+        private static double PullSize(TreasureDeath profile)
+        {
+            return Math.Max(0.0, (profile.MagicItemMinAmount + profile.MagicItemMaxAmount) / 2.0 * Math.Clamp(profile.MagicItemChance, 0, 100) / 100.0);
+        }
+
         [CommandHandler("lootcheck", AccessLevel.Admin, CommandHandlerFlag.None, 1,
             "Rolls random loot and reports how often Epics, sets and ratings come up. Nothing is kept.",
-            "<tier 1-9, or a loot profile id> [quality 0-1, default 0] [items, default 5000, at most 20000]")]
+            "<tier 1-9, or a loot profile id, or: wcid <monster or chest wcid>> [quality 0-1, default 0] [items, default 5000, at most 20000]")]
         public static void HandleLootCheck(Session session, params string[] parameters)
         {
+            var fromWcid = "";
+
+            if (parameters[0].Equals("wcid", StringComparison.OrdinalIgnoreCase))
+            {
+                if (parameters.Length < 2 || !uint.TryParse(parameters[1], out var wcid))
+                {
+                    CommandHandlerHelper.WriteOutputInfo(session, "Usage: /lootcheck wcid <monster or chest wcid> [quality, ignored] [items]");
+                    return;
+                }
+
+                var weenie = DatabaseManager.World.GetCachedWeenie(wcid);
+                var treasure = weenie?.GetProperty(PropertyDataId.DeathTreasureType);
+
+                if (treasure == null || treasure.Value == 0)
+                {
+                    CommandHandlerHelper.WriteOutputInfo(session, weenie == null ? $"There is no weenie {wcid}." : $"Weenie {wcid} has no death treasure profile (a chest's loot comes from its generator list: use that profile id).");
+                    return;
+                }
+
+                fromWcid = $"wcid {wcid}: ";
+                parameters = new[] { treasure.Value.ToString() }.Concat(parameters.Skip(2)).ToArray();
+            }
+
             if (!int.TryParse(parameters[0], out var tierOrProfile) || tierOrProfile < 1)
             {
-                CommandHandlerHelper.WriteOutputInfo(session, "Usage: /lootcheck <tier 1-9, or a loot profile id> [quality 0-1] [items]");
+                CommandHandlerHelper.WriteOutputInfo(session, "Usage: /lootcheck <tier 1-9, or a loot profile id, or: wcid <wcid>> [quality 0-1] [items]");
                 return;
             }
 
             var quality = 0.0f;
-            if (parameters.Length > 1 && (!float.TryParse(parameters[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out quality) || quality < 0 || quality > 1))
+            if (parameters.Length > 1 && (!float.TryParse(parameters[1], NumberStyles.Float, CultureInfo.InvariantCulture, out quality) || quality < 0.0f || quality > 1.0f))
             {
                 CommandHandlerHelper.WriteOutputInfo(session, "Quality must be a number from 0 to 1.");
                 return;
@@ -47,6 +161,7 @@ namespace ACE.Server.Command.Handlers
 
             TreasureDeath profile = null;
             var what = "";
+            var pullSize = 0.0;
 
             if (tierOrProfile > 9)
             {
@@ -56,7 +171,10 @@ namespace ACE.Server.Command.Handlers
                     CommandHandlerHelper.WriteOutputInfo(session, $"There is no loot profile {tierOrProfile}.");
                     return;
                 }
-                what = $"loot profile {tierOrProfile} (Tier {profile.Tier}, quality {profile.LootQualityMod:0.###}), rolled at its own tier";
+                var ownTier = profile.Tier;
+                pullSize = PullSize(profile);
+                profile = LootGenerationFactory.ApplyLootTierCap(profile);
+                what = $"{fromWcid}loot profile {tierOrProfile} (Tier {ownTier}, quality {profile.LootQualityMod:0.###}, {pullSize:0.##} magic items a roll), rolled as it rolls now (Tier {profile.Tier})";
             }
             else
             {
@@ -64,65 +182,161 @@ namespace ACE.Server.Command.Handlers
                 what = $"Tier {tierOrProfile}, quality {quality:0.###}";
             }
 
-            int items = 0, anyCantrip = 0, anyMajor = 0, twoMajors = 0, anyEpic = 0, twoEpics = 0, anyLegendary = 0;
-            int armor = 0, armorSet = 0, armorRating = 0, armorSetAndRating = 0, armorAllThree = 0, otherRating = 0;
+            var t = Roll(profile, numItems);
 
-            for (var i = 0; i < numItems; i++)
-            {
-                var wo = LootGenerationFactory.CreateRandomLootObjects(profile, true);
-                if (wo == null)
-                    continue;
-
-                items++;
-
-                int majors = 0, epics = 0, legendaries = 0, cantrips = 0;
-                foreach (var spellId in wo.Biota.GetKnownSpellsIds(wo.BiotaDatabaseLock))
-                {
-                    var name = new ACE.Server.Entity.Spell(spellId, false).Name ?? "";
-                    if (name.StartsWith("Minor ")) cantrips++;
-                    else if (name.StartsWith("Major ")) { cantrips++; majors++; }
-                    else if (name.StartsWith("Epic ")) { cantrips++; epics++; }
-                    else if (name.StartsWith("Legendary ")) { cantrips++; legendaries++; }
-                }
-
-                if (cantrips > 0) anyCantrip++;
-                if (majors > 0) anyMajor++;
-                if (majors > 1) twoMajors++;
-                if (epics > 0) anyEpic++;
-                if (epics > 1) twoEpics++;
-                if (legendaries > 0) anyLegendary++;
-
-                var rated = (wo.GearDamage ?? 0) > 0 || (wo.GearDamageResist ?? 0) > 0 || (wo.GearCritDamage ?? 0) > 0 || (wo.GearCritDamageResist ?? 0) > 0
-                    || (wo.GearCrit ?? 0) > 0 || (wo.GearCritResist ?? 0) > 0 || (wo.GearHealingBoost ?? 0) > 0 || (wo.GearMaxHealth ?? 0) > 0;
-
-                if ((wo.ArmorLevel ?? 0) > 0 && !wo.IsShield && wo.ItemType != ItemType.Jewelry)
-                {
-                    armor++;
-                    var set = wo.EquipmentSetId != null;
-                    if (set) armorSet++;
-                    if (rated) armorRating++;
-                    if (set && rated) armorSetAndRating++;
-                    if (set && rated && epics + legendaries > 0) armorAllThree++;
-                }
-                else if (rated)
-                    otherRating++;
-
-                wo.Destroy();
-            }
+            string PerPull(int count) => pullSize <= 0 || count == 0 ? "" : $"   about 1 per {t.Items / pullSize / count:N0} rolls of this profile (chest pulls or corpses)";
 
             string Pct(int count, int of) => of == 0 ? "none rolled" : count == 0 ? "0" : $"{count * 100.0 / of:0.##}% ({count:N0}, 1 in {(double)of / count:N0})";
 
             var lines = new List<string>
             {
-                $"Loot check: {items:N0} magic items, {what}.",
-                $"Any cantrip: {Pct(anyCantrip, items)}",
-                $"A Major: {Pct(anyMajor, items)}   Two or more Majors: {Pct(twoMajors, items)}",
-                $"An Epic: {Pct(anyEpic, items)}   Two or more Epics: {Pct(twoEpics, items)}",
-                $"A Legendary: {Pct(anyLegendary, items)}",
-                $"Armor pieces: {armor:N0}. With a set: {Pct(armorSet, armor)}   With a rating: {Pct(armorRating, armor)}",
-                $"Armor with a set and a rating: {Pct(armorSetAndRating, armor)}   With an Epic too: {Pct(armorAllThree, armor)}",
-                $"Ratings on anything else (clothing, cloaks, jewelry): {otherRating:N0}",
+                $"Loot check: {t.Items:N0} magic items, {what}.",
+                $"Any cantrip: {Pct(t.AnyCantrip, t.Items)}",
+                $"A Major: {Pct(t.AnyMajor, t.Items)}   Two or more Majors: {Pct(t.TwoMajors, t.Items)}",
+                $"An Epic: {Pct(t.AnyEpic, t.Items)}   Two or more Epics: {Pct(t.TwoEpics, t.Items)}",
+                $"A Legendary: {Pct(t.AnyLegendary, t.Items)}",
+                $"Armor pieces: {t.Armor:N0}. With a set: {Pct(t.ArmorSet, t.Armor)}   With a rating: {Pct(t.ArmorRating, t.Armor)}",
+                $"Armor with a set and a rating: {Pct(t.ArmorSetAndRating, t.Armor)}   With an Epic too: {Pct(t.ArmorAllThree, t.Armor)}",
+                $"Ratings on anything else (clothing, cloaks, jewelry): {t.OtherRating:N0}",
+                $"Armor with crit damage or crit damage resist 2+: {Pct(t.ArmorTwo, t.Armor)}",
+                $"  and a set: {Pct(t.ArmorTwoSet, t.Armor)}{PerPull(t.ArmorTwoSet)}",
+                $"  and a set and a usable Epic: {Pct(t.ArmorTwoSetEpic, t.Armor)}{PerPull(t.ArmorTwoSetEpic)}",
             };
+
+            if (t.SetCounts.Count > 0)
+                lines.Add("  sets on those: " + string.Join(", ", t.SetCounts.Select(kv => $"{kv.Key} {kv.Value}")));
+
+            foreach (var line in lines)
+                CommandHandlerHelper.WriteOutputInfo(session, line);
+        }
+
+        [CommandHandler("loottarget", AccessLevel.Admin, CommandHandlerFlag.None, 2,
+            "Works out the armor odds a loot profile needs so that one Set + rating 2 + usable Epic armor piece turns up about once per the given number of rolls, and writes them to loot_armor_odds.",
+            "<loot profile id, or other> <rolls per piece, e.g. 30> (a roll is one chest pull or one corpse; other = monsters and every chest without its own entry). /loottarget <loot profile id, or other> off removes the entry")]
+        public static void HandleLootTarget(Session session, params string[] parameters)
+        {
+            var isOther = parameters[0].Equals("other", StringComparison.OrdinalIgnoreCase);
+            uint profileNumber = 0;
+
+            if (!isOther && (!uint.TryParse(parameters[0], out profileNumber) || profileNumber < 10))
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, "Usage: /loottarget <loot profile id, or other> <rolls per piece>   or   /loottarget <loot profile id, or other> off");
+                return;
+            }
+
+            // "other" is every loot profile without an entry of its own: monsters and the remaining chests
+            var profileId = isOther ? "other" : profileNumber.ToString();
+            var label = isOther ? "Every other loot profile (monsters and other chests)" : $"Loot profile {profileId}";
+
+            var current = PropertyManager.GetString("loot_armor_odds").Item ?? "";
+            var kept = current.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(e => !e.StartsWith(profileId + "=", StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (parameters[1].Equals("off", StringComparison.OrdinalIgnoreCase))
+            {
+                var without = string.Join(",", kept);
+                PropertyManager.ModifyString("loot_armor_odds", without);
+                PlayerManager.BroadcastSettingChangeToAuditChannel(session?.Player, "loot_armor_odds", $"Successfully changed server string property loot_armor_odds to {without}");
+                CommandHandlerHelper.WriteOutputInfo(session, $"{label} is back on the normal armor odds. loot_armor_odds is now: {(without.Length == 0 ? "(empty)" : without)}");
+                return;
+            }
+
+            if (!double.TryParse(parameters[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var target) || target < 1.0)
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, "Rolls per piece must be a number, 1 or more.");
+                return;
+            }
+
+            TreasureDeath stored;
+
+            if (isOther)
+            {
+                // measured on a typical top tier corpse: 3 magic items, the usual monster item mix, low quality
+                var maxTier = (int)PropertyManager.GetLong("loot_max_tier").Item;
+                stored = new TreasureDeath
+                {
+                    Tier = maxTier > 0 ? Math.Min(maxTier, 8) : 8,
+                    LootQualityMod = 0.1f,
+                    MagicItemChance = 100,
+                    MagicItemMinAmount = 3,
+                    MagicItemMaxAmount = 3,
+                    MagicItemTreasureTypeSelectionChances = 8,
+                };
+                label += $", measured on a typical Tier {stored.Tier} corpse (3 magic items, quality 0.1)";
+            }
+            else
+            {
+                stored = DatabaseManager.World.GetCachedDeathTreasure(profileNumber);
+                if (stored == null)
+                {
+                    CommandHandlerHelper.WriteOutputInfo(session, $"There is no loot profile {profileId}.");
+                    return;
+                }
+            }
+
+            var pullSize = PullSize(stored);
+            var profile = LootGenerationFactory.ApplyLootTierCap(stored);
+
+            if (pullSize <= 0)
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, $"{label} rolls no magic items.");
+                return;
+            }
+
+            // measure the most this profile can give: every armor piece rated 2 with a set, everything else as it is now
+            Tally top;
+            try
+            {
+                LootStageRates.TrialOdds = new LootStageRates.ArmorOdds { Rating = 1.0, Twos = 1.0, Set = 1.0 };
+                top = Roll(profile, 20000);
+            }
+            finally
+            {
+                LootStageRates.TrialOdds = null;
+            }
+
+            if (top.Items == 0 || top.ArmorTwoSetEpic == 0)
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, $"{label} (rolling at Tier {profile.Tier}) cannot give such a piece right now. Of {top.Armor:N0} armor pieces at full odds, {top.ArmorTwoSet:N0} had a set and a rating of 2 and none of those a usable Epic. Check loot_ratings_min_tier, loot_disable_ratings, equipmentsetid_enabled and loot_epic_rate.");
+                return;
+            }
+
+            var bestPerPull = (double)top.ArmorTwoSetEpic / top.Items * pullSize;      // pieces per roll at full odds
+            var bestPerPullNoEpic = (double)top.ArmorTwoSet / top.Items * pullSize;
+            var need = 1.0 / target / bestPerPull;                                       // rating x twos x set
+
+            double rating, twos, set;
+            if (need >= 1.0)
+                rating = twos = set = need = 1.0;
+            else if (need <= 0.34)
+            {
+                set = 0.34;
+                rating = twos = Math.Sqrt(need / set);
+            }
+            else
+                rating = twos = set = Math.Pow(need, 1.0 / 3.0);
+
+            string F(double v) => Math.Round(v, 4).ToString("0.####", CultureInfo.InvariantCulture);
+
+            kept.Add($"{profileId}={F(rating)}/{F(twos)}/{F(set)}");
+            var value = string.Join(",", kept);
+
+            PropertyManager.ModifyString("loot_armor_odds", value);
+            PlayerManager.BroadcastSettingChangeToAuditChannel(session?.Player, "loot_armor_odds", $"Successfully changed server string property loot_armor_odds to {value}");
+
+            var got = rating * twos * set;
+            var lines = new List<string>
+            {
+                $"{label} (Tier {stored.Tier}, rolling at Tier {profile.Tier}, {pullSize:0.##} magic items a roll, {top.Armor * 100.0 / top.Items:0.#}% of them armor).",
+                $"Armor odds set: a rating {F(rating * 100)}%, a rating is a 2 {F(twos * 100)}%, a set {F(set * 100)}%.",
+                $"Expect a Set + rating 2 + usable Epic armor piece about once per {1.0 / (bestPerPull * got):N0} rolls, and a Set + rating 2 piece (any cantrips) about once per {1.0 / (bestPerPullNoEpic * got):N1} rolls.",
+                $"A usable Epic is on {top.ArmorTwoSetEpic * 100.0 / Math.Max(1, top.ArmorTwoSet):0.##}% of this profile's armor at the current Epic settings; that part is not changed here.",
+            };
+
+            if (need >= 1.0)
+                lines.Add($"That is the most this profile can give: every armor piece now has a set and a rating of 2. The target of {target:N0} needs more Epics (loot_epic_rate) or more items a roll.");
+
+            lines.Add($"loot_armor_odds is now: {value}");
+            lines.Add(isOther ? "Check a monster with: /lootcheck wcid <its wcid> 0 20000" : $"Check it with: /lootcheck {profileId} 0 20000");
 
             foreach (var line in lines)
                 CommandHandlerHelper.WriteOutputInfo(session, line);

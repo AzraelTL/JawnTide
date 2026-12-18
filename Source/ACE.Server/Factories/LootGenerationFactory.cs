@@ -45,7 +45,7 @@ namespace ACE.Server.Factories
         /// and removes gear ratings when loot_disable_ratings is TRUE.
         /// Returns an adjusted copy, so the cached treasure profile itself is never changed.
         /// </summary>
-        private static TreasureDeath ApplyLootTierCap(TreasureDeath profile)
+        internal static TreasureDeath ApplyLootTierCap(TreasureDeath profile)
         {
             if (profile == null)
                 return profile;
