@@ -36,11 +36,42 @@ namespace ACE.Server.Command.Handlers
             return false;
         }
 
+        private static readonly HashSet<int> softMaterials = new HashSet<int> { 3, 4, 5, 6, 7, 8, 52, 53, 54, 55 };   // cloth and leather
+
+        /// <summary>
+        /// The rest of what the TopLoot looting profile asks of an armor piece, beyond the set, the rating and the
+        /// Epic: real armor, not cloth or leather, and armor level 468+ (any piece), or 297+ on head, hands or feet,
+        /// or 270+ on a body piece (the last two not for armor with a base skill wield requirement)
+        /// </summary>
+        private static bool ProfileTakes(ACE.Server.WorldObjects.WorldObject wo)
+        {
+            if (wo.ItemType != ItemType.Armor)
+                return false;
+
+            if (softMaterials.Contains((int)(wo.MaterialType ?? 0)))
+                return false;
+
+            if ((wo.Name ?? "").Contains("leather", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            var al = wo.ArmorLevel ?? 0;
+            if (al >= 468)
+                return true;
+
+            if ((int)(wo.GetProperty(PropertyInt.WieldRequirements) ?? 0) == 2)
+                return false;
+
+            var coverage = (uint)(wo.GetProperty(PropertyInt.ClothingPriority) ?? 0);
+            var slots = (uint)(wo.GetProperty(PropertyInt.ValidLocations) ?? 0);
+
+            return ((coverage & 0x1C000) != 0 && al >= 297) || (slots >= 512 && al >= 270);
+        }
+
         private class Tally
         {
             public int Items, AnyCantrip, AnyMajor, TwoMajors, AnyEpic, TwoEpics, AnyLegendary;
             public int Armor, ArmorSet, ArmorRating, ArmorSetAndRating, ArmorAllThree, OtherRating;
-            public int ArmorTwo, ArmorTwoSet, ArmorTwoSetEpic;
+            public int ArmorTwo, ArmorTwoSet, ArmorTwoSetEpic, ArmorPicked;
             public SortedDictionary<string, int> SetCounts = new SortedDictionary<string, int>();
         }
 
@@ -96,6 +127,7 @@ namespace ACE.Server.Command.Handlers
                         t.SetCounts[setName] = t.SetCounts.TryGetValue(setName, out var seen) ? seen + 1 : 1;
                     }
                     if (two && set && usable > 0) t.ArmorTwoSetEpic++;
+                    if (two && set && usable > 0 && ProfileTakes(wo)) t.ArmorPicked++;
                 }
                 else if (rated)
                     t.OtherRating++;
@@ -204,6 +236,7 @@ namespace ACE.Server.Command.Handlers
                 $"Armor with crit damage or crit damage resist 2+: {Pct(t.ArmorTwo, t.Armor)}",
                 $"  and a set: {Pct(t.ArmorTwoSet, t.Armor)}{PerPull(t.ArmorTwoSet)}",
                 $"  and a set and a usable Epic: {Pct(t.ArmorTwoSetEpic, t.Armor)}{PerPull(t.ArmorTwoSetEpic)}",
+                $"  and the TopLoot profile would pick it up (armor level floors, no cloth or leather): {Pct(t.ArmorPicked, t.Armor)}{PerPull(t.ArmorPicked)}",
             };
 
             if (t.SetCounts.Count > 0)
@@ -214,7 +247,7 @@ namespace ACE.Server.Command.Handlers
         }
 
         [CommandHandler("loottarget", AccessLevel.Admin, CommandHandlerFlag.None, 2,
-            "Works out the armor odds a loot profile needs so that one Set + rating 2 + usable Epic armor piece turns up about once per the given number of rolls, and writes them to loot_armor_odds.",
+            "Works out the armor odds a loot profile needs so that one armor piece the TopLoot looting profile picks up (Set + rating 2 + usable Epic, armor level floors, no cloth or leather) turns up about once per the given number of rolls, and writes them to loot_armor_odds.",
             "<loot profile id, or other> <rolls per piece, e.g. 30> (a roll is one chest pull or one corpse; other = monsters and every chest without its own entry). /loottarget <loot profile id, or other> off removes the entry")]
         public static void HandleLootTarget(Session session, params string[] parameters)
         {
@@ -297,13 +330,14 @@ namespace ACE.Server.Command.Handlers
                 LootStageRates.TrialOdds = null;
             }
 
-            if (top.Items == 0 || top.ArmorTwoSetEpic == 0)
+            if (top.Items == 0 || top.ArmorPicked == 0)
             {
-                CommandHandlerHelper.WriteOutputInfo(session, $"{label} (rolling at Tier {profile.Tier}) cannot give such a piece right now. Of {top.Armor:N0} armor pieces at full odds, {top.ArmorTwoSet:N0} had a set and a rating of 2 and none of those a usable Epic. Check loot_ratings_min_tier, loot_disable_ratings, equipmentsetid_enabled and loot_epic_rate.");
+                CommandHandlerHelper.WriteOutputInfo(session, $"{label} (rolling at Tier {profile.Tier}) cannot give such a piece right now. Of {top.Armor:N0} armor pieces at full odds, {top.ArmorTwoSet:N0} had a set and a rating of 2, {top.ArmorTwoSetEpic:N0} of those a usable Epic, and none passed the looting profile's armor level and material rules. Check loot_ratings_min_tier, loot_disable_ratings, equipmentsetid_enabled and loot_epic_rate.");
                 return;
             }
 
-            var bestPerPull = (double)top.ArmorTwoSetEpic / top.Items * pullSize;      // pieces per roll at full odds
+            var bestPerPull = (double)top.ArmorPicked / top.Items * pullSize;          // picked up pieces per roll at full odds
+            var bestPerPullEpic = (double)top.ArmorTwoSetEpic / top.Items * pullSize;
             var bestPerPullNoEpic = (double)top.ArmorTwoSet / top.Items * pullSize;
             var need = 1.0 / target / bestPerPull;                                       // rating x twos x set
 
@@ -331,8 +365,9 @@ namespace ACE.Server.Command.Handlers
             {
                 $"{label} (Tier {stored.Tier}, rolling at Tier {profile.Tier}, {pullSize:0.##} magic items a roll, {top.Armor * 100.0 / top.Items:0.#}% of them armor).",
                 $"Armor odds set: a rating {F(rating * 100)}%, a rating is a 2 {F(twos * 100)}%, a set {F(set * 100)}%.",
-                $"Expect a Set + rating 2 + usable Epic armor piece about once per {1.0 / (bestPerPull * got):N0} rolls, and a Set + rating 2 piece (any cantrips) about once per {1.0 / (bestPerPullNoEpic * got):N1} rolls.",
-                $"A usable Epic is on {top.ArmorTwoSetEpic * 100.0 / Math.Max(1, top.ArmorTwoSet):0.##}% of this profile's armor at the current Epic settings; that part is not changed here.",
+                $"Expect a piece the TopLoot profile picks up (Set + rating 2 + usable Epic + its armor level and material rules) about once per {1.0 / (bestPerPull * got):N0} rolls.",
+                $"Any Set + rating 2 + usable Epic piece: about once per {1.0 / (bestPerPullEpic * got):N1} rolls. Any Set + rating 2 piece: about once per {1.0 / (bestPerPullNoEpic * got):N1} rolls.",
+                $"Of this profile's Set + rating 2 armor, {top.ArmorTwoSetEpic * 100.0 / Math.Max(1, top.ArmorTwoSet):0.##}% has a usable Epic, and {top.ArmorPicked * 100.0 / Math.Max(1, top.ArmorTwoSetEpic):0.##}% of that passes the armor level and material rules. Those parts are not changed here.",
             };
 
             if (need >= 1.0)
