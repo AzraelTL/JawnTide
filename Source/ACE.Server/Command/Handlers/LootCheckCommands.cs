@@ -22,7 +22,7 @@ namespace ACE.Server.Command.Handlers
     /// only. Nothing it rolls is kept. A tier is rolled as given, whatever loot_max_tier is, so a new stage can be
     /// checked before it is switched on. A loot profile id is rolled the way its chest or monster rolls it today,
     /// loot_max_tier included.
-    /// /loottarget works the armor odds out for one loot profile from a target and writes them to loot_armor_odds.
+    /// /loottarget works the jackpot armor chance out for one loot profile from a target and writes it to loot_armor_jackpot.
     /// </summary>
     public static class LootCheckCommands
     {
@@ -36,11 +36,42 @@ namespace ACE.Server.Command.Handlers
             return false;
         }
 
+        private static readonly HashSet<int> softMaterials = new HashSet<int> { 3, 4, 5, 6, 7, 8, 52, 53, 54, 55 };   // cloth and leather
+
+        /// <summary>
+        /// The rest of what the TopLoot looting profile asks of an armor piece, beyond the set, the rating and the
+        /// Epic: real armor, not cloth or leather, and armor level 468+ (any piece), or 297+ on head, hands or feet,
+        /// or 270+ on a body piece (the last two not for armor with a base skill wield requirement)
+        /// </summary>
+        private static bool ProfileTakes(ACE.Server.WorldObjects.WorldObject wo)
+        {
+            if (wo.ItemType != ItemType.Armor)
+                return false;
+
+            if (softMaterials.Contains((int)(wo.MaterialType ?? 0)))
+                return false;
+
+            if ((wo.Name ?? "").Contains("leather", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            var al = wo.ArmorLevel ?? 0;
+            if (al >= 468)
+                return true;
+
+            if ((int)(wo.GetProperty(PropertyInt.WieldRequirements) ?? 0) == 2)
+                return false;
+
+            var coverage = (uint)(wo.GetProperty(PropertyInt.ClothingPriority) ?? 0);
+            var slots = (uint)(wo.GetProperty(PropertyInt.ValidLocations) ?? 0);
+
+            return ((coverage & 0x1C000) != 0 && al >= 297) || (slots >= 512 && al >= 270);
+        }
+
         private class Tally
         {
             public int Items, AnyCantrip, AnyMajor, TwoMajors, AnyEpic, TwoEpics, AnyLegendary;
             public int Armor, ArmorSet, ArmorRating, ArmorSetAndRating, ArmorAllThree, OtherRating;
-            public int ArmorTwo, ArmorTwoSet, ArmorTwoSetEpic;
+            public int ArmorTwo, ArmorTwoSet, ArmorTwoSetEpic, ArmorPicked;
             public SortedDictionary<string, int> SetCounts = new SortedDictionary<string, int>();
         }
 
@@ -96,6 +127,7 @@ namespace ACE.Server.Command.Handlers
                         t.SetCounts[setName] = t.SetCounts.TryGetValue(setName, out var seen) ? seen + 1 : 1;
                     }
                     if (two && set && usable > 0) t.ArmorTwoSetEpic++;
+                    if (two && set && usable > 0 && ProfileTakes(wo)) t.ArmorPicked++;
                 }
                 else if (rated)
                     t.OtherRating++;
@@ -204,6 +236,7 @@ namespace ACE.Server.Command.Handlers
                 $"Armor with crit damage or crit damage resist 2+: {Pct(t.ArmorTwo, t.Armor)}",
                 $"  and a set: {Pct(t.ArmorTwoSet, t.Armor)}{PerPull(t.ArmorTwoSet)}",
                 $"  and a set and a usable Epic: {Pct(t.ArmorTwoSetEpic, t.Armor)}{PerPull(t.ArmorTwoSetEpic)}",
+                $"  and the TopLoot profile would pick it up (armor level floors, no cloth or leather): {Pct(t.ArmorPicked, t.Armor)}{PerPull(t.ArmorPicked)}",
             };
 
             if (t.SetCounts.Count > 0)
@@ -214,7 +247,7 @@ namespace ACE.Server.Command.Handlers
         }
 
         [CommandHandler("loottarget", AccessLevel.Admin, CommandHandlerFlag.None, 2,
-            "Works out the armor odds a loot profile needs so that one Set + rating 2 + usable Epic armor piece turns up about once per the given number of rolls, and writes them to loot_armor_odds.",
+            "Works out the jackpot chance a loot profile needs so that one armor piece the TopLoot looting profile picks up (Set + rating 2 + usable Epic, armor level floors, no cloth or leather) turns up about once per the given number of rolls, and writes it to loot_armor_jackpot.",
             "<loot profile id, or other> <rolls per piece, e.g. 30> (a roll is one chest pull or one corpse; other = monsters and every chest without its own entry). /loottarget <loot profile id, or other> off removes the entry")]
         public static void HandleLootTarget(Session session, params string[] parameters)
         {
@@ -231,15 +264,15 @@ namespace ACE.Server.Command.Handlers
             var profileId = isOther ? "other" : profileNumber.ToString();
             var label = isOther ? "Every other loot profile (monsters and other chests)" : $"Loot profile {profileId}";
 
-            var current = PropertyManager.GetString("loot_armor_odds").Item ?? "";
+            var current = PropertyManager.GetString("loot_armor_jackpot").Item ?? "";
             var kept = current.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(e => !e.StartsWith(profileId + "=", StringComparison.OrdinalIgnoreCase)).ToList();
 
             if (parameters[1].Equals("off", StringComparison.OrdinalIgnoreCase))
             {
                 var without = string.Join(",", kept);
-                PropertyManager.ModifyString("loot_armor_odds", without);
-                PlayerManager.BroadcastSettingChangeToAuditChannel(session?.Player, "loot_armor_odds", $"Successfully changed server string property loot_armor_odds to {without}");
-                CommandHandlerHelper.WriteOutputInfo(session, $"{label} is back on the normal armor odds. loot_armor_odds is now: {(without.Length == 0 ? "(empty)" : without)}");
+                PropertyManager.ModifyString("loot_armor_jackpot", without);
+                PlayerManager.BroadcastSettingChangeToAuditChannel(session?.Player, "loot_armor_jackpot", $"Successfully changed server string property loot_armor_jackpot to {without}");
+                CommandHandlerHelper.WriteOutputInfo(session, $"{label} has no jackpot armor now. loot_armor_jackpot is now: {(without.Length == 0 ? "(empty)" : without)}");
                 return;
             }
 
@@ -285,60 +318,63 @@ namespace ACE.Server.Command.Handlers
                 return;
             }
 
-            // measure the most this profile can give: every armor piece rated 2 with a set, everything else as it is now
-            Tally top;
+            // measure it twice with the real loot code and the live settings: with no jackpot pieces at all,
+            // and with every armor piece that can be one made one
+            Tally none, all;
             try
             {
-                LootStageRates.TrialOdds = new LootStageRates.ArmorOdds { Rating = 1.0, Twos = 1.0, Set = 1.0 };
-                top = Roll(profile, 20000);
+                LootStageRates.TrialJackpot = 0.0;
+                none = Roll(profile, 20000);
+                LootStageRates.TrialJackpot = 1.0;
+                all = Roll(profile, 20000);
             }
             finally
             {
-                LootStageRates.TrialOdds = null;
+                LootStageRates.TrialJackpot = null;
             }
 
-            if (top.Items == 0 || top.ArmorTwoSetEpic == 0)
+            if (none.Items == 0 || all.Items == 0 || all.ArmorPicked == 0)
             {
-                CommandHandlerHelper.WriteOutputInfo(session, $"{label} (rolling at Tier {profile.Tier}) cannot give such a piece right now. Of {top.Armor:N0} armor pieces at full odds, {top.ArmorTwoSet:N0} had a set and a rating of 2 and none of those a usable Epic. Check loot_ratings_min_tier, loot_disable_ratings, equipmentsetid_enabled and loot_epic_rate.");
+                CommandHandlerHelper.WriteOutputInfo(session, $"{label} (rolling at Tier {profile.Tier}) cannot give a jackpot piece right now: with every armor piece a jackpot, {all.Armor:N0} armor pieces gave {all.ArmorTwoSet:N0} with a set and a rating of 2, {all.ArmorTwoSetEpic:N0} of those with a usable Epic, and {all.ArmorPicked:N0} the looting profile would keep. Jackpots need loot tier 7 or 8, loot_ratings_min_tier at or below the tier, and ratings, sets and Epics not switched off.");
                 return;
             }
 
-            var bestPerPull = (double)top.ArmorTwoSetEpic / top.Items * pullSize;      // pieces per roll at full odds
-            var bestPerPullNoEpic = (double)top.ArmorTwoSet / top.Items * pullSize;
-            var need = 1.0 / target / bestPerPull;                                       // rating x twos x set
+            var basePerPull = (double)none.ArmorPicked / none.Items * pullSize;     // kept pieces per roll with no jackpots
+            var fullPerPull = (double)all.ArmorPicked / all.Items * pullSize;       // kept pieces per roll when every eligible piece is one
+            var wanted = 1.0 / target;
 
-            double rating, twos, set;
-            if (need >= 1.0)
-                rating = twos = set = need = 1.0;
-            else if (need <= 0.34)
-            {
-                set = 0.34;
-                rating = twos = Math.Sqrt(need / set);
-            }
+            double chance;
+            if (wanted <= basePerPull)
+                chance = 0.0;
+            else if (fullPerPull <= basePerPull)
+                chance = 1.0;
             else
-                rating = twos = set = Math.Pow(need, 1.0 / 3.0);
+                chance = Math.Min(1.0, (wanted - basePerPull) / (fullPerPull - basePerPull));
 
-            string F(double v) => Math.Round(v, 4).ToString("0.####", CultureInfo.InvariantCulture);
+            string F(double v) => Math.Round(v, 5).ToString("0.#####", CultureInfo.InvariantCulture);
 
-            kept.Add($"{profileId}={F(rating)}/{F(twos)}/{F(set)}");
+            kept.Add($"{profileId}={F(chance)}");
             var value = string.Join(",", kept);
 
-            PropertyManager.ModifyString("loot_armor_odds", value);
-            PlayerManager.BroadcastSettingChangeToAuditChannel(session?.Player, "loot_armor_odds", $"Successfully changed server string property loot_armor_odds to {value}");
+            PropertyManager.ModifyString("loot_armor_jackpot", value);
+            PlayerManager.BroadcastSettingChangeToAuditChannel(session?.Player, "loot_armor_jackpot", $"Successfully changed server string property loot_armor_jackpot to {value}");
 
-            var got = rating * twos * set;
+            var expected = basePerPull + chance * (fullPerPull - basePerPull);
+
             var lines = new List<string>
             {
-                $"{label} (Tier {stored.Tier}, rolling at Tier {profile.Tier}, {pullSize:0.##} magic items a roll, {top.Armor * 100.0 / top.Items:0.#}% of them armor).",
-                $"Armor odds set: a rating {F(rating * 100)}%, a rating is a 2 {F(twos * 100)}%, a set {F(set * 100)}%.",
-                $"Expect a Set + rating 2 + usable Epic armor piece about once per {1.0 / (bestPerPull * got):N0} rolls, and a Set + rating 2 piece (any cantrips) about once per {1.0 / (bestPerPullNoEpic * got):N1} rolls.",
-                $"A usable Epic is on {top.ArmorTwoSetEpic * 100.0 / Math.Max(1, top.ArmorTwoSet):0.##}% of this profile's armor at the current Epic settings; that part is not changed here.",
+                $"{label} (Tier {stored.Tier}, rolling at Tier {profile.Tier}, {pullSize:0.##} magic items a roll, {all.Armor * 100.0 / all.Items:0.#}% of them armor).",
+                $"Without jackpots the TopLoot profile keeps about one armor piece per {(basePerPull > 0 ? (1.0 / basePerPull).ToString("N0") : "(none in 20,000 items)")} rolls.",
+                $"With every armor piece that can be one a jackpot: one per {1.0 / fullPerPull:N1} rolls ({all.ArmorPicked * 100.0 / Math.Max(1, all.Armor):0.#}% of armor pieces are kept; the rest are cloth, leather or shields, or miss a floor).",
+                $"Jackpot chance set: {F(chance * 100)}% of armor pieces. Expect a kept piece about once per {(expected > 0 ? (1.0 / expected).ToString("N0") : "?")} rolls.",
             };
 
-            if (need >= 1.0)
-                lines.Add($"That is the most this profile can give: every armor piece now has a set and a rating of 2. The target of {target:N0} needs more Epics (loot_epic_rate) or more items a roll.");
+            if (chance >= 1.0)
+                lines.Add($"That is the most this profile can give. The target of {target:N0} is out of reach.");
+            if (chance <= 0.0)
+                lines.Add($"It already meets the target of {target:N0} without jackpots (loot_armor_odds may be set high for it), so the jackpot chance is 0.");
 
-            lines.Add($"loot_armor_odds is now: {value}");
+            lines.Add($"loot_armor_jackpot is now: {value}");
             lines.Add(isOther ? "Check a monster with: /lootcheck wcid <its wcid> 0 20000" : $"Check it with: /lootcheck {profileId} 0 20000");
 
             foreach (var line in lines)

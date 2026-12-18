@@ -259,6 +259,16 @@ namespace ACE.Server.Factories
             return itemDifficulty;
         }
 
+        /// <summary>JawnTide: would this cantrip, as an Epic, be one worth having on armor?</summary>
+        private static bool JackpotUsable(SpellId cantrip)
+        {
+            var levels = SpellLevelProgression.GetSpellLevels(cantrip);
+            if (levels == null || levels.Count != 4)
+                return false;
+
+            return LootStageRates.IsUsableCantrip(new ACE.Server.Entity.Spell((int)levels[2], false).Name);
+        }
+
         private static List<SpellId> RollCantrips(WorldObject wo, TreasureDeath profile, TreasureRoll roll)
         {
             // no cantrips on dinnerware?
@@ -266,6 +276,11 @@ namespace ACE.Server.Factories
                 return null;
 
             var numCantrips = CantripChance.RollNumCantrips(profile);
+
+            // JawnTide: a jackpot armor piece has at least one cantrip, and one of them is a usable Epic
+            var jackpot = LootStageRates.Jackpot && roll.HasArmorLevel(wo);
+            if (jackpot && numCantrips < 1)
+                numCantrips = 1;
 
             if (numCantrips == 0)
                 return null;
@@ -280,6 +295,34 @@ namespace ACE.Server.Factories
 
                 if (cantrip != SpellId.Undef)
                     cantrips.Add(cantrip);
+            }
+
+            var jackpotCantrip = SpellId.Undef;
+            if (jackpot)
+            {
+                foreach (var cantrip in cantrips)
+                {
+                    if (JackpotUsable(cantrip))
+                    {
+                        jackpotCantrip = cantrip;
+                        break;
+                    }
+                }
+
+                // none of the rolled ones would do: roll for one that does, and let it take the place of one of them
+                for (var i = 0; i < 200 && jackpotCantrip == SpellId.Undef; i++)
+                {
+                    var cantrip = RollCantrip(wo, profile, roll);
+                    if (cantrip != SpellId.Undef && !cantrips.Contains(cantrip) && JackpotUsable(cantrip))
+                        jackpotCantrip = cantrip;
+                }
+
+                if (jackpotCantrip != SpellId.Undef && !cantrips.Contains(jackpotCantrip))
+                {
+                    if (cantrips.Count >= numCantrips && cantrips.Count > 0)
+                        cantrips.Remove(System.Linq.Enumerable.First(cantrips));
+                    cantrips.Add(jackpotCantrip);
+                }
             }
 
             var finalCantrips = new List<SpellId>();
@@ -304,6 +347,10 @@ namespace ACE.Server.Factories
                     cantripLevel = 3;
                 if (cantripLevel == 3 && !LootStageRates.Passes("loot_epic_rate", profile))
                     cantripLevel = 2;
+
+                // the jackpot cantrip is an Epic at the least
+                if (jackpot && cantrip == jackpotCantrip && cantripLevel < 3)
+                    cantripLevel = 3;
 
                 var cantripLevels = SpellLevelProgression.GetSpellLevels(cantrip);
 
