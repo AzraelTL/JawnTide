@@ -55,6 +55,9 @@ namespace ACE.Server.Factories.Tables
             // JawnTide: a loot profile can have its own armor rating chance and its own share of 2s (loot_armor_odds)
             if (profile.Tier < 9 && roll.HasArmorLevel(wo) && !wo.IsShield)
             {
+                if (LootStageRates.Jackpot)
+                    return 2;
+
                 var armorOdds = LootStageRates.GetArmorOdds(profile);
                 var bonusChance = armorOdds.Rating;
                 var bonusTwos = armorOdds.Twos;

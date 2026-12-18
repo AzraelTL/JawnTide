@@ -71,10 +71,59 @@ namespace ACE.Server.Factories
 
         private static void MutateArmor(WorldObject wo, TreasureDeath profile, bool isMagical, LootTables.ArmorType armorType, TreasureRoll roll = null)
         {
+            try
+            {
+                MutateArmorCore(wo, profile, isMagical, armorType, roll);
+            }
+            finally
+            {
+                LootStageRates.Jackpot = false;
+            }
+        }
+
+        private static readonly System.Collections.Generic.HashSet<int> jackpotSoftMaterials = new System.Collections.Generic.HashSet<int> { 3, 4, 5, 6, 7, 8, 52, 53, 54, 55 };   // cloth and leather
+
+        /// <summary>
+        /// JawnTide: can this piece be a jackpot piece? Real armor that can take a set, a rating and an Epic,
+        /// and that is not cloth or leather (loot_armor_jackpot)
+        /// </summary>
+        private static bool JackpotEligible(WorldObject wo, TreasureDeath profile, bool isMagical, LootTables.ArmorType armorType, TreasureRoll roll)
+        {
+            if (roll == null || !isMagical || profile.Tier < 7 || profile.Tier > 8 || profile.Tier < RatingsMinTier)
+                return false;
+
+            if (profile.DisableRatings || profile.DisableSets || profile.DisableEpicCantrips)
+                return false;
+
+            if (PropertyManager.GetBool("loot_disable_ratings").Item || !PropertyManager.GetBool("equipmentsetid_enabled").Item)
+                return false;
+
+            if (armorType == LootTables.ArmorType.SocietyArmor || wo.ItemType != ItemType.Armor || wo.IsShield || !roll.HasArmorLevel(wo))
+                return false;
+
+            if (wo.ClothingPriority == null || (wo.ClothingPriority & (CoverageMask)CoverageMaskHelper.Outerwear) == 0)
+                return false;
+
+            if (jackpotSoftMaterials.Contains((int)(wo.MaterialType ?? 0)))
+                return false;
+
+            return !(wo.Name ?? "").Contains("leather", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void MutateArmorCore(WorldObject wo, TreasureDeath profile, bool isMagical, LootTables.ArmorType armorType, TreasureRoll roll = null)
+        {
             // material type
             var materialType = GetMaterialType(wo, profile.Tier);
             if (materialType > 0)
                 wo.MaterialType = materialType;
+
+            // JawnTide: a small share of armor pieces are jackpot pieces (loot_armor_jackpot)
+            LootStageRates.Jackpot = false;
+            if (JackpotEligible(wo, profile, isMagical, armorType, roll))
+            {
+                var jackpotChance = LootStageRates.JackpotChance(profile);
+                LootStageRates.Jackpot = jackpotChance > 0.0 && ThreadSafeRandom.Next(0.0f, 1.0f) < jackpotChance;
+            }
 
             // item color
             MutateColor(wo);
@@ -193,7 +242,8 @@ namespace ACE.Server.Factories
 
             var mutationFilter = MutationCache.GetMutation(scriptName);
 
-            var success = mutationFilter.TryMutate(wo, profile.Tier, LootStageRates.BonusStatRolls(profile));
+            // a jackpot piece takes the top of the tier's range (the best of 100 rolls)
+            var success = mutationFilter.TryMutate(wo, profile.Tier, LootStageRates.Jackpot ? 100 : LootStageRates.BonusStatRolls(profile));
 
             if (armorType == LootTables.ArmorType.SocietyArmor)
             {
@@ -649,7 +699,7 @@ namespace ACE.Server.Factories
             }
 
             // JawnTide loot stages: only this share of rolled sets is kept
-            var bonusSet = roll != null && roll.HasArmorLevel(wo) && LootStageRates.GetArmorOdds(profile).Set >= 0.0;
+            var bonusSet = LootStageRates.Jackpot || (roll != null && roll.HasArmorLevel(wo) && LootStageRates.GetArmorOdds(profile).Set >= 0.0);
 
             if (wo.EquipmentSetId != null && !bonusSet && !LootStageRates.Passes("loot_set_rate", profile))
             {
@@ -1022,8 +1072,8 @@ namespace ACE.Server.Factories
 
             // JawnTide loot stages: only this share of rolled ratings is kept
             // (a profile with its own armor rating chance has already had the final say)
-            var bonusRated = profile.Tier < 9 && roll.HasArmorLevel(wo) && !wo.IsShield
-                && LootStageRates.GetArmorOdds(profile).Rating >= 0.0;
+            var bonusRated = LootStageRates.Jackpot || (profile.Tier < 9 && roll.HasArmorLevel(wo) && !wo.IsShield
+                && LootStageRates.GetArmorOdds(profile).Rating >= 0.0);
 
             if (!bonusRated && !LootStageRates.Passes("loot_rating_rate", profile))
                 return false;

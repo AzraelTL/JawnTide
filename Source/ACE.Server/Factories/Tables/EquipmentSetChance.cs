@@ -61,7 +61,11 @@ namespace ACE.Server.Factories.Tables
             // JawnTide: a loot profile can have its own armor set chance (loot_armor_odds) and its own list of sets
             var bonusChance = roll.HasArmorLevel(wo) ? LootStageRates.GetArmorOdds(profile).Set : -1.0;
 
-            if (bonusChance >= 0.0)
+            if (LootStageRates.Jackpot)
+            {
+                // a jackpot piece always has a set
+            }
+            else if (bonusChance >= 0.0)
             {
                 if (ThreadSafeRandom.Next(0.0f, 1.0f) >= bonusChance)
                     return null;

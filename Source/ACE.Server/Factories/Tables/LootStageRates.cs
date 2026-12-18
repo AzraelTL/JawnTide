@@ -114,6 +114,87 @@ namespace ACE.Server.Factories.Tables
             return oddsOther ?? noOdds;
         }
 
+        /// <summary>
+        /// JawnTide: true while the armor piece being made is a jackpot piece: it gets an equipment set, a gear rating
+        /// of 2, at least one usable Epic cantrip and the top of the tier's armor level range, all together
+        /// </summary>
+        [System.ThreadStatic]
+        public static bool Jackpot;
+
+        /// <summary>Used by the staff loot commands to try a jackpot chance out on their own thread</summary>
+        [System.ThreadStatic]
+        public static double? TrialJackpot;
+
+        private static string jackpotSource;
+        private static System.Collections.Generic.Dictionary<uint, double> jackpotById = new System.Collections.Generic.Dictionary<uint, double>();
+        private static double jackpotOther;
+
+        /// <summary>
+        /// JawnTide: loot_armor_jackpot, a list such as 10006=0.02,10007=0.003,other=0.0005
+        /// Each entry is a loot profile id (or "other" for every profile without an entry of its own) and the chance,
+        /// from 0 to 1, that one of its armor pieces is a jackpot piece
+        /// </summary>
+        public static double JackpotChance(TreasureDeath profile)
+        {
+            if (TrialJackpot != null)
+                return TrialJackpot.Value;
+
+            var source = PropertyManager.GetString("loot_armor_jackpot").Item ?? "";
+            if (source != jackpotSource)
+            {
+                var byId = new System.Collections.Generic.Dictionary<uint, double>();
+                var other = 0.0;
+
+                foreach (var entry in source.Split(',', ';', ' '))
+                {
+                    var halves = entry.Split('=');
+                    if (halves.Length != 2)
+                        continue;
+
+                    var chance = OddsPart(halves[1]);
+                    if (chance < 0.0)
+                        continue;
+
+                    var name = halves[0].Trim();
+                    if (name.Equals("other", System.StringComparison.OrdinalIgnoreCase))
+                        other = chance;
+                    else if (uint.TryParse(name, out var id))
+                        byId[id] = chance;
+                }
+
+                jackpotById = byId;
+                jackpotOther = other;
+                jackpotSource = source;
+            }
+
+            if (profile != null && jackpotById.TryGetValue(profile.TreasureType, out var own))
+                return own;
+
+            return jackpotOther;
+        }
+
+        private static readonly string[] junkCantrips = { "Tinkering", "Alchemical", "Cooking", "Fletching", "Salvaging", "Monster Attunement", "Lockpick", "Fealty", "Leadership", "Jumping" };
+
+        /// <summary>An Epic or Legendary cantrip worth having on armor: not an Epic bane and not a crafting or other filler skill</summary>
+        public static bool IsUsableCantrip(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return false;
+
+            var epic = name.StartsWith("Epic ");
+            if (!epic && !name.StartsWith("Legendary "))
+                return false;
+
+            if (epic && name.Contains("Bane"))
+                return false;
+
+            foreach (var word in junkCantrips)
+                if (name.Contains(word))
+                    return false;
+
+            return true;
+        }
+
         private static string bonusSetSource;
         private static System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet> bonusSets = new System.Collections.Generic.List<ACE.Entity.Enum.EquipmentSet>();
 
