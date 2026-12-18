@@ -1,3 +1,4 @@
+/* JawnTide: a look for tailoring only. No damage modifier and no slayer bonus, so it is no better to shoot with than a bare launcher. */
 DELETE FROM `weenie` WHERE `class_Id` = 450211;
 
 INSERT INTO `weenie` (`class_Id`, `class_Name`, `type`, `last_Modified`)
@@ -45,10 +46,8 @@ VALUES (450211,   5,  -0.033) /* ManaRate */
      , (450211,  29,    1.18) /* WeaponDefense */
      , (450211,  39,     1.3) /* DefaultScale */
      , (450211,  62,       1) /* WeaponOffense */
-     , (450211,  63,     2.7) /* DamageMod */
      , (450211, 110,    1.67) /* BulkMod */
-     , (450211, 111,       1) /* SizeMod */
-     , (450211, 138,     1.2) /* SlayerDamageBonus */;
+     , (450211, 111,       1) /* SizeMod */;
 
 INSERT INTO `weenie_properties_string` (`object_Id`, `type`, `value`)
 VALUES (450211,   1, 'Corsair''s Arc') /* Name */
