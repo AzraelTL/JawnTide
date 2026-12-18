@@ -48,9 +48,11 @@ namespace ACE.Server.Command.Handlers
         {
             var t = new Tally();
 
+            // the same call a chest or a corpse makes for each of its magic items. (The older single item call
+            // takes another road through the loot code: no gear ratings and its own set rule, so it must not be used here.)
             for (var i = 0; i < numItems; i++)
             {
-                var wo = LootGenerationFactory.CreateRandomLootObjects(profile, true);
+                var wo = LootGenerationFactory.CreateRandomLootObjects_New(profile, ACE.Server.Factories.Enum.TreasureItemCategory.MagicItem);
                 if (wo == null)
                     continue;
 
@@ -178,8 +180,9 @@ namespace ACE.Server.Command.Handlers
             }
             else
             {
-                profile = new TreasureDeath { Tier = tierOrProfile, LootQualityMod = quality };
-                what = $"Tier {tierOrProfile}, quality {quality:0.###}";
+                // a bare tier: the usual monster item mix (8)
+                profile = new TreasureDeath { Tier = tierOrProfile, LootQualityMod = quality, MagicItemTreasureTypeSelectionChances = 8 };
+                what = $"Tier {tierOrProfile}, quality {quality:0.###}, the usual monster item mix";
             }
 
             var t = Roll(profile, numItems);
