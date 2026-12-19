@@ -99,6 +99,10 @@ reachable from the internet.
 
    The last part prints the edit password (keep it to yourself).
 
+   The password is asked for once per browser: a correct one signs that browser in for 30 days (a signed cookie,
+   not the password itself), and the PvP damage page then saves without it and remembers the name. Sign out with the
+   button on that page. Changing `MONITOR_EDIT_PASSWORD` signs every browser out.
+
 3. Build and start it:
 
        docker compose -f ~/JawnTide/Ops/monitor/compose.yml --env-file ~/jawntide-server/.env up -d --build && sleep 15 && docker logs --tail 5 ace-monitor

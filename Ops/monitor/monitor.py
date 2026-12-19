@@ -12,6 +12,8 @@ for history (XP gain rates and leveling spots come from that), and serves web pa
 It never writes to the game databases. Its one write is the wiki contributor list (ace_wiki.contributor), set with
 the Wiki checkboxes on the Levels page.
 """
+import base64
+import hashlib
 import hmac
 import html
 import json
@@ -1053,6 +1055,58 @@ def casting_page():
 DAMAGE_RX = re.compile(r"dmg|damage|crit|armor|resist|rending|slayer|absorb|cleav")
 EDIT_PASSWORD = os.environ.get("MONITOR_EDIT_PASSWORD", "")
 
+# Signing in: a correct edit password gives the browser a signed pass (a cookie) for SIGN_IN_DAYS, so the password
+# is typed once and not for every save. The pass holds an expiry time and the name to show in Recent changes, and
+# is signed with a key made from the edit password: changing MONITOR_EDIT_PASSWORD cancels every pass.
+SIGN_IN_COOKIE = "jt_edit"
+SIGN_IN_DAYS = 30
+
+
+def _pass_key():
+    return hashlib.sha256(("jawntide-monitor-edit|" + EDIT_PASSWORD).encode()).digest()
+
+
+def make_pass(name):
+    """The cookie value for a signed-in browser."""
+    expires = int(time.time()) + SIGN_IN_DAYS * 86400
+    who = base64.urlsafe_b64encode((name or "admin page")[:64].encode()).decode().rstrip("=")
+    body = f"{expires}.{who}"
+    sig = hmac.new(_pass_key(), body.encode(), hashlib.sha256).hexdigest()
+    return f"{body}.{sig}"
+
+
+def read_pass(cookie_header):
+    """The signed-in name from a Cookie header, or None when there is no valid, unexpired pass."""
+    if not EDIT_PASSWORD or not cookie_header:
+        return None
+    for part in cookie_header.split(";"):
+        k, _, v = part.strip().partition("=")
+        if k != SIGN_IN_COOKIE:
+            continue
+        bits = v.split(".")
+        if len(bits) != 3:
+            return None
+        body = f"{bits[0]}.{bits[1]}"
+        good = hmac.new(_pass_key(), body.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(good.encode(), bits[2].encode()):
+            return None
+        try:
+            if int(bits[0]) < time.time():
+                return None
+            return base64.urlsafe_b64decode(bits[1] + "=" * (-len(bits[1]) % 4)).decode("utf-8", "replace") or "admin page"
+        except Exception:
+            return None
+    return None
+
+
+def pass_cookie(value, days=SIGN_IN_DAYS):
+    """A Set-Cookie value. days=0 removes the pass."""
+    return f"{SIGN_IN_COOKIE}={value}; Path=/; Max-Age={days * 86400}; HttpOnly; SameSite=Strict"
+
+
+def password_ok(form):
+    return bool(EDIT_PASSWORD) and hmac.compare_digest(form.get("password", [""])[0].encode(), EDIT_PASSWORD.encode())
+
 
 def damage_settings(cat):
     return [r for r in cat["settings"] if r["type"] != "string" and (r["area"] in ("PvP damage tuning", "Arena PvP damage tuning") or DAMAGE_RX.search(r["key"]))]
@@ -1067,7 +1121,7 @@ def shard_rows(sql, args=None):
         conn.close()
 
 
-def pvp_page(sent, bad):
+def pvp_page(sent, bad, user=None):
     cat = load_catalog()
     try:
         stored = live_settings()
@@ -1107,16 +1161,22 @@ def pvp_page(sent, bad):
     hist = "".join(f'<tr><td>{fmt_t(t)}</td><td>{e(b or "")}</td><td><code>{e(k)}</code></td><td class="n">{e(v)}</td>'
                    f'<td class="{"yes" if st == "applied" else "no" if st == "rejected" else "muted"}">{e(st)}</td><td class="muted">{e(m or "")}</td></tr>'
                    for t, b, k, v, st, m in recent)
+    if user:
+        signed = (f'<form method="post" action="/sign-out" class="filters"><span class="yes">Signed in as {e(user)}: no password needed on this browser.</span> '
+                  f'<button>Sign out</button></form>')
+        pw_box = ""
+    else:
+        signed = ""
+        pw_box = '<input type="password" name="password" placeholder="Edit password" aria-label="Edit password" autocomplete="current-password">\n'
     body = f"""<h2>PvP damage settings</h2>
-<p class="muted">Every server setting about damage, with its live value. Change values, enter the edit password and press Save: the game server applies them
+<p class="muted">Every server setting about damage, with its live value. Change values and press Save (the edit password is asked for once, then this browser stays signed in for {SIGN_IN_DAYS} days): the game server applies them
 within about 5 seconds, exactly like <code>@modifydouble</code> (also posted on the audit channel, except loot and PvP settings). Highlighted rows differ from the default ({changed_count}).
 The <b>Arena PvP damage tuning</b> group holds the same settings for inside arenas: -1 means the same as outside, any other value replaces the outside value in every arena match.
 Measure the effect on a <a href="/dummy">Target Drudge</a>.</p>
 {note}{err}
-<form method="post" action="/pvp-set">
+{signed}<form method="post" action="/pvp-set">
 <div class="filters"><input id="q" type="search" placeholder="Search names and descriptions" aria-label="Search settings">
-<input type="password" name="password" placeholder="Edit password" aria-label="Edit password" autocomplete="current-password">
-<input name="by" placeholder="Your name" aria-label="Your name" size="12"> <button>Save changes</button> <span id="cnt" class="muted"></span></div>
+{pw_box}<input name="by" placeholder="Your name" aria-label="Your name" size="12" value="{e(user or "")}"> <button>Save changes</button> <span id="cnt" class="muted"></span></div>
 <div class="wrap"><table id="t"><thead><tr><th>Setting</th><th class="n">Value</th><th class="n">Default</th><th>What it does</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table></div></form>
 <h2>Recent changes</h2>
@@ -1135,14 +1195,15 @@ Measure the effect on a <a href="/dummy">Target Drudge</a>.</p>
     return page("PvP damage", body, refresh=False)
 
 
-def pvp_set(form):
-    """Queues every changed value as a settings_request row. Returns (count sent, error)."""
+def pvp_set(form, user=None):
+    """Queues every changed value as a settings_request row. Returns (count sent, error).
+    user is the name from a valid sign-in pass, or None: then the form must carry the edit password."""
     if not EDIT_PASSWORD:
         return 0, "Editing is off: MONITOR_EDIT_PASSWORD is not set."
-    if not hmac.compare_digest(form.get("password", [""])[0].encode(), EDIT_PASSWORD.encode()):
+    if user is None and not password_ok(form):
         return 0, "Wrong edit password. Nothing was changed."
     allowed = {r["key"]: r["type"] for r in damage_settings(load_catalog())}
-    by = (form.get("by", [""])[0].strip() or "admin page")[:64]
+    by = (form.get("by", [""])[0].strip() or user or "admin page")[:64]
     changes = []
     for name, vals in form.items():
         if not name.startswith("v:"):
@@ -1632,7 +1693,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         try:
             origin = self.headers.get("Origin")
-            if url.path not in ("/wiki-contributor", "/pvp-set", "/dummy-set") or (origin and urlparse(origin).netloc != self.headers.get("Host", "")):
+            if url.path not in ("/wiki-contributor", "/pvp-set", "/dummy-set", "/sign-out") or (origin and urlparse(origin).netloc != self.headers.get("Host", "")):
                 self.send_error(403)
                 return
             n = min(int(self.headers.get("Content-Length") or 0), 200000 if url.path == "/pvp-set" else 8000)
@@ -1644,10 +1705,22 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
+            if url.path == "/sign-out":
+                self.send_response(303)
+                self.send_header("Location", "/pvp")
+                self.send_header("Set-Cookie", pass_cookie("", 0))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             if url.path == "/pvp-set":
-                sent, bad = pvp_set(form)
+                user = read_pass(self.headers.get("Cookie"))
+                allowed_in = user is not None or password_ok(form)
+                sent, bad = pvp_set(form, user)
                 self.send_response(303)
                 self.send_header("Location", f"/pvp?sent={sent}" + (f"&bad={quote(bad)}" if bad else ""))
+                if allowed_in:
+                    # sign this browser in (or renew its pass), remembering the name it used
+                    self.send_header("Set-Cookie", pass_cookie(make_pass(form.get("by", [""])[0].strip() or user)))
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
@@ -1691,7 +1764,7 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/settings":
                 body = settings_page()
             elif url.path == "/pvp":
-                body = pvp_page(q.get("sent", [""])[0] if q.get("sent", ["0"])[0] != "0" else "", q.get("bad", [""])[0])
+                body = pvp_page(q.get("sent", [""])[0] if q.get("sent", ["0"])[0] != "0" else "", q.get("bad", [""])[0], read_pass(self.headers.get("Cookie")))
             elif url.path == "/dummy.csv":
                 d = q.get("days", [""])[0]
                 data = dummy_csv(q.get("name", [""])[0], d if d.isdigit() else "").encode("utf-8")
@@ -1715,6 +1788,10 @@ class Handler(BaseHTTPRequestHandler):
                 body = weapons_page(q.get("run", [""])[0])
             elif url.path == "/dummy":
                 body = dummy_page(q.get("name", [""])[0], q.get("sent", [""])[0], q.get("bad", [""])[0])
+                who = read_pass(self.headers.get("Cookie"))
+                if who:     # a signed-in browser has its name filled in on the Target Drudge form too
+                    body = body.replace('<input name="by" placeholder="Your name" size="12" aria-label="Your name">',
+                                        f'<input name="by" placeholder="Your name" size="12" aria-label="Your name" value="{e(who)}">')
             elif url.path == "/health":
                 body = "ok"
             else:
