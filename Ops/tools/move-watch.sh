@@ -75,7 +75,7 @@ END {
     for (n in j) {
         printf "%s: %d jumps, average power claimed %.2f, average stamina cost %d\n", n, j[n], pw[n] / j[n], cost[n] / j[n];
         printf "  faster off the ground than the power claimed gives: %d (%d%%), worst %.1f times | claimed no power: %d | with less stamina than the cost: %d\n", st[n], 100 * st[n] / j[n], worst[n], np[n], out[n];
-        printf "  at full-power speed: %d (%d%%). On the ground before those (estimate): under 0.25s %d, to 0.5s %d, to 1s %d, longer %d\n", f[n], 100 * f[n] / j[n], fg[n, 0], fg[n, 1], fg[n, 2], fg[n, 3];
+        printf "  at full-power speed: %d (%d%%)\n", f[n], 100 * f[n] / j[n];
     }
 }'
 fi
