@@ -121,7 +121,7 @@ namespace ACE.Server.Factories
             LootStageRates.Jackpot = false;
             if (JackpotEligible(wo, profile, isMagical, armorType, roll))
             {
-                var jackpotChance = LootStageRates.JackpotChance(profile);
+                var jackpotChance = LootStageRates.JackpotChance(profile) * LootStageRates.MobRate;
                 LootStageRates.Jackpot = jackpotChance > 0.0 && ThreadSafeRandom.Next(0.0f, 1.0f) < jackpotChance;
             }
 

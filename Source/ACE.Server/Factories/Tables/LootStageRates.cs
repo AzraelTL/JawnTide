@@ -242,6 +242,39 @@ namespace ACE.Server.Factories.Tables
         }
 
         /// <summary>
+        /// Set while a monster's loot is being made: loot_mob_rate_mult for a monster that died anywhere but the
+        /// Peddler's Outpost island or its dungeons, otherwise unset. Chests, vendors and rewards never set it.
+        /// </summary>
+        [System.ThreadStatic]
+        private static double? mobRate;
+
+        /// <summary>
+        /// What the kept shares (Epic and Legendary cantrips, equipment sets, gear ratings), the jackpot armor chance
+        /// and the Epic Blood Thirst chance are multiplied by for the loot being made right now. 1 = no change
+        /// </summary>
+        public static double MobRate => mobRate ?? 1.0;
+
+        /// <summary>
+        /// Call before making the loot of a monster that died at this landblock, and EndMobLoot after (in a finally)
+        /// </summary>
+        public static void BeginMobLoot(ushort landblock)
+        {
+            if (ACE.Server.Entity.Landblock.IsIslandLandblockId(landblock))
+            {
+                mobRate = null;
+                return;
+            }
+
+            var mult = PropertyManager.GetDouble("loot_mob_rate_mult").Item;
+            mobRate = mult >= 0.0 && mult != 1.0 ? mult : (double?)null;
+        }
+
+        public static void EndMobLoot()
+        {
+            mobRate = null;
+        }
+
+        /// <summary>
         /// The final say on a top result that has already been rolled. The named setting is the share that is
         /// kept: 1 keeps them all, 0.2 keeps one in five, 0 keeps none. It applies to every loot profile. While
         /// loot_quality_edge is on, the share is multiplied by (1 + edge x the profile's quality), so better
@@ -260,6 +293,9 @@ namespace ACE.Server.Factories.Tables
 
             if (rate < 1.0 && IsBonus(profile))
                 rate *= PropertyManager.GetDouble("loot_bonus_rate_mult").Item;
+
+            // monster loot away from the island (loot_mob_rate_mult)
+            rate *= MobRate;
 
             if (rate >= 1.0)
                 return true;

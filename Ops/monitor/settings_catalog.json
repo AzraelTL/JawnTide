@@ -908,6 +908,30 @@
    "area": "Arena"
   },
   {
+   "key": "arena_1v1_min_damage",
+   "type": "long",
+   "default": "100",
+   "jawntide": true,
+   "desc": "JawnTide arenas: in a 1v1, a player who did not win and dealt less damage than this gets no rewards and no PK quest progress for the match. 0 = off",
+   "area": "Arena"
+  },
+  {
+   "key": "arena_1v1_pair_hours",
+   "type": "double",
+   "default": "24.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: the window, in hours, arena_1v1_pair_limit counts matches between the same two players over",
+   "area": "Arena"
+  },
+  {
+   "key": "arena_1v1_pair_limit",
+   "type": "long",
+   "default": "5",
+   "jawntide": true,
+   "desc": "JawnTide arenas: the same two players (accounts or addresses) are rewarded, and get PK quest progress, for at most this many 1v1 matches against each other in arena_1v1_pair_hours. 0 = no limit",
+   "area": "Arena"
+  },
+  {
    "key": "arena_allow_observers",
    "type": "bool",
    "default": "true",
@@ -977,102 +1001,6 @@
    "default": "25",
    "jawntide": false,
    "desc": "the minimum level required to join an arena queue",
-   "area": "Arena"
-  },
-  {
-   "key": "pk_farm_guard",
-   "type": "bool",
-   "default": "true",
-   "jawntide": true,
-   "desc": "JawnTide: keeps farmed players out of the PK quest credit pool. A victim who has died to PK kills too often (pk_farm_deaths_limit, pk_farm_burst_limit) gives no PK quest credit, and one killer only gets so many credits from one victim (pk_farm_pair_limit). Only PK quest credit is withheld. /pkfarm lists and overrides",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pk_farm_deaths_limit",
-   "type": "long",
-   "default": "6",
-   "jawntide": true,
-   "desc": "JawnTide PK farm guard: a victim (character, account or address) who has died to quest-eligible PK kills this many times in pk_farm_deaths_hours gives no PK quest credit until old deaths leave the window. 0 = off",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pk_farm_deaths_hours",
-   "type": "double",
-   "default": "24",
-   "jawntide": true,
-   "desc": "JawnTide PK farm guard: the window, in hours, pk_farm_deaths_limit counts a victim's PK deaths over",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pk_farm_burst_limit",
-   "type": "long",
-   "default": "3",
-   "jawntide": true,
-   "desc": "JawnTide PK farm guard: the same as pk_farm_deaths_limit, for deaths in the last pk_farm_burst_minutes. 0 = off",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pk_farm_burst_minutes",
-   "type": "double",
-   "default": "30",
-   "jawntide": true,
-   "desc": "JawnTide PK farm guard: the window, in minutes, pk_farm_burst_limit counts a victim's PK deaths over",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pk_farm_pair_limit",
-   "type": "long",
-   "default": "3",
-   "jawntide": true,
-   "desc": "JawnTide PK farm guard: the same killer (account or address) gets PK quest credit from the same victim (account or address) at most this many times in pk_farm_pair_hours. 0 = no limit",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pk_farm_pair_hours",
-   "type": "double",
-   "default": "24",
-   "jawntide": true,
-   "desc": "JawnTide PK farm guard: the window, in hours, pk_farm_pair_limit counts credits from the same victim over",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pk_farm_blocked",
-   "type": "string",
-   "default": "",
-   "jawntide": true,
-   "desc": "JawnTide PK farm guard: character ids that never give PK quest credit when killed (set with /pkfarm block)",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pk_farm_exempt",
-   "type": "string",
-   "default": "",
-   "jawntide": true,
-   "desc": "JawnTide PK farm guard: character ids that are never treated as farmed out (set with /pkfarm exempt)",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "arena_1v1_min_damage",
-   "type": "long",
-   "default": "100",
-   "jawntide": true,
-   "desc": "JawnTide arenas: in a 1v1, a player who did not win and dealt less damage than this gets no rewards and no PK quest progress for the match. 0 = off",
-   "area": "Arena"
-  },
-  {
-   "key": "arena_1v1_pair_limit",
-   "type": "long",
-   "default": "5",
-   "jawntide": true,
-   "desc": "JawnTide arenas: the same two players (accounts or addresses) are rewarded, and get PK quest progress, for at most this many 1v1 matches against each other in arena_1v1_pair_hours. 0 = no limit",
-   "area": "Arena"
-  },
-  {
-   "key": "arena_1v1_pair_hours",
-   "type": "double",
-   "default": "24",
-   "jawntide": true,
-   "desc": "JawnTide arenas: the window, in hours, arena_1v1_pair_limit counts matches between the same two players over",
    "area": "Arena"
   },
   {
@@ -2124,6 +2052,78 @@
    "area": "PvP & player killers"
   },
   {
+   "key": "pk_farm_blocked",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: character ids that never give PK quest credit when killed (set with /pkfarm block)",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_burst_limit",
+   "type": "long",
+   "default": "3",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the same, for deaths in the last pk_farm_burst_minutes. 0 = off",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_burst_minutes",
+   "type": "double",
+   "default": "30.0",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the window, in minutes, pk_farm_burst_limit counts a victim's PK deaths over",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_deaths_hours",
+   "type": "double",
+   "default": "24.0",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the window, in hours, pk_farm_deaths_limit counts a victim's PK deaths over",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_deaths_limit",
+   "type": "long",
+   "default": "6",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: a victim (character, account or address) who has died to quest-eligible PK kills this many times in pk_farm_deaths_hours gives no PK quest credit until old deaths leave the window. 0 = off",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_exempt",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: character ids that are never treated as farmed out (set with /pkfarm exempt)",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_guard",
+   "type": "bool",
+   "default": "true",
+   "jawntide": true,
+   "desc": "keeps farmed players out of the PK quest credit pool. A victim who has died to PK kills too often (pk_farm_deaths_limit, pk_farm_burst_limit) gives no PK quest credit, and one killer only gets so many credits from one victim (pk_farm_pair_limit). Only PK quest credit is withheld. /pkfarm lists and overrides",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_pair_hours",
+   "type": "double",
+   "default": "24.0",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the window, in hours, pk_farm_pair_limit counts credits from the same victim over",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_farm_pair_limit",
+   "type": "long",
+   "default": "3",
+   "jawntide": true,
+   "desc": "JawnTide PK farm guard: the same killer (account or address) gets PK quest credit from the same victim (account or address) at most this many times in pk_farm_pair_hours. 0 = no limit",
+   "area": "PvP & player killers"
+  },
+  {
    "key": "pk_kill_diminish_hours",
    "type": "double",
    "default": "3.0",
@@ -2153,6 +2153,14 @@
    "default": "",
    "jawntide": false,
    "desc": "Webhook used for sending PK Kill messages.",
+   "area": "PvP & player killers"
+  },
+  {
+   "key": "pk_logout_delay",
+   "type": "long",
+   "default": "20",
+   "jawntide": true,
+   "desc": "seconds a PK who was in a PK fight in the last 2 minutes stays frozen in the world after clicking logout (separate from pk_timer)",
    "area": "PvP & player killers"
   },
   {
@@ -2188,11 +2196,11 @@
    "area": "PvP & player killers"
   },
   {
-   "key": "pk_logout_delay",
-   "type": "long",
-   "default": "20",
+   "key": "pk_silent_return_seconds",
+   "type": "double",
+   "default": "0.0",
    "jawntide": true,
-   "desc": "Seconds a PK who was in a PK fight in the last 2 minutes stays frozen in the world after clicking logout (separate from pk_timer)",
+   "desc": "PKs only. When the client has sent no position for this many seconds and the server's own copy of the player has moved away from the last position the client reported, the server's copy is put back there and stopped. A moving client reports about once a second. 0 = off, try 4",
    "area": "PvP & player killers"
   },
   {
@@ -2225,14 +2233,6 @@
    "default": "0.05",
    "jawntide": false,
    "desc": "minimum open-world PK-kill XP reward as a fraction of the killer's XP-to-next-level",
-   "area": "PvP & player killers"
-  },
-  {
-   "key": "pvp_xp_modifier",
-   "type": "double",
-   "default": "1.0",
-   "jawntide": true,
-   "desc": "Scales all PvP XP: arena rewards, PK quest XP rewards and open-world PK kill XP (0.5 = half). Applied on top of xp_modifier and quest_xp_modifier",
    "area": "PvP & player killers"
   },
   {
@@ -2276,12 +2276,12 @@
    "area": "PvP & player killers"
   },
   {
-   "key": "enlightenment_enabled",
-   "type": "bool",
-   "default": "false",
+   "key": "pvp_xp_modifier",
+   "type": "double",
+   "default": "1.0",
    "jawntide": true,
-   "desc": "Players can enlighten. Off for now; @modifybool enlightenment_enabled true to allow it",
-   "area": "XP, levels & luminance"
+   "desc": "scales all PvP XP: arena rewards, PK quest XP rewards and open-world PK kill XP (0.5 = half). Applied on top of xp_modifier and quest_xp_modifier",
+   "area": "PvP & player killers"
   },
   {
    "key": "advocate_fane_auto_bestow_level",
@@ -2588,6 +2588,30 @@
    "area": "Loot & salvage"
   },
   {
+   "key": "loot_armor_jackpot",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "jackpot armor by loot profile, no spaces: 10006=0.02,10007=0.003,other=0.0005 Each entry is a death treasure profile id, or other for every profile without its own entry, and the chance from 0 to 1 that one of its armor pieces (real armor, not cloth or leather, loot tier 7 or 8) is a jackpot piece: an equipment set, a gear rating of 2, at least one usable Epic cantrip and the top of the armor level range, all together. /loottarget fills an entry in for you",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_armor_odds",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "armor odds by loot profile, no spaces: 10006=0.25/0.25/0.34,10007=0.1/0.2/0.34,other=-/0.15/- Each entry is a death treasure profile id, or other for every profile without its own entry, then three chances from 0 to 1: armor has a gear rating / a rating is a 2 and not a 1 (below loot tier 9) / armor has an equipment set. A dash keeps the normal rule for that one. /loottarget fills an entry in for you",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_bonus_armor_sets",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "the equipment sets armor can roll from the chests in loot_bonus_profiles and from the profiles listed by id in loot_armor_odds, by name, comma separated (Soldiers, Adepts, Archers, Defenders, Tinkers, Crafters, Hearty, Dexterous, Wise, Swift, Hardened, Reinforced, Interlocking, Flameproof, Acidproof, Coldproof, Lightningproof). Empty = any of them",
+   "area": "Loot & salvage"
+  },
+  {
    "key": "loot_bonus_profiles",
    "type": "string",
    "default": "10006",
@@ -2609,30 +2633,6 @@
    "default": "2",
    "jawntide": true,
    "desc": "random loot from the chests in loot_bonus_profiles (Hera's Vault) rolls weapon stats and armor level this many times and keeps the best. 1 = no bonus, max 10. A weapon uses the higher of this and loot_weapon_stat_rolls",
-   "area": "Loot & salvage"
-  },
-  {
-   "key": "loot_bonus_armor_sets",
-   "type": "string",
-   "default": "",
-   "jawntide": true,
-   "desc": "the equipment sets armor can roll from the chests in loot_bonus_profiles and from the profiles listed by id in loot_armor_odds, by name, comma separated: Soldiers, Adepts, Archers, Defenders, Tinkers, Crafters, Hearty, Dexterous, Wise, Swift, Hardened, Reinforced, Interlocking, Flameproof, Acidproof, Coldproof, Lightningproof. Empty = any of them",
-   "area": "Loot & salvage"
-  },
-  {
-   "key": "loot_armor_odds",
-   "type": "string",
-   "default": "",
-   "jawntide": true,
-   "desc": "armor odds by loot profile, no spaces, for example 10006=0.25/0.25/0.34,10007=0.1/0.2/0.34,other=-/0.15/- Each entry is a death treasure profile id (10006 Hera's Vault, 10007 Darkbeat's Storage Locker), or other for every profile without its own entry (monsters and other chests), then three chances from 0 to 1: armor has a gear rating / a rating is a 2 and not a 1 / armor has an equipment set. A dash keeps the normal rule.",
-   "area": "Loot & salvage"
-  },
-  {
-   "key": "loot_armor_jackpot",
-   "type": "string",
-   "default": "",
-   "jawntide": true,
-   "desc": "jackpot armor by loot profile, no spaces, for example 10006=0.02,10007=0.003,other=0.0005 Each entry is a death treasure profile id (10006 Hera's Vault, 10007 Darkbeat's Storage Locker), or other for monsters and every chest without its own entry, and the chance from 0 to 1 that one of its armor pieces is a jackpot piece: an equipment set, a gear rating of 2, a usable Epic cantrip and the top of the armor level range, all together. Only real armor that is not cloth or leather can be one. The in game command /loottarget works the chance out for you",
    "area": "Loot & salvage"
   },
   {
@@ -2665,6 +2665,14 @@
    "default": "0",
    "jawntide": true,
    "desc": "highest loot tier random loot (corpses, chests, monster equipment) can roll. Higher tiers roll as this tier. 0 = no cap",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "loot_mob_rate_mult",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": true,
+   "desc": "monster corpse loot everywhere except the Peddler's Outpost island and its dungeons keeps this share of its top results: Epic and Legendary cantrips, equipment sets, gear ratings, jackpot armor and Epic Blood Thirst on weapons. 1 = no change, 0.1 = one tenth as many, 0 = none. Chests, vendors and quest rewards are not affected",
    "area": "Loot & salvage"
   },
   {
@@ -2801,6 +2809,22 @@
    "default": "false",
    "jawntide": false,
    "desc": "in retail, if 2 salvage bags were combined beyond 100 structure, the overages would be lost",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "skeletal_rynshay_loot_chance",
+   "type": "double",
+   "default": "0.0",
+   "jawntide": true,
+   "desc": "when loot rolls a piece of armor, the chance (0 to 1) that it is a Skeletal Rynshay piece (any of the nine slots, any colour). It is an armor type of its own: no other type is singled out to make room. Its stats are rolled the way platemail's are. 0 = they never drop",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "skeletal_rynshay_loot_min_tier",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "the lowest loot tier in which Skeletal Rynshay pieces can drop (see skeletal_rynshay_loot_chance)",
    "area": "Loot & salvage"
   },
   {
@@ -3468,6 +3492,14 @@
    "area": "Accounts, logins & security"
   },
   {
+   "key": "banned_name_words",
+   "type": "string",
+   "default": "",
+   "jawntide": true,
+   "desc": "comma-separated words that may not appear in a character name (creation and /buyrename) or a custom title, on top of the game's own taboo table. A word is matched anywhere in the name, ignoring case, spaces and punctuation, so keep to whole words: a short one blocks every name that contains it",
+   "area": "Accounts, logins & security"
+  },
+  {
    "key": "block_vpn_connections",
    "type": "bool",
    "default": "false",
@@ -3560,7 +3592,7 @@
    "type": "string",
    "default": "",
    "jawntide": true,
-   "desc": "Comma-separated per-IP overrides for how many game sessions (clients logged in at once) an IP may have, formatted 'ip:count'. Example: '203.0.113.42:6'. IPs not listed use MaximumAllowedSessionsPerIPAddress from Config.js. Set with /setipsessions",
+   "desc": "comma-separated per-IP overrides for how many game sessions (clients logged in at once) an IP may have, formatted 'ip:count'. Example: '203.0.113.42:6'. IPs not listed use MaximumAllowedSessionsPerIPAddress from Config.js. Set with /setipsessions",
    "area": "Accounts, logins & security"
   },
   {
@@ -3617,6 +3649,14 @@
    "default": "false",
    "jawntide": false,
    "desc": "if TRUE, will show on first login that the player earned bonus item (Blackmoor's Favor and/or Asheron's Benediction), disabled by default because msg is kind of odd on an emulator",
+   "area": "Accounts, logins & security"
+  },
+  {
+   "key": "target_drudge_split_sessions",
+   "type": "bool",
+   "default": "true",
+   "jawntide": true,
+   "desc": "if TRUE, a Target Drudge closes and saves an attacker's damage session as soon as they hit it with a different weapon (or a different wand or spell), so every weapon gets its own session and its own damage per second. If FALSE, a session only ends 15 seconds after the last hit or with /dummy next, and everything used in between is recorded in the one session",
    "area": "Accounts, logins & security"
   },
   {
@@ -3852,78 +3892,6 @@
    "area": "Combat & magic"
   },
   {
-   "key": "move_log",
-   "type": "long",
-   "default": "1",
-   "jawntide": true,
-   "desc": "the movement record, a text file a day in the server's Logs folder (Movement_DATE.txt) for looking things up later. 0 = only characters being watched with /watchmove. 1 = every jump of every player. 2 = also a line for every 5 seconds each player spends moving (large: hundreds of MB a day on a busy server)",
-   "area": "Combat & magic"
-  },
-  {
-   "key": "move_log_days",
-   "type": "long",
-   "default": "14",
-   "jawntide": true,
-   "desc": "movement record files older than this many days are removed. 0 = keep them all",
-   "area": "Combat & magic"
-  },
-  {
-   "key": "hop_guard_walls",
-   "type": "long",
-   "default": "1",
-   "jawntide": true,
-   "desc": "part of hop_guard. When a client reports a move faster than its character can run, the server traces the straight line to the reported spot through its own copy of the world (walls, floors, doors; other creatures are not counted). 0 = off. 1 = only write a [FLAG] HOP kind=wall line when something solid is in the way. 2 = also refuse the move and send the client back. Ordinary movement is never traced. Indoors it also covers a move of any length that ends in a wall or outside every room (kind=inside)",
-   "area": "Combat & magic"
-  },
-  {
-   "key": "hop_guard",
-   "type": "long",
-   "default": "1",
-   "jawntide": true,
-   "desc": "refuses a position from a client that its character could not have reached by moving (a teleport or 'hop' tool). 0 = off. 1 = only write a [FLAG] HOP line to the server log. 2 = also refuse a move made from a standstill (the client had no movement command in and jumps to another spot) and send the client back. 3 = also refuse a move that is further than its fastest run allows. Teleports, portals, recalls and staff characters are left out",
-   "area": "Combat & magic"
-  },
-  {
-   "key": "hop_guard_resync",
-   "type": "bool",
-   "default": "true",
-   "jawntide": true,
-   "desc": "part of hop_guard. After a position is refused the client is sent back, and the positions it sent before that reached it are dropped (for at most 2 seconds) instead of being judged and logged again. false = judge every position as before",
-   "area": "Combat & magic"
-  },
-  {
-   "key": "hop_guard_ratio",
-   "type": "double",
-   "default": "1.3",
-   "jawntide": true,
-   "desc": "hop_guard allows a character this many times its fastest run speed over the ground",
-   "area": "Combat & magic"
-  },
-  {
-   "key": "hop_guard_seconds",
-   "type": "double",
-   "default": "1.5",
-   "jawntide": true,
-   "desc": "hop_guard banks this many seconds of travel while nothing arrives from a client, so positions held up by lag and arriving together are not counted as a hop. Higher = more tolerant of lag, and a larger single hop gets through while running",
-   "area": "Combat & magic"
-  },
-  {
-   "key": "hop_guard_standing_distance",
-   "type": "double",
-   "default": "4",
-   "jawntide": true,
-   "desc": "hop_guard counts a move from a standstill as a hop when it is further than this many metres",
-   "area": "Combat & magic"
-  },
-  {
-   "key": "target_drudge_split_sessions",
-   "type": "bool",
-   "default": "true",
-   "jawntide": true,
-   "desc": "if TRUE, a Target Drudge closes and saves an attacker's damage session as soon as they hit it with a different weapon (or a different wand or spell), so every weapon gets its own session and its own damage per second. If FALSE, a session only ends 15 seconds after the last hit or with /dummy next, and everything used in between is recorded in the one session",
-   "area": "Combat & magic"
-  },
-  {
    "key": "target_drudge_underclothes_armor",
    "type": "long",
    "default": "0",
@@ -4009,6 +3977,38 @@
    "default": "3600",
    "jawntide": false,
    "desc": "the amount of time in seconds a deleted character can be restored",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "cheat_flag_clock_seconds",
+   "type": "double",
+   "default": "0.75",
+   "jawntide": true,
+   "desc": "cheat_flag_log notes a client whose clock gains this many seconds or more on real time within about a minute. 0 = no clock notes",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "cheat_flag_jump_ratio",
+   "type": "double",
+   "default": "1.1",
+   "jawntide": true,
+   "desc": "cheat_flag_log notes a jump whose take-off speed is above this many times the most the character's Jump skill (upward) or Run skill (over the ground) allows",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "cheat_flag_log",
+   "type": "bool",
+   "default": "true",
+   "jawntide": true,
+   "desc": "writes a [FLAG] line to the server log when a client reports more than its character can do: a jump or a travel speed above what the server's own Run and Jump skill for it allow, a single move that is too far, or a client clock that gains on real time. Log only, for staff; nothing is refused, changed or shown to players. See Ops/CHEAT-FLAGS.md",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "cheat_flag_speed_ratio",
+   "type": "double",
+   "default": "1.3",
+   "jawntide": true,
+   "desc": "cheat_flag_log notes a travel speed above this many times the fastest the character can run (averaged over 15 seconds or more)",
    "area": "Server & everything else"
   },
   {
@@ -4116,6 +4116,14 @@
    "area": "Server & everything else"
   },
   {
+   "key": "enlightenment_enabled",
+   "type": "bool",
+   "default": "false",
+   "jawntide": true,
+   "desc": "players can enlighten. Off for now; @modifybool enlightenment_enabled true to allow it",
+   "area": "Server & everything else"
+  },
+  {
    "key": "fastbuff",
    "type": "bool",
    "default": "true",
@@ -4172,6 +4180,54 @@
    "area": "Server & everything else"
   },
   {
+   "key": "hop_guard",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "refuses a position from a client that its character could not have reached by moving (a teleport or 'hop' tool). 0 = off. 1 = only write a [FLAG] HOP line to the server log. 2 = also refuse a move made from a standstill (the client had no movement command in and jumps to another spot) and send the client back. 3 = also refuse a move that is further than its fastest run allows. Teleports, portals, recalls and staff characters are left out",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "hop_guard_ratio",
+   "type": "double",
+   "default": "1.3",
+   "jawntide": true,
+   "desc": "hop_guard allows a character this many times its fastest run speed over the ground",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "hop_guard_resync",
+   "type": "bool",
+   "default": "true",
+   "jawntide": true,
+   "desc": "part of hop_guard. After a position is refused the client is sent back, and the positions it sent before that reached it are dropped (for at most 2 seconds) instead of being judged and logged again. false = judge every position as before",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "hop_guard_seconds",
+   "type": "double",
+   "default": "1.5",
+   "jawntide": true,
+   "desc": "hop_guard banks this many seconds of travel while nothing arrives from a client, so positions held up by lag and arriving together are not counted as a hop. Higher = more tolerant of lag, and a larger single hop gets through while running",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "hop_guard_standing_distance",
+   "type": "double",
+   "default": "4",
+   "jawntide": true,
+   "desc": "hop_guard counts a move from a standstill as a hop when it is further than this many metres",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "hop_guard_walls",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "part of hop_guard. When a client reports a move faster than its character can run, the server traces the straight line to the reported spot through its own copy of the world (walls, floors, doors; other creatures are not counted). 0 = off. 1 = only write a [FLAG] HOP kind=wall line when something solid is in the way. 2 = also refuse the move and send the client back. Ordinary movement is never traced. Indoors it also covers a move of any length that ends in a wall or outside every room (kind=inside)",
+   "area": "Server & everything else"
+  },
+  {
    "key": "jump_limit",
    "type": "long",
    "default": "7",
@@ -4196,6 +4252,22 @@
    "area": "Server & everything else"
   },
   {
+   "key": "jump_sync_log",
+   "type": "bool",
+   "default": "false",
+   "jawntide": true,
+   "desc": "writes one [JUMPSYNC] line to the server log per player jump (how far the server's estimate was from the client at take-off and at landing). For measuring, leave off normally",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "jump_use_client_start",
+   "type": "bool",
+   "default": "false",
+   "jawntide": true,
+   "desc": "a jump starts from the spot and facing the client sends in its jump packet, instead of the server's own estimate of where the player is",
+   "area": "Server & everything else"
+  },
+  {
    "key": "local_server",
    "type": "bool",
    "default": "false",
@@ -4217,6 +4289,22 @@
    "default": "1.0",
    "jawntide": false,
    "desc": "Scales the distance the monsters become alerted and aggro the players",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "move_log",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "the movement record, a text file a day in the server's Logs folder (Movement_DATE.txt) for looking things up later. 0 = only characters being watched with /watchmove. 1 = every jump of every player. 2 = also a line for every 5 seconds each player spends moving (large: hundreds of MB a day on a busy server)",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "move_log_days",
+   "type": "long",
+   "default": "14",
+   "jawntide": true,
+   "desc": "movement record files older than this many days are removed. 0 = keep them all",
    "area": "Server & everything else"
   },
   {
@@ -4281,6 +4369,38 @@
    "default": "300",
    "jawntide": false,
    "desc": "the number of seconds between automatic player saves",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "position_relay_seconds",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": true,
+   "desc": "least seconds between passing a player's position on to other players when it arrives with a key press or release (the once-a-second position report is always passed on). 1 = as before. Lower = other players are corrected more often during fast movement, at the cost of more network traffic",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "position_relay_stop",
+   "type": "bool",
+   "default": "false",
+   "jawntide": true,
+   "desc": "when a position that arrived with a key press was held back by position_relay_seconds, the player's latest position is passed on once that time is up, so other players get the spot where someone stopped",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "position_resync",
+   "type": "bool",
+   "default": "false",
+   "jawntide": true,
+   "desc": "when a position from a player's client passes the normal checks but the server's own copy of the player is more than a landblock away, the server's copy is moved to the client's position. Without this every later position from that player is refused until they teleport, die or relog",
+   "area": "Server & everything else"
+  },
+  {
+   "key": "position_use_client_contact",
+   "type": "bool",
+   "default": "false",
+   "jawntide": true,
+   "desc": "position updates passed on to other players carry the moving player's own on-ground flag instead of the server simulation's, so a landing is not ignored by other clients",
    "area": "Server & everything else"
   },
   {
@@ -4385,14 +4505,6 @@
    "default": "2",
    "jawntide": false,
    "desc": "if allow_summoning_killtask_multicredit is enabled, the maximum # of killtask credits a player can receive from 1 kill",
-   "area": "Server & everything else"
-  },
-  {
-   "key": "banned_name_words",
-   "type": "string",
-   "default": "",
-   "jawntide": true,
-   "desc": "JawnTide: comma-separated words that may not appear in a character name (creation and /buyrename) or a custom title, on top of the game's own taboo table. A word is matched anywhere in the name, ignoring case, spaces and punctuation, so keep to whole words: a short one blocks every name that contains it. /banword add, remove, list and check manage it in game",
    "area": "Server & everything else"
   },
   {

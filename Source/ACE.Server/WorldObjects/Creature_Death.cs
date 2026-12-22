@@ -732,7 +732,17 @@ namespace ACE.Server.WorldObjects
 
                 }
 
-                List<WorldObject> items = LootGenerationFactory.CreateRandomLootObjects(DeathTreasure);
+                // JawnTide: monsters away from the Peddler's Outpost island keep fewer top results (loot_mob_rate_mult)
+                List<WorldObject> items;
+                ACE.Server.Factories.Tables.LootStageRates.BeginMobLoot((ushort)((Location?.Cell ?? 0) >> 16));
+                try
+                {
+                    items = LootGenerationFactory.CreateRandomLootObjects(DeathTreasure);
+                }
+                finally
+                {
+                    ACE.Server.Factories.Tables.LootStageRates.EndMobLoot();
+                }
                 foreach (WorldObject wo in items)
                 {
                     if (corpse != null)

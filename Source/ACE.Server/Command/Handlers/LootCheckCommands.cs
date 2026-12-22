@@ -146,10 +146,22 @@ namespace ACE.Server.Command.Handlers
 
         [CommandHandler("lootcheck", AccessLevel.Admin, CommandHandlerFlag.None, 1,
             "Rolls random loot and reports how often Epics, sets and ratings come up. Nothing is kept.",
-            "<tier 1-9, or a loot profile id, or: wcid <monster or chest wcid>> [quality 0-1, default 0] [items, default 5000, at most 20000]")]
+            "<tier 1-9, or a loot profile id, or: wcid <monster or chest wcid>> [quality 0-1, default 0] [items, default 5000, at most 20000] [mob = as a monster away from the island]")]
         public static void HandleLootCheck(Session session, params string[] parameters)
         {
             var fromWcid = "";
+
+            // the word mob anywhere: roll it as the loot of a monster away from the island (loot_mob_rate_mult applies)
+            var asMob = parameters.Any(p => p.Equals("mob", StringComparison.OrdinalIgnoreCase));
+            if (asMob)
+            {
+                parameters = parameters.Where(p => !p.Equals("mob", StringComparison.OrdinalIgnoreCase)).ToArray();
+                if (parameters.Length == 0)
+                {
+                    CommandHandlerHelper.WriteOutputInfo(session, "Usage: /lootcheck <tier 1-9, or a loot profile id, or: wcid <wcid>> [quality 0-1] [items] [mob]");
+                    return;
+                }
+            }
 
             if (parameters[0].Equals("wcid", StringComparison.OrdinalIgnoreCase))
             {
@@ -217,7 +229,23 @@ namespace ACE.Server.Command.Handlers
                 what = $"Tier {tierOrProfile}, quality {quality:0.###}, the usual monster item mix";
             }
 
-            var t = Roll(profile, numItems);
+            Tally t;
+            if (asMob)
+            {
+                ACE.Server.Factories.Tables.LootStageRates.BeginMobLoot(0);
+                try
+                {
+                    t = Roll(profile, numItems);
+                }
+                finally
+                {
+                    ACE.Server.Factories.Tables.LootStageRates.EndMobLoot();
+                }
+
+                what += $", as a monster away from the island (loot_mob_rate_mult {PropertyManager.GetDouble("loot_mob_rate_mult").Item:0.###})";
+            }
+            else
+                t = Roll(profile, numItems);
 
             string PerPull(int count) => pullSize <= 0 || count == 0 ? "" : $"   about 1 per {t.Items / pullSize / count:N0} rolls of this profile (chest pulls or corpses)";
 

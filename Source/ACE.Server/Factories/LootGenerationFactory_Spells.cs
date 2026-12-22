@@ -368,7 +368,7 @@ namespace ACE.Server.Factories
 
             // JawnTide: some melee and missile weapons that rolled cantrips get Epic Blood Thirst (loot_weapon_epic_bloodthirst_chance):
             // a Blood Thirst below Epic becomes Epic, otherwise one of the cantrips becomes Epic Blood Thirst
-            var epicBloodThirstChance = ACE.Server.Managers.PropertyManager.GetDouble("loot_weapon_epic_bloodthirst_chance").Item;
+            var epicBloodThirstChance = ACE.Server.Managers.PropertyManager.GetDouble("loot_weapon_epic_bloodthirst_chance").Item * LootStageRates.MobRate;
             if (epicBloodThirstChance > 0 && finalCantrips.Count > 0 && (roll.IsMeleeWeapon || roll.IsMissileWeapon) && ThreadSafeRandom.Next(0.0f, 1.0f) < epicBloodThirstChance)
             {
                 var bloodThirst = SpellLevelProgression.CANTRIPBLOODTHIRST;

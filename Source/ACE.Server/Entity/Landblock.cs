@@ -1974,14 +1974,16 @@ namespace ACE.Server.Entity
 
         public bool IsIslandDungeon => _islandDungeons.Contains(this.Id.Landblock);
 
-        public bool IsIslandLandblock
+        public bool IsIslandLandblock => IsIslandLandblockId(Id.Landblock);
+
+        /// <summary>
+        /// JawnTide: the Peddler's Outpost island and its dungeons, by landblock id (the first four digits of a location)
+        /// </summary>
+        public static bool IsIslandLandblockId(ushort landblock)
         {
-            get
-            {
-                var x = Id.LandblockX;
-                var y = Id.LandblockY;
-                return IsIslandDungeon || x >= 244 && x <= 250 && y >= 97 && y <= 108;
-            }
+            var x = landblock >> 8;
+            var y = landblock & 0xFF;
+            return _islandDungeons.Contains(landblock) || x >= 244 && x <= 250 && y >= 97 && y <= 108;
         }
 
         private static readonly FrozenSet<ushort> _mountainRetreatDungeons = FrozenSet.ToFrozenSet(new ushort[]
