@@ -133,6 +133,14 @@ namespace ACE.Server.WorldObjects
         }
 
         /// <summary>
+        /// One axis of a reported move: is it a whole landblock width (192 m) out, with the position sitting on the edge?
+        /// </summary>
+        private static bool HopGuardEdgeMismatch(float along, float coordinate)
+        {
+            return Math.Abs(Math.Abs(along) - 192.0f) <= 15.0f && (coordinate <= 0.5f || coordinate >= 191.5f);
+        }
+
+        /// <summary>
         /// Called with a position the client reported, before anything takes it. TRUE = refuse it
         /// </summary>
         private bool HopGuardRefuses(ACE.Entity.Position newPosition, bool? clientContact)
@@ -215,6 +223,13 @@ namespace ACE.Server.WorldObjects
                     dy += ((int)(blockTo & 0xFF) - (int)(blockFrom & 0xFF)) * 192.0f;
                 }
 
+                // on the edge of a landblock a client can, for one position, name the next block with the old block's
+                // coordinate (or the old block with the next one's): a leap of exactly one block width on paper. It is
+                // not a place it moved to and nothing to judge, so it is left out and the next position is measured
+                // from where this one would have been
+                if (HopGuardEdgeMismatch(dx, newPosition.Pos.X) || HopGuardEdgeMismatch(dy, newPosition.Pos.Y))
+                    return true;
+
                 var along = Math.Sqrt(dx * dx + dy * dy);
                 var rise = newPosition.Pos.Z - hopRefZ;
 
@@ -266,11 +281,16 @@ namespace ACE.Server.WorldObjects
                 // positions coming in one after another about a second apart are a client that is moving, whatever the
                 // server has for its keys. At no more than a run that is not a hop
                 var streaming = elapsed <= 1.5 && along <= rate * elapsed + 1.0;
+
+                // walking up to something to use or attack it is done at one and a half times a run (the charge), with
+                // no key down, and the client can still be finishing it after the server's own copy has arrived.
+                // A hop covers its distance in no time at all, so it never fits this
+                var charging = along <= MovementFlags.MaxRunSpeed(hopRunSkill) * 1.5 * elapsed + 1.5;
                 var playingOut = !keyDown && PhysicsObj != null && PhysicsObj.IsMovingOrAnimating;
                 var sliding = rise < 0 && -rise >= along * 0.5;
                 var atServerSpot = Location.Cell >> 16 == newPosition.Cell >> 16 && Location.SquaredDistanceTo(newPosition) <= standingDistance * standingDistance;
 
-                if (hopPrevStanding && !commandSince && !keyDown && !serverMoving && !playingOut && !sliding && !atServerSpot && along > standingDistance && !streaming)
+                if (hopPrevStanding && !commandSince && !keyDown && !serverMoving && !playingOut && !sliding && !atServerSpot && along > standingDistance && !streaming && !charging)
                 {
                     kind = "standing";
                     allowed = standingDistance;
