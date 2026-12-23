@@ -275,4 +275,8 @@ VALUES (480480, 2, 6046, 0, 93, 1.1, False) /* Greater Shadow Amuli Coat (6600) 
      , (480480, 4, 4902865, 0, 0, 0, False) /* Create Festival Robe (450011) for Shop */
      , (480480, 4, 480618, 0, 0, 0, False) /* Create Festival Robe (450011) for Shop */
      , (480480, 4, 480614, 0, 0, 0, False) /* Create Festival Robe (450011) for Shop */
+     , (480480, 4, 490512, 0, 0, 0, False) /* Create Sharpening Stone for Shop */
+     , (480480, 4, 490496, 0, 0, 0, False) /* Create Boxed Imbue Swap Coin for Shop */
+     , (480480, 4, 1548802, 0, 0, 0, False) /* Create Empyrean Forging Hammer for Shop */
+     , (480480, 4, 1548803, 0, 0, 0, False) /* Create Empyrean Tuning Fork for Shop */
      , (480480, 4, 600006, 0, 0, 0, False) /* Create Gelidite Robe (450009) for Shop */;
