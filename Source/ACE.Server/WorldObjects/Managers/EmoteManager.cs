@@ -1357,9 +1357,21 @@ namespace ACE.Server.WorldObjects.Managers
                                     destination.Rotation = Quaternion.Normalize(destination.Rotation);
 
                                 // JawnTide instancing: an instanced world boss's statue sends you into that boss's private copy of the lair
-                                var bossRoute = WorldBossManager.GetStatueInstanceRoute(WorldObject, destination.Landblock);
+                                // An idol only ever leads into a running event. With no event behind it, it sends the player
+                                // nowhere (it used to drop them into the normal world copy of the lair, the stock dungeon).
+                                var bossRoute = WorldBossManager.GetStatueInstanceRoute(WorldObject, destination.Landblock, out var isBossIdol, out var idolWhy);
+                                if (isBossIdol && !bossRoute.HasValue)
+                                {
+                                    log.Warn($"[WORLDBOSS] {player.Name} used {WorldObject.Name} (0x{WorldObject.Guid}) and was not sent anywhere: {idolWhy}");
+                                    player.QuestManager.Erase("EnterBattleDungeon");    // the idol stamped it just before this; no entry, no lockout
+                                    player.Session.Network.EnqueueSend(new GameMessageSystemChat($"The {WorldObject.Name} lies dormant. There is nothing beyond it right now.", ChatMessageType.Broadcast));
+                                    break;
+                                }
                                 if (bossRoute.HasValue)
+                                {
                                     destination.WithVariation(bossRoute);
+                                    log.Info($"[WORLDBOSS] {player.Name} used {WorldObject.Name} (0x{WorldObject.Guid}) and was sent into instance {bossRoute} of 0x{destination.Landblock:X4}");
+                                }
 
                                 // JawnTide instancing: an NPC that sends you into an instanced copy (the T9 Mountain Citadel)
                                 var teleportVariation = WorldObject.GetProperty(PropertyInt.TeleportVariation);

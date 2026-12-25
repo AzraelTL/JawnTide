@@ -747,6 +747,23 @@ namespace ACE.Server.WorldObjects
             if (InInstance != newPosition.Variation.HasValue)
                 InInstance = newPosition.Variation.HasValue;
 
+            // JawnTide: someone walking into the ordinary copy of a lair while its boss is up in a private copy
+            // (through the dungeon's own portal, say) is told where the boss is, and it is logged
+            try
+            {
+                var liveBossCopy = WorldBossManager.GetLiveBossInstance(newPosition.Landblock, out var liveBossName);
+                if (liveBossCopy.HasValue && newPosition.Variation != liveBossCopy && (Location == null || Location.Landblock != newPosition.Landblock || Location.Variation != newPosition.Variation))
+                {
+                    log.Info($"[WORLDBOSS] {Name} entered {(newPosition.Variation.HasValue ? $"instance {newPosition.Variation}" : "the normal world copy")} of 0x{newPosition.Landblock:X4} while {liveBossName} is up in instance {liveBossCopy} (came from {Location?.ToLOCString() ?? "nowhere"})");
+                    if (!newPosition.Variation.HasValue)
+                        Session.Network.EnqueueSend(new GameMessageSystemChat($"{liveBossName} is not in this dungeon. The way to the battle is through the idol.", ChatMessageType.Broadcast));
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error($"[WORLDBOSS] arrival check failed for {Name}: {ex}");
+            }
+
             //newPosition.PositionZ += 0.005f;
             newPosition.PositionZ += 0.005f * (ObjScale ?? 1.0f);
 

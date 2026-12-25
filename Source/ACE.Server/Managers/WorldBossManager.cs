@@ -164,6 +164,9 @@ namespace ACE.Server.Managers
             boss.Location = spawnLoc.Value;
             boss.AllegianceEntries = new Dictionary<uint, uint>();
 
+            // JawnTide: a new boss means every earlier idol is obsolete, whichever boss it belonged to
+            RemoveOldIdols(null, null);
+
             //Spawn the boss
             var bossWeenie = DatabaseManager.World.GetCachedWeenie(boss.WeenieID);            
             if (boss.StatueWeenieId.HasValue && boss.IndoorLocation != null)
@@ -174,6 +177,9 @@ namespace ACE.Server.Managers
                 var statueLandblockID = new LandblockId(spawnLoc.Key << 16);
                 var statueLandblock = LandblockManager.GetLandblock(statueLandblockID, false, true);
 
+                // JawnTide: one idol per event, never an older one beside it
+                RemoveOldIdols(statueLandblock, boss.StatueWeenieId);
+
                 //Create statue in world
                 var statueWorldObj = WorldObjectFactory.CreateNewWorldObject(statueWeenie);
                 statueWorldObj.Location = spawnLoc.Value;
@@ -183,6 +189,7 @@ namespace ACE.Server.Managers
                 statueWorldObj.EnterWorld();
 
                 boss.StatueWorldObject = statueWorldObj;
+                log.Info($"[WORLDBOSS] {boss.Name}: idol {statueWorldObj.Name} (0x{statueWorldObj.Guid}) placed at {spawnLoc.Value.ToLOCString()}");
 
                 // JawnTide instancing: an instanced boss gets a fresh private copy of its lair (kept loaded while it's up, see IsBossInstance)
                 boss.InstanceVariation = boss.InstanceContent.HasValue ? InstanceManager.CreateInstance(boss.InstanceContent.Value, $"{boss.Name} world boss") : (int?)null;
@@ -202,11 +209,16 @@ namespace ACE.Server.Managers
                 {
                     boss.BossWorldObject = bossWorldObj;
                     boss.SpawnTime = DateTime.Now;
+                    log.Info($"[WORLDBOSS] {boss.Name} (0x{bossWorldObj.Guid}) spawned in {(boss.InstanceVariation.HasValue ? $"instance {boss.InstanceVariation} of" : "the normal world copy of")} 0x{boss.IndoorLocation.Landblock:X4}");
                 }
                 else
                 {
                     log.ErrorFormat("World Boss failed to enter world. Boss = {0}, Location = {1}", boss.Name, spawnLoc.Value.ToLOCString());
                     activeWorldBoss = null;
+                    // no boss, so no idol either: it would lead nowhere
+                    if (boss.StatueWorldObject != null && !boss.StatueWorldObject.IsDestroyed)
+                        boss.StatueWorldObject.DeleteObject();
+                    boss.StatueWorldObject = null;
                     return;
                 }
 
@@ -269,10 +281,80 @@ namespace ACE.Server.Managers
         /// JawnTide instancing: when this is the active instanced boss's statue teleporting someone into the lair,
         /// the copy to use; otherwise null (every other way into that landblock is the normal world)
         /// </summary>
-        public static int? GetStatueInstanceRoute(WorldObject source, uint landblock)
+        /// <remarks>
+        /// An idol is known by what it is (the idol weenie of a boss whose lair is a private copy), not by which
+        /// object it is: any idol of the boss that is up leads into that boss's copy. isBossIdol is true for every
+        /// such idol; when it is true and the result is null, no event is running for it (why says what is missing)
+        /// and the caller must NOT teleport - an idol never sends anyone into the normal world copy of the lair.
+        /// </remarks>
+        public static int? GetStatueInstanceRoute(WorldObject source, uint landblock, out bool isBossIdol, out string why)
+        {
+            isBossIdol = false;
+            why = null;
+
+            if (source == null)
+                return null;
+
+            var idolOf = WorldBosses.WorldBossMap.Values.FirstOrDefault(b => b.InstanceContent.HasValue && b.StatueWeenieId.HasValue
+                && b.StatueWeenieId.Value == source.WeenieClassId && b.IndoorLocation != null && b.IndoorLocation.Landblock == landblock);
+            if (idolOf == null)
+                return null;
+
+            isBossIdol = true;
+
+            var wb = activeWorldBoss;
+            if (wb == null)
+                why = "no world boss is active";
+            else if (wb != idolOf)
+                why = $"the active world boss is {wb.Name}";
+            else if (!wb.InstanceVariation.HasValue)
+                why = "the event has no copy of the lair";
+            else if (wb.BossWorldObject == null || wb.BossWorldObject.IsDestroyed)
+                why = "the boss is no longer in the world";
+            else
+                return wb.InstanceVariation;
+
+            return null;
+        }
+
+        /// <summary>
+        /// JawnTide: before a boss is spawned, every idol left from an earlier spawn goes: the ones the bosses still
+        /// point at, and any other object of an idol's kind standing in the landblock the new idol will use.
+        /// </summary>
+        private static void RemoveOldIdols(Landblock statueLandblock, uint? statueWeenieId)
+        {
+            foreach (var b in WorldBosses.WorldBossMap.Values)
+            {
+                var old = b.StatueWorldObject;
+                b.StatueWorldObject = null;
+
+                if (old != null && !old.IsDestroyed)
+                {
+                    log.Info($"[WORLDBOSS] Removing the earlier {old.Name} (0x{old.Guid}) before a new world boss spawns");
+                    old.DeleteObject();
+                }
+            }
+
+            if (statueLandblock == null || !statueWeenieId.HasValue)
+                return;
+
+            foreach (var wo in statueLandblock.GetAllWorldObjectsForDiagnostics().Where(o => o.WeenieClassId == statueWeenieId.Value && !o.IsDestroyed).ToList())
+            {
+                log.Info($"[WORLDBOSS] Removing a stray {wo.Name} (0x{wo.Guid}) before a new world boss spawns");
+                wo.DeleteObject();
+            }
+        }
+
+        /// <summary>
+        /// JawnTide instancing: the copy of this landblock the active boss is fighting in right now, or null when no
+        /// instanced boss is up there
+        /// </summary>
+        public static int? GetLiveBossInstance(uint landblock, out string bossName)
         {
             var wb = activeWorldBoss;
-            if (wb == null || source == null || wb.StatueWorldObject != source || !wb.InstanceVariation.HasValue || wb.IndoorLocation == null || wb.IndoorLocation.Landblock != landblock)
+            bossName = wb?.Name;
+
+            if (wb == null || !wb.InstanceVariation.HasValue || wb.IndoorLocation == null || wb.IndoorLocation.Landblock != landblock)
                 return null;
 
             if (wb.BossWorldObject == null || wb.BossWorldObject.IsDestroyed)
