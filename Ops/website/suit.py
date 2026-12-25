@@ -465,6 +465,9 @@ const ARMORVL=0x1|0x20|0x100|0x200|0x400|0x800|0x1000|0x2000|0x4000,UNDERVL=0x2|
 const MATS=[['metal','Metal'],['leather','Leather and hide'],['cloth','Cloth'],['other','Other']];
 const matGroup=it=>{const m=it.mt||0;return m>=56&&m<=64?'metal':m>=52&&m<=55?'leather':m>=3&&m<=8?'cloth':'other'};
 const isCov=it=>/\bcovenant\b/i.test(it.n);
+// Olthoi armor behaves like Covenant, so "leave out" and "hide" drop it too (the armor pieces only, not Olthoi shields or weapons)
+const isOlthoiArmor=it=>/^olthoi\b/i.test(it.n)&&!!(it.vl&ARMORVL);
+const isCovLike=it=>isCov(it)||isOlthoiArmor(it);
 const pieceKind=it=>it.vl&ARMORVL?'armor':(it.vl&UNDERVL?'under':null);
 const impOn=it=>{const k=pieceKind(it);return k&&S.imp[k].m!=='off'};
 const tierName=(f,t)=>FAMS[f]&&FAMS[f].c?(TIERN[t]||t):(t>1?'level '+t:'any');
@@ -539,7 +542,7 @@ function invRows(){let rx=null;if(IS.q){try{rx=new RegExp(IS.q,'i')}catch(e){rx=
     if(IS.set&&r.set!==IS.set)return false;
     if(IS.imb&&r.imb!==IS.imb)return false;
     if(IS.mat&&matGroup(r)!==IS.mat)return false;
-    if(IS.cov==='out'&&isCov(r))return false;
+    if(IS.cov==='out'&&isCovLike(r))return false;
     if(IS.cov==='only'&&!isCov(r))return false;
     const chk=(v,min,max)=>!((n(min)!=null&&v<n(min))||(n(max)!=null&&v>n(max)));
     return chk(r.al,IS.alMin,IS.alMax)&&chk(r.lv,IS.lvMin,IS.lvMax)&&chk(r.lore,'',IS.loreMax)&&chk(r.val,'',IS.valMax)&&chk(r.leg,IS.minLeg,'')&&chk(r.epic,IS.minEpic,'')&&chk(r.off,IS.minOff,'')
@@ -562,7 +565,7 @@ function itemsView(){
   return `<div class=sbox><h2>Item search</h2>
     <div class=row><input type=text data-if="q" value="${esc(IS.q)}" placeholder="Name or spell (regular expression, e.g. legendary.*legendary)" style="min-width:min(100%,24rem)"><button id=ifclear>Clear filters</button></div>
     <div class=row>${CATS.map(([k,l])=>`<label><input type=checkbox data-icat="${k}"${IS.cats.has(k)?' checked':''}> ${l}</label>`).join('')}</div>
-    <div class=row>${sel('slot','Slot',SLOTS.filter(s=>s[0]!=='uabd').map(s=>s[1]))}${sel('set','Set',Object.keys(SETS).sort())}${sel('imb','Imbue',IMBUES)}<label>Material <select data-if="mat"><option value="">(any)</option>${MATS.map(([k,l])=>`<option value=${k}${IS.mat===k?' selected':''}>${l}</option>`).join('')}</select></label><label>Covenant armor <select data-if="cov"><option value=""${IS.cov===''?' selected':''}>show</option><option value=out${IS.cov==='out'?' selected':''}>hide</option><option value=only${IS.cov==='only'?' selected':''}>only</option></select></label></div>
+    <div class=row>${sel('slot','Slot',SLOTS.filter(s=>s[0]!=='uabd').map(s=>s[1]))}${sel('set','Set',Object.keys(SETS).sort())}${sel('imb','Imbue',IMBUES)}<label>Material <select data-if="mat"><option value="">(any)</option>${MATS.map(([k,l])=>`<option value=${k}${IS.mat===k?' selected':''}>${l}</option>`).join('')}</select></label><label>Covenant and Olthoi armor <select data-if="cov"><option value=""${IS.cov===''?' selected':''}>show</option><option value=out${IS.cov==='out'?' selected':''}>hide</option><option value=only${IS.cov==='only'?' selected':''}>Covenant only</option></select></label></div>
     <div class=row>${fi('alMin','AL from')}${fi('alMax','to')}${fi('lvMin','Level from')}${fi('lvMax','to')}${fi('loreMax','Arcane lore at most')}${fi('valMax','Value at most')}${fi('wkMin','Workmanship from')}${fi('wkMax','to')}</div>
     <div class=row>${fi('minLeg','At least N Legendary')}${fi('minEpic','Epic or better')}${fi('minOff','Offensive ratings')}${fi('minDef','Defensive')}${fi('minTot','Total ratings')}</div>
     <div class=row><span class=muted>${rows.length.toLocaleString()} item${rows.length===1?'':'s'}${rows.length>500?', showing the first 500: narrow the filters':''}. Click a column to sort.</span><button id=ifcsv>Download as CSV (spreadsheet)</button></div></div>
@@ -616,8 +619,8 @@ function render(){
     <div class=row><label><input type=checkbox id=reduce${S.reduce?' checked':''}> allow tailoring reductions (a multi-slot loot piece can be used in any one slot it can be reduced to)</label></div>
     <div class=row><span>Armor made of:</span>${MATS.map(([k,l])=>`<label><input type=checkbox data-mat="${k}"${S.mats.has(k)?' checked':''}> ${l}</label>`).join('')}
       <span class="sm muted">applies to armor pieces only; "other" includes pieces with no material</span></div>
-    <div class=row><label>Covenant armor <select id=cov><option value=out${S.cov==='out'?' selected':''}>leave out</option><option value=ok${S.cov==='ok'?' selected':''}>allow</option><option value=only${S.cov==='only'?' selected':''}>Covenant armor only</option></select></label>
-      <span class="sm muted">"Covenant armor only" uses Covenant pieces for every armor slot; underclothes and jewelry are picked as usual.</span></div>
+    <div class=row><label>Covenant and Olthoi armor <select id=cov><option value=out${S.cov==='out'?' selected':''}>leave out</option><option value=ok${S.cov==='ok'?' selected':''}>allow</option><option value=only${S.cov==='only'?' selected':''}>Covenant armor only</option></select></label>
+      <span class="sm muted">"Leave out" drops Covenant armor and Olthoi armor, which behaves the same way. "Covenant armor only" uses Covenant pieces for every armor slot; underclothes and jewelry are picked as usual.</span></div>
     ${['armor','under'].map(k=>{const o=S.imp[k];return `<div class=row><span>Impenetrability cantrip on each ${k==='armor'?'armor piece':'underclothes piece (shirt, pants)'}:</span>
       <select data-impm="${k}"><option value=off${o.m==='off'?' selected':''}>doesn't matter</option><option value=prefer${o.m==='prefer'?' selected':''}>prefer</option><option value=require${o.m==='require'?' selected':''}>require</option></select>
       <select data-impt="${k}">${[1,2,3,4].map(t=>`<option value=${t}${o.t===t?' selected':''}>${TIERN[t]}${t<4?' or better':''}</option>`).join('')}</select></div>`}).join('')}
@@ -733,7 +736,7 @@ function buildProblem(){
     const ik=pieceKind(it),io=ik?S.imp[ik]:null,itier=it.fams[IMP]||0;
     if(!isLocked&&io&&io.m==='require'&&itier<io.t)continue;
     if(!isLocked&&!passesFilters(it))continue;
-    if(!isLocked&&S.cov!=='ok'&&pieceKind(it)==='armor'&&isCov(it)!==(S.cov==='only'))continue;
+    if(!isLocked&&pieceKind(it)==='armor'&&((S.cov==='out'&&isCovLike(it))||(S.cov==='only'&&!isCov(it))))continue;
     if(!isLocked&&pieceKind(it)==='armor'&&!S.mats.has(matGroup(it)))continue;
     if(!isLocked&&S.onlySets&&(S.set||S.set2)&&(it.vl&0x7E00)&&it.set!==S.set&&it.set!==S.set2)continue;
     const tv=fams.map(f=>it.fams[f]||0);
