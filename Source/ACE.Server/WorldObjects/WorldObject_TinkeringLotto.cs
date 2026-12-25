@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using ACE.Common;
+using ACE.Common.Extensions;
 using ACE.DatLoader;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
@@ -102,7 +103,53 @@ namespace ACE.Server.WorldObjects
                 }
             }
 
+            // JawnTide: creature Slayer and creature Resist ratings. Each has a roll of its own, made whatever the
+            // Armor Level roll above did, and neither is counted in the Armor Level cap (their log entries are not AL+)
+            var gearSlayResult = TinkeringLotto_TryGearCreatureRating(rand, true);
+            if (!string.IsNullOrEmpty(gearSlayResult))
+                resultMsg = string.IsNullOrEmpty(resultMsg) ? gearSlayResult : $"{resultMsg}\n{gearSlayResult}";
+
+            var gearResistResult = TinkeringLotto_TryGearCreatureRating(rand, false);
+            if (!string.IsNullOrEmpty(gearResistResult))
+                resultMsg = string.IsNullOrEmpty(resultMsg) ? gearResistResult : $"{resultMsg}\n{gearResistResult}";
+
             return resultMsg;
+        }
+
+        /// <summary>
+        /// JawnTide: one roll for a creature Slayer rating (slayer = true) or a creature Resist rating on this piece.
+        /// A piece that already has that kind is left alone. The rating is 1 to 3 in the shares the loot table uses
+        /// (35 : 10 : 0.5) and the creature type is random. Chances: tinker_lotto_armor_slayer_chance and
+        /// tinker_lotto_armor_resist_chance (0 = off)
+        /// </summary>
+        private string TinkeringLotto_TryGearCreatureRating(Random rand, bool slayer)
+        {
+            var chance = PropertyManager.GetDouble(slayer ? "tinker_lotto_armor_slayer_chance" : "tinker_lotto_armor_resist_chance").Item;
+            if (chance <= 0.0 || rand.NextDouble() >= chance)
+                return "";
+
+            var has = slayer
+                ? this.GearCreatureSlayerType != ACE.Entity.Enum.CreatureType.Invalid && (this.GearCreatureSlayerRating ?? 0) > 0
+                : this.GearCreatureResistType != ACE.Entity.Enum.CreatureType.Invalid && (this.GearCreatureResistRating ?? 0) > 0;
+            if (has)
+                return "";
+
+            var ratingRoll = rand.NextDouble() * 45.5;
+            var rating = ratingRoll < 35.0 ? 1 : ratingRoll < 45.0 ? 2 : 3;
+            var type = GetRandomCreatureType();
+
+            if (slayer)
+            {
+                this.GearCreatureSlayerType = type;
+                this.GearCreatureSlayerRating = rating;
+                HandleTinkerLottoLog($"GearSlay:{type}:{rating}");
+                return $"Added {type.ToDisplayString()} Slayer Rating {rating}";
+            }
+
+            this.GearCreatureResistType = type;
+            this.GearCreatureResistRating = rating;
+            HandleTinkerLottoLog($"GearResist:{type}:{rating}");
+            return $"Added {type.ToDisplayString()} Resist Rating {rating}";
         }
 
         private string TinkeringLotto_PlayIronLottery(int salvageWorkmanship, float chanceMod = 1.0f)

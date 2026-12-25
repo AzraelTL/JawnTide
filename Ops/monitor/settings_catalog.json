@@ -3940,6 +3940,22 @@
    "area": "Combat & magic"
   },
   {
+   "key": "tinker_lotto_armor_resist_chance",
+   "type": "double",
+   "default": "0.025",
+   "jawntide": true,
+   "desc": "chance per successful Steel tinker that an armor piece with no creature Resist rating gains one (rating 1 to 3, random creature type). Rolled on its own, apart from the Armor Level lottery and its cap. Needs tinker_lotto_enabled. 0 = off",
+   "area": "Combat & magic"
+  },
+  {
+   "key": "tinker_lotto_armor_slayer_chance",
+   "type": "double",
+   "default": "0.025",
+   "jawntide": true,
+   "desc": "chance per successful Steel tinker that an armor piece with no creature Slayer rating gains one (rating 1 to 3, random creature type). Rolled on its own, apart from the Armor Level lottery and its cap. Needs tinker_lotto_enabled. 0 = off",
+   "area": "Combat & magic"
+  },
+  {
    "key": "use_cloak_proc_custom_scale",
    "type": "bool",
    "default": "false",
