@@ -465,8 +465,9 @@ const ARMORVL=0x1|0x20|0x100|0x200|0x400|0x800|0x1000|0x2000|0x4000,UNDERVL=0x2|
 const MATS=[['metal','Metal'],['leather','Leather and hide'],['cloth','Cloth'],['other','Other']];
 const matGroup=it=>{const m=it.mt||0;return m>=56&&m<=64?'metal':m>=52&&m<=55?'leather':m>=3&&m<=8?'cloth':'other'};
 const isCov=it=>/\bcovenant\b/i.test(it.n);
-// Olthoi armor behaves like Covenant, so "leave out" and "hide" drop it too (the armor pieces only, not Olthoi shields or weapons)
-const isOlthoiArmor=it=>/\bolthoi\b/i.test(it.n)&&!!(it.vl&ARMORVL);   // names carry the material first: "Steel Olthoi Helm"
+// Plain Olthoi loot armor (Olthoi Helm, Olthoi Breastplate, ...) rolls its armor level the way Covenant does, so "leave out" and "hide" drop it too.
+// Names carry the material first ("Steel Olthoi Helm"). Not Olthoi shields or weapons, and not Olthoi-named armor that isn't loot.
+const isOlthoiArmor=it=>/\bolthoi\b/i.test(it.n)&&!/\b(amuli|celdon|koujia|alduressa)\b/i.test(it.n)&&it.wk>0&&!!(it.vl&ARMORVL);   // the loot kind that rolls like Covenant; the Amuli, Celdon, Koujia and Alduressa kinds roll as ordinary armor
 const isCovLike=it=>isCov(it)||isOlthoiArmor(it);
 const pieceKind=it=>it.vl&ARMORVL?'armor':(it.vl&UNDERVL?'under':null);
 const impOn=it=>{const k=pieceKind(it);return k&&S.imp[k].m!=='off'};
@@ -620,7 +621,7 @@ function render(){
     <div class=row><span>Armor made of:</span>${MATS.map(([k,l])=>`<label><input type=checkbox data-mat="${k}"${S.mats.has(k)?' checked':''}> ${l}</label>`).join('')}
       <span class="sm muted">applies to armor pieces only; "other" includes pieces with no material</span></div>
     <div class=row><label>Covenant and Olthoi armor <select id=cov><option value=out${S.cov==='out'?' selected':''}>leave out</option><option value=ok${S.cov==='ok'?' selected':''}>allow</option><option value=only${S.cov==='only'?' selected':''}>Covenant armor only</option></select></label>
-      <span class="sm muted">"Leave out" drops Covenant armor and Olthoi armor, which behaves the same way. "Covenant armor only" uses Covenant pieces for every armor slot; underclothes and jewelry are picked as usual.</span></div>
+      <span class="sm muted">"Leave out" drops Covenant armor and the Olthoi armor that rolls like it (not the Amuli, Celdon, Koujia or Alduressa kinds). "Covenant armor only" uses Covenant pieces for every armor slot; underclothes and jewelry are picked as usual.</span></div>
     ${['armor','under'].map(k=>{const o=S.imp[k];return `<div class=row><span>Impenetrability cantrip on each ${k==='armor'?'armor piece':'underclothes piece (shirt, pants)'}:</span>
       <select data-impm="${k}"><option value=off${o.m==='off'?' selected':''}>doesn't matter</option><option value=prefer${o.m==='prefer'?' selected':''}>prefer</option><option value=require${o.m==='require'?' selected':''}>require</option></select>
       <select data-impt="${k}">${[1,2,3,4].map(t=>`<option value=${t}${o.t===t?' selected':''}>${TIERN[t]}${t<4?' or better':''}</option>`).join('')}</select></div>`}).join('')}
