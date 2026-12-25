@@ -466,7 +466,7 @@ const MATS=[['metal','Metal'],['leather','Leather and hide'],['cloth','Cloth'],[
 const matGroup=it=>{const m=it.mt||0;return m>=56&&m<=64?'metal':m>=52&&m<=55?'leather':m>=3&&m<=8?'cloth':'other'};
 const isCov=it=>/\bcovenant\b/i.test(it.n);
 // Olthoi armor behaves like Covenant, so "leave out" and "hide" drop it too (the armor pieces only, not Olthoi shields or weapons)
-const isOlthoiArmor=it=>/^olthoi\b/i.test(it.n)&&!!(it.vl&ARMORVL);
+const isOlthoiArmor=it=>/\bolthoi\b/i.test(it.n)&&!!(it.vl&ARMORVL);   // names carry the material first: "Steel Olthoi Helm"
 const isCovLike=it=>isCov(it)||isOlthoiArmor(it);
 const pieceKind=it=>it.vl&ARMORVL?'armor':(it.vl&UNDERVL?'under':null);
 const impOn=it=>{const k=pieceKind(it);return k&&S.imp[k].m!=='off'};
