@@ -3396,6 +3396,14 @@
    "area": "Chat, Discord & messages"
   },
   {
+   "key": "login_gift_message",
+   "type": "string",
+   "default": "Merry Christmas from JawnTide!",
+   "jawntide": true,
+   "desc": "JawnTide gift: what the player is told when the gift arrives",
+   "area": "Chat, Discord & messages"
+  },
+  {
    "key": "popup_header",
    "type": "string",
    "default": "Welcome to Asheron's Call!",
@@ -3609,6 +3617,38 @@
    "default": "false",
    "jawntide": false,
    "desc": "enable this to limit areas where Legendary cantrips drop to whitelisted landblocks",
+   "area": "Accounts, logins & security"
+  },
+  {
+   "key": "login_gift_end",
+   "type": "long",
+   "default": "1798261200",
+   "jawntide": true,
+   "desc": "JawnTide gift: when the window closes, in unix seconds (UTC). 1798261200 is midnight Eastern at the end of December 25 2026. 0 = no end limit",
+   "area": "Accounts, logins & security"
+  },
+  {
+   "key": "login_gift_quest",
+   "type": "string",
+   "default": "ChristmasGift2026",
+   "jawntide": true,
+   "desc": "JawnTide gift: the stamp that marks an account as having had the gift. Use a new name for a new gift, or everyone who had the last one is skipped",
+   "area": "Accounts, logins & security"
+  },
+  {
+   "key": "login_gift_start",
+   "type": "long",
+   "default": "1798174800",
+   "jawntide": true,
+   "desc": "JawnTide gift: when the window opens, in unix seconds (UTC). 1798174800 is midnight Eastern at the start of December 25 2026. 0 = no start limit",
+   "area": "Accounts, logins & security"
+  },
+  {
+   "key": "login_gift_wcid",
+   "type": "long",
+   "default": "491225",
+   "jawntide": true,
+   "desc": "JawnTide gift: the item given once per account to everyone in the game during the window (491225 = Christmas Gift Box, 500 PK Trophies). 0 = off",
    "area": "Accounts, logins & security"
   },
   {

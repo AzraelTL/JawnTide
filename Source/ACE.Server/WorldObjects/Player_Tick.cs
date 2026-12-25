@@ -133,6 +133,8 @@ namespace ACE.Server.WorldObjects
 
             GagsTick();
 
+            LoginGiftTick(currentUnixTime);     // JawnTide: one gift per account during a set window (login_gift_*)
+
             TownControlTick();
 
             BountyTick();
