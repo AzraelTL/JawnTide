@@ -98,21 +98,33 @@ namespace ACE.Server.Command.Handlers
         {
             // @delete - Deletes the selected object. Players may not be deleted this way.
 
+            // JawnTide: the target is the first of these three that is not a player: the last creature whose
+            // health was asked for, the last item whose mana was asked for, the last object identified.
+            // A player among them is passed over, not a reason to stop (2026-12-25: a client plugin asks the
+            // server for the admin's own health at login, which left the admin as the health target, so
+            // /delete answered "Players cannot be deleted" for every object identified afterwards).
             var objectId = ObjectGuid.Invalid;
+            var sawPlayer = false;
 
-            if (session.Player.HealthQueryTarget.HasValue)
-                objectId = new ObjectGuid(session.Player.HealthQueryTarget.Value);
-            else if (session.Player.ManaQueryTarget.HasValue)
-                objectId = new ObjectGuid(session.Player.ManaQueryTarget.Value);
-            else if (session.Player.CurrentAppraisalTarget.HasValue)
-                objectId = new ObjectGuid(session.Player.CurrentAppraisalTarget.Value);
+            foreach (var candidate in new[] { session.Player.HealthQueryTarget, session.Player.ManaQueryTarget, session.Player.CurrentAppraisalTarget })
+            {
+                if (!candidate.HasValue)
+                    continue;
+
+                var guid = new ObjectGuid(candidate.Value);
+                if (guid.IsPlayer())
+                {
+                    sawPlayer = true;
+                    continue;
+                }
+
+                objectId = guid;
+                break;
+            }
 
             if (objectId == ObjectGuid.Invalid)
-                ChatPacket.SendServerMessage(session, "Delete failed. Please identify the object you wish to delete first.", ChatMessageType.Broadcast);
-
-            if (objectId.IsPlayer())
             {
-                ChatPacket.SendServerMessage(session, "Delete failed. Players cannot be deleted.", ChatMessageType.Broadcast);
+                ChatPacket.SendServerMessage(session, sawPlayer ? "Delete failed. Players cannot be deleted. Identify the object you wish to delete first." : "Delete failed. Please identify the object you wish to delete first.", ChatMessageType.Broadcast);
                 return;
             }
 
