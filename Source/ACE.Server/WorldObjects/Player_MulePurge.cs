@@ -41,8 +41,6 @@ namespace ACE.Server.WorldObjects
 
         private const int MulePurgeConfirmMinutes = 2;
 
-        private static readonly Regex PurgeToken = new Regex(@"(-?[a-z]+):(""[^""]*""|\S+)|([a-z]+)\s*(<=|>=|<|>|=)\s*(-?[\d.]+)|(""[^""]*""|\S+)",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         public void MulePurge(string args)
         {
@@ -104,98 +102,9 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
-            var filters = new List<Func<WorldObject, bool>>();
-            var types = new List<Func<WorldObject, bool>>();
-
-            foreach (Match m in PurgeToken.Matches(args))
-            {
-                string Unquote(string s) => s.Length >= 2 && s[0] == '"' && s[^1] == '"' ? s[1..^1] : s;
-
-                if (m.Groups[1].Success)
-                {
-                    var key = m.Groups[1].Value.ToLowerInvariant();
-                    var val = Unquote(m.Groups[2].Value);
-                    var not = key.StartsWith("-");
-                    key = key.TrimStart('-');
-
-                    Func<WorldObject, bool> f;
-                    Func<WorldObject, bool> known = wo => true;   // whether the item says what this filter looks at
-                    switch (key)
-                    {
-                        case "type":
-                            var t = PurgeType(val);
-                            if (t == null) { Say($"Unknown type: {val}. Use armor, shield, clothing, jewelry, melee, missile, caster, weapon, salvage, gem, food, key, manastone, component or misc."); return; }
-                            if (not) filters.Add(wo => !t(wo)); else types.Add(t);
-                            continue;
-                        case "spell":
-                            Regex rx;
-                            try { rx = new Regex(val, RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(200)); }
-                            catch (ArgumentException) { Say($"That spell pattern isn't valid: {val}"); return; }
-                            f = wo => GetSearchableSpellIds(wo).Any(id => SafeMatch(rx, new ACE.Server.Entity.Spell(id, false).Name));
-                            break;
-                        case "material":
-                        case "mat":
-                            var mat = PurgeMaterial(val);
-                            known = wo => wo.MaterialType.HasValue && wo.MaterialType.Value != ACE.Entity.Enum.MaterialType.Unknown;
-                            f = wo => known(wo) && mat((uint)wo.MaterialType.Value);
-                            break;
-                        case "suit":
-                            // the items of a suit saved on the website (e.g. the Suit Builder's "beaten items" list)
-                            var suitGuids = LoadSuitPlanGuids(vendor, val);
-                            if (suitGuids == null) { Say($"There's no saved suit {val.ToUpperInvariant()} for this mule or your account."); return; }
-                            f = wo => suitGuids.Contains(wo.Guid.Full);
-                            break;
-                        case "set":
-                            f = wo => (wo.EquipmentSetId?.ToString() ?? "").Contains(val.Replace(" ", ""), StringComparison.OrdinalIgnoreCase);
-                            break;
-                        case "name":
-                            f = wo => (wo.NameWithMaterial ?? wo.Name ?? "").Contains(val, StringComparison.OrdinalIgnoreCase);
-                            break;
-                        default:
-                            Say($"Unknown filter: {m.Value}");
-                            return;
-                    }
-                    // erring on the side of caution: "not X" never matches an item that doesn't say what it is
-                    filters.Add(not ? wo => known(wo) && !f(wo) : f);
-                }
-                else if (m.Groups[3].Success)
-                {
-                    var field = m.Groups[3].Value.ToLowerInvariant();
-                    var op = m.Groups[4].Value;
-                    if (!double.TryParse(m.Groups[5].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var num)) { Say($"Not a number: {m.Value}"); return; }
-
-                    Func<WorldObject, double?> get = field switch
-                    {
-                        "al" => wo => wo.GetProperty(PropertyInt.ArmorLevel),
-                        "level" => wo => PurgeWieldLevel(wo),
-                        "value" => wo => wo.Value,
-                        "work" => wo => wo.Workmanship,
-                        "lore" => wo => wo.GetProperty(PropertyInt.ItemDifficulty),
-                        "dmg" => wo => wo.GetProperty(PropertyInt.Damage),
-                        "spells" => wo => GetSearchableSpellIds(wo).Count(),
-                        _ => null
-                    };
-                    if (get == null) { Say($"Unknown field: {field}. Use al, level, value, work, lore, dmg or spells."); return; }
-
-                    // erring on the side of caution: an item without the property never matches (no armor level, no level requirement, ...)
-                    filters.Add(wo =>
-                    {
-                        var got = get(wo);
-                        if (!got.HasValue)
-                            return false;
-                        var v = got.Value;
-                        return op switch { "<" => v < num, "<=" => v <= num, ">" => v > num, ">=" => v >= num, _ => Math.Abs(v - num) < 0.0001 };
-                    });
-                }
-                else
-                {
-                    var word = Unquote(m.Groups[6].Value);
-                    filters.Add(wo => (wo.NameWithMaterial ?? wo.Name ?? "").Contains(word, StringComparison.OrdinalIgnoreCase));
-                }
-            }
-
-            if (types.Count > 0)
-                filters.Add(wo => types.Any(t => t(wo)));
+            var filters = MuleFilters.Parse(args, Say, forSearch: false, out _, code => LoadSuitPlanGuids(vendor, code), GetSearchableSpellIds);
+            if (filters == null)
+                return;
 
             if (filters.Count == 0)
             {
@@ -495,60 +404,5 @@ namespace ACE.Server.WorldObjects
                     set.Add(g);
             return set;
         }
-
-        private static bool SafeMatch(Regex rx, string text)
-        {
-            try { return text != null && rx.IsMatch(text); }
-            catch (RegexMatchTimeoutException) { return false; }
-        }
-
-        /// <summary>material:cloth|leather|metal|gem|stone|wood|ceramic (the groups), or any material name or part of one (steel, satin, hide).</summary>
-        private static Func<uint, bool> PurgeMaterial(string name)
-        {
-            switch (name.ToLowerInvariant())
-            {
-                case "ceramic": return m => m >= 1 && m <= 2;
-                case "cloth": return m => m >= 3 && m <= 8;
-                case "gem": return m => m >= 9 && m <= 50;
-                case "leather": return m => m >= 52 && m <= 55;
-                case "metal": return m => m >= 56 && m <= 64;
-                case "stone": return m => m >= 65 && m <= 71;
-                case "wood": return m => m >= 72 && m <= 77;
-            }
-            var key = name.Replace(" ", "");
-            return m => ((MaterialType)m).ToString().Contains(key, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static double? PurgeWieldLevel(WorldObject wo)
-        {
-            var pairs = new[] { (PropertyInt.WieldRequirements, PropertyInt.WieldDifficulty), (PropertyInt.WieldRequirements2, PropertyInt.WieldDifficulty2),
-                                (PropertyInt.WieldRequirements3, PropertyInt.WieldDifficulty3), (PropertyInt.WieldRequirements4, PropertyInt.WieldDifficulty4) };
-            foreach (var (req, diff) in pairs)
-                if (wo.GetProperty(req) == (int)WieldRequirement.Level)
-                    return wo.GetProperty(diff);
-            return null;
-        }
-
-        private static Func<WorldObject, bool> PurgeType(string name) => name.ToLowerInvariant() switch
-        {
-            "armor" => wo => (wo.ItemType & ItemType.Armor) != 0 && !IsPurgeShield(wo),
-            "shield" or "shields" => IsPurgeShield,
-            "clothing" => wo => (wo.ItemType & ItemType.Clothing) != 0,
-            "jewelry" => wo => (wo.ItemType & ItemType.Jewelry) != 0,
-            "melee" => wo => (wo.ItemType & ItemType.MeleeWeapon) != 0,
-            "missile" => wo => (wo.ItemType & ItemType.MissileWeapon) != 0,
-            "caster" or "wand" => wo => (wo.ItemType & ItemType.Caster) != 0,
-            "weapon" or "weapons" => wo => (wo.ItemType & (ItemType.MeleeWeapon | ItemType.MissileWeapon | ItemType.Caster)) != 0,
-            "salvage" => wo => (wo.ItemType & ItemType.TinkeringMaterial) != 0,
-            "gem" or "gems" => wo => (wo.ItemType & ItemType.Gem) != 0,
-            "food" => wo => (wo.ItemType & ItemType.Food) != 0,
-            "key" or "keys" => wo => (wo.ItemType & ItemType.Key) != 0,
-            "manastone" => wo => (wo.ItemType & ItemType.ManaStone) != 0,
-            "component" or "components" => wo => (wo.ItemType & ItemType.SpellComponents) != 0,
-            "misc" => wo => (wo.ItemType & ItemType.Misc) != 0,
-            _ => null
-        };
-
-        private static bool IsPurgeShield(WorldObject wo) => wo.IsShield || ((wo.ValidLocations ?? 0) & EquipMask.Shield) != 0;
     }
 }

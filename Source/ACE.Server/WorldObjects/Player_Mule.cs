@@ -566,7 +566,7 @@ namespace ACE.Server.WorldObjects
                 : vendor.MuleSuitGuids != null
                 ? allItems.Where(item => vendor.MuleSuitGuids.Contains(item.Guid.Full)).OrderBy(i => i.Name)
                 : vendor.MuleSearchRegex != null
-                ? allItems.Where(item => MatchesMuleSearch(item, vendor.MuleSearchRegex)).OrderBy(i => i.Name)
+                ? allItems.Where(item => (vendor.MuleSearchFilters == null || vendor.MuleSearchFilters.All(f => f(item))) && MatchesMuleSearch(item, vendor.MuleSearchRegex)).OrderBy(i => i.Name)
                 : SortMuleItems(allItems);
 
             vendor.UniqueItemsForSale.Clear();
@@ -765,6 +765,8 @@ namespace ACE.Server.WorldObjects
             vendor.MuleCompsOnly = false;
             vendor.MulePage = 0;
 
+            vendor.MuleSearchFilters = null;
+
             if (string.IsNullOrWhiteSpace(pattern))
             {
                 vendor.MuleSearchRegex = null;
@@ -775,13 +777,27 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
+            if (pattern.Trim().Equals("help", StringComparison.OrdinalIgnoreCase) || pattern.Trim() == "?")
+            {
+                Session.Network.EnqueueSend(new GameMessageSystemChat(
+                    "/mule search takes filter words, a text pattern, or both, e.g. /mule search skill:2h wield:420, /mule search type:armor slot:head cd>=2, " +
+                    "/mule search skill:heavy wield=420 blood thirst. Filter words: " + MuleFilters.Help + " Anything else is matched against the item's name, spells, set and ratings.",
+                    ChatMessageType.Broadcast));
+                return;
+            }
+
+            // JawnTide: filter words (skill:2h, wield:420, al>=400 ...) are taken out first; what is left is the text pattern, as before
+            var searchFilters = MuleFilters.Parse(pattern, text => Session.Network.EnqueueSend(new GameMessageSystemChat(text + " (/mule search help lists the filter words.)", ChatMessageType.Broadcast)), forSearch: true, out var textPattern, code => LoadSuitPlanGuids(vendor, code), GetSearchableSpellIds);
+            if (searchFilters == null)
+                return;
+
             Regex regex;
 
             try
             {
                 // Timeout guards against a pathological pattern (catastrophic backtracking)
                 // stalling the landblock's single-threaded action queue.
-                regex = new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Singleline, TimeSpan.FromMilliseconds(500));
+                regex = new Regex(textPattern, RegexOptions.IgnoreCase | RegexOptions.Singleline, TimeSpan.FromMilliseconds(500));
             }
             catch (ArgumentException ex)
             {
@@ -790,6 +806,7 @@ namespace ACE.Server.WorldObjects
             }
 
             vendor.MuleSearchRegex = regex;
+            vendor.MuleSearchFilters = searchFilters.Count > 0 ? searchFilters : null;
 
             RefreshMuleVendorDisplay(vendor, VendorType.Undef);
 

@@ -2135,7 +2135,7 @@ namespace ACE.Server.Command.Handlers
 
         [CommandHandler("mule", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0,
             "Grants you a My Mule summon gem, or searches your mule storage for items matching a spell regex.",
-            "search <pattern>\n" +
+            "search <filters and/or pattern> - e.g. /mule search skill:2h wield:420 (/mule search help lists the filter words)\n" +
             "suit <code> [take] - shows only the items of a suit you saved on the website's Suit Builder; take moves them all into your pack\n" +
             "purge <filter> - deletes many mule items at once, e.g. /mule purge type:shield al<200 (shows the matches first; /mule purge confirm deletes them)\n" +
             "storage add <name> | storage remove <name> | storage remove -all | storage list - who else may use your mule while it's summoned\n" +

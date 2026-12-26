@@ -50,6 +50,10 @@ namespace ACE.Server.WorldObjects
         /// <summary>JawnTide My Mule: the active /mule search filter for this mule's buy window, if any.</summary>
         public System.Text.RegularExpressions.Regex MuleSearchRegex;
 
+        /// <summary>JawnTide My Mule: the filter words of the active /mule search (skill:2h wield:420 ...), all of which an item must pass.
+        /// Only read while MuleSearchRegex is set; a search with filter words alone sets an empty pattern there.</summary>
+        public List<System.Func<WorldObject, bool>> MuleSearchFilters;
+
         /// <summary>JawnTide Suit Builder: the items of a saved suit (/mule suit CODE) this mule's buy window is filtered to, if any.</summary>
         public HashSet<uint> MuleSuitGuids;
 
