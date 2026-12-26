@@ -897,6 +897,15 @@ def live_settings():
             for typ, table, col in SETTING_TABLES:
                 for key, value in query(cur, f"SELECT `key`, {col} FROM {table}"):
                     stored[key] = (typ, value)
+            # A change saved on the admin page is in effect within about 5 seconds, but the game server
+            # writes its settings tables only every 5 minutes. Until then the newest change sent from
+            # the page (applied, or still waiting for the server) is the value in use, so show that.
+            try:
+                for key, typ, value in query(cur, "SELECT `key`, type, value FROM settings_request "
+                                                  "WHERE status IN ('applied', 'pending') AND requested_At > UTC_TIMESTAMP() - INTERVAL 6 MINUTE ORDER BY id"):
+                    stored[key] = (typ, value)
+            except Exception:
+                pass  # no settings_request table yet (README.md setup step)
     finally:
         conn.close()
     return stored
