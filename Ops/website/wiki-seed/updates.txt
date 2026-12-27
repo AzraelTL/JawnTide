@@ -65,3 +65,6 @@
 2026-12-12-allegiance-mule-article 10-my-mule.md
 2026-12-12-allegiance-mule-link 14-player-commands.md
 2026-12-13-hivemind-wasp 02-world-bosses.md
+2026-12-27-mule-search-filters 10-my-mule.md
+2026-12-27-mule-search-filters-cmd 14-player-commands.md
+2026-12-27-death-knight-link 01-jawntide.md

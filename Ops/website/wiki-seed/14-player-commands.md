@@ -7,7 +7,7 @@ Commands added on JawnTide on top of the normal ACE ones.
 | `/top bank` | The 25 richest banks (add `trophies` or `luminance` for those). See [[Bank]] |
 | `/lhs` and `/lhr` | Luminance you sent / received through the bank in the last 7 days. See [[Bank]] |
 | `/mule` | Your account mule. See [[My Mule]] |
-| `/mule search TEXT` | Show only the items in your open mule whose name, spells, set or ratings match, e.g. `/mule search shield`. See [[My Mule]] |
+| `/mule search TEXT` | Show only the items in your open mule whose name, spells, set or ratings match, e.g. `/mule search shield`. Also takes filter words such as `skill:2h wield:420` or `slot:head cd>=2`; `/mule search help` lists them. See [[My Mule]] |
 | `/find NAME` | Search every mule, character (worn, pack, side packs) and house storage chest on every game account on your website login, e.g. `/find blazing heart`. Add your accounts at [My accounts](/accounts). See [[Website account]] |
 | `/find bank` | Show the bank balances of every account on your website login |
 | `/mule page N` | Show page N of a big mule (the window lists one page at a time; the Next page / Previous page entries in the list do the same). See [[My Mule]] |

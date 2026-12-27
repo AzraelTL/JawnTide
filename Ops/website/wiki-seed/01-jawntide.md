@@ -29,6 +29,7 @@ JawnTide is a red Asheron's Call server running on ACEmulator, forked from DocTi
 - [[Bank]] and [[My Mule]]: account-wide storage. Share your mule with guests, clear it out in batches with /mule purge.
 - [[Market]]: buy and sell items with other players on the website.
 - [[Suit Builder]]: find the best suit of armor and jewelry in your mule on the website.
+- [[Death Knight armor]]: the Death Knights' spiked plate as wearable armor, in seven colours.
 - [[Player commands]]: every custom command.
 - [[Website account]]: one sign-in for the Market, the Suit Builder and the wiki.
 

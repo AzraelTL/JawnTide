@@ -67,6 +67,30 @@ Like storage guests on a house chest, you can let characters on other accounts u
 ## Finding items
 `/mule search pattern` filters your open mule window by the items' names, spells, armor set and ratings. For example `/mule search shield` shows your shields, and `/mule search legendary.*legendary` shows double-legendary gear. Type `/mule search` with nothing after it, or reopen the mule, to see everything again.
 
+### Filter words
+`/mule search` also takes short filter words, for every kind of item. Put as many as you like in one search; an item has to match all of them.
+
+- `/mule search skill:2h wield:420` shows two handed weapons with a 420 wield requirement.
+- `/mule search slot:head cd>=2` shows head pieces with at least 2 Critical Damage rating.
+- `/mule search type:armor al>=400 -spell:legendary` shows armor of 400 armor level or more that has no Legendary spell.
+
+**Words with a value** (the word, a colon, then one of the values):
+- `type:` armor, shield, clothing, jewelry, melee, missile, caster, weapon, salvage, gem, food, key, manastone, component, misc
+- `skill:` 2h, heavy, light, finesse, missile, war, void, life
+- `weapon:` sword, axe, mace, spear, dagger, staff, unarmed, bow, crossbow, thrown, 2h
+- `slot:` head, chest, abdomen, upperarms, lowerarms, hands, upperlegs, lowerlegs, feet, necklace, bracelet, ring, trinket, cloak, shirt, pants, shield
+- `element:` slash, pierce, bludgeon, cold, fire, acid, electric, nether
+- `imbue:` cs, cb, ar, slash, pierce, bludgeon, acid, cold, electric, fire, nether, melee, missile, magic
+- `material:` cloth, leather, metal, gem, stone, wood, ceramic, or a material's name
+- `set:`, `spell:` and `name:` followed by part of the armor set, spell or item name
+
+**Numbers** (the word, then `<`, `<=`, `>`, `>=` or `=`, then a number):
+- `wield`, `level`, `al`, `dmg`, `work` (workmanship), `tinks`, `value`, `lore`, `spells` (how many)
+- Ratings: `dr` (Damage), `drr` (Damage Resist), `cd` (Crit Damage), `cdr` (Crit Damage Resist), `crit`, `critr` (Crit Resist), `heal`, `vit`
+- `wield:420` is the same as `wield=420`.
+
+A `-` in front of a filter word means *not*, for example `-spell:legendary`. Anything else you type is still searched as text, so `/mule search skill:heavy sword` works. `/mule search help` lists the filter words in game.
+
 ### Big mules
 A mule window lists one page of items at a time (a few hundred), because a list of thousands of items can freeze or crash the game. When your mule holds more than one page, opening it tells you which items are shown, for example "showing 1-500 of 4,100 (page 1 of 9)".
 - Buy the **>> Next page** or **<< Previous page** entry in the list to turn the page (nothing comes out of the mule).
