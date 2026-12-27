@@ -484,6 +484,62 @@
    "area": "Arena PvP damage tuning"
   },
   {
+   "key": "arena_pvp_dmg_mod_fw_ua",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_fw_ua inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_fw_ua).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_fw_ua_ar",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_fw_ua_ar inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_fw_ua_ar).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_fw_ua_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_fw_ua_cb inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_fw_ua_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_fw_ua_cb_crit",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_fw_ua_cb_crit inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_fw_ua_cb_crit).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_fw_ua_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_fw_ua_cs inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_fw_ua_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_fw_ua_hollow",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_fw_ua_hollow inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_fw_ua_hollow).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_fw_ua_phantom",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_fw_ua_phantom inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_fw_ua_phantom).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
    "key": "arena_pvp_dmg_mod_hollow",
    "type": "double",
    "default": "-1.0",
@@ -564,6 +620,62 @@
    "area": "Arena PvP damage tuning"
   },
   {
+   "key": "arena_pvp_dmg_mod_hw_ua",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_hw_ua inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_hw_ua).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_hw_ua_ar",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_hw_ua_ar inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_hw_ua_ar).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_hw_ua_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_hw_ua_cb inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_hw_ua_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_hw_ua_cb_crit",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_hw_ua_cb_crit inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_hw_ua_cb_crit).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_hw_ua_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_hw_ua_cs inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_hw_ua_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_hw_ua_hollow",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_hw_ua_hollow inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_hw_ua_hollow).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_hw_ua_phantom",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_hw_ua_phantom inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_hw_ua_phantom).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
    "key": "arena_pvp_dmg_mod_lw",
    "type": "double",
    "default": "-1.0",
@@ -633,6 +745,62 @@
    "default": "-1.0",
    "jawntide": true,
    "desc": "JawnTide arenas: pvp_dmg_mod_lw_triplestrike inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_lw_triplestrike).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_lw_ua",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_lw_ua inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_lw_ua).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_lw_ua_ar",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_lw_ua_ar inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_lw_ua_ar).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_lw_ua_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_lw_ua_cb inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_lw_ua_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_lw_ua_cb_crit",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_lw_ua_cb_crit inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_lw_ua_cb_crit).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_lw_ua_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_lw_ua_cs inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_lw_ua_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_lw_ua_hollow",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_lw_ua_hollow inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_lw_ua_hollow).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_dmg_mod_lw_ua_phantom",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_dmg_mod_lw_ua_phantom inside an arena (every arena match). -1 = same as outside (pvp_dmg_mod_lw_ua_phantom).",
    "area": "Arena PvP damage tuning"
   },
   {
@@ -1612,6 +1780,62 @@
    "area": "PvP damage tuning"
   },
   {
+   "key": "pvp_dmg_mod_fw_ua",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Finesse Weapons, all their damage: used for them in place of pvp_dmg_mod_fw. -1 = same as pvp_dmg_mod_fw.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_fw_ua_ar",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Finesse Weapons, Armor Rending ones: used for them in place of pvp_dmg_mod_fw_ar. -1 = same as pvp_dmg_mod_fw_ar.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_fw_ua_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Finesse Weapons, Crippling Blow ones: used for them in place of pvp_dmg_mod_fw_cb. -1 = same as pvp_dmg_mod_fw_cb.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_fw_ua_cb_crit",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Finesse Weapons, crits of Crippling Blow ones: used for them in place of pvp_dmg_mod_fw_cb_crit. -1 = same as pvp_dmg_mod_fw_cb_crit.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_fw_ua_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Finesse Weapons, Critical Strike ones: used for them in place of pvp_dmg_mod_fw_cs. -1 = same as pvp_dmg_mod_fw_cs.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_fw_ua_hollow",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Finesse Weapons, Hollow ones: used for them in place of pvp_dmg_mod_fw_hollow. -1 = same as pvp_dmg_mod_fw_hollow.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_fw_ua_phantom",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Finesse Weapons, Phantom ones: used for them in place of pvp_dmg_mod_fw_phantom. -1 = same as pvp_dmg_mod_fw_phantom.",
+   "area": "PvP damage tuning"
+  },
+  {
    "key": "pvp_dmg_mod_hollow",
    "type": "double",
    "default": "1.0",
@@ -1692,6 +1916,62 @@
    "area": "PvP damage tuning"
   },
   {
+   "key": "pvp_dmg_mod_hw_ua",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Heavy Weapons, all their damage: used for them in place of pvp_dmg_mod_hw. -1 = same as pvp_dmg_mod_hw.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_hw_ua_ar",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Heavy Weapons, Armor Rending ones: used for them in place of pvp_dmg_mod_hw_ar. -1 = same as pvp_dmg_mod_hw_ar.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_hw_ua_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Heavy Weapons, Crippling Blow ones: used for them in place of pvp_dmg_mod_hw_cb. -1 = same as pvp_dmg_mod_hw_cb.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_hw_ua_cb_crit",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Heavy Weapons, crits of Crippling Blow ones: used for them in place of pvp_dmg_mod_hw_cb_crit. -1 = same as pvp_dmg_mod_hw_cb_crit.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_hw_ua_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Heavy Weapons, Critical Strike ones: used for them in place of pvp_dmg_mod_hw_cs. -1 = same as pvp_dmg_mod_hw_cs.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_hw_ua_hollow",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Heavy Weapons, Hollow ones: used for them in place of pvp_dmg_mod_hw_hollow. -1 = same as pvp_dmg_mod_hw_hollow.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_hw_ua_phantom",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Heavy Weapons, Phantom ones: used for them in place of pvp_dmg_mod_hw_phantom. -1 = same as pvp_dmg_mod_hw_phantom.",
+   "area": "PvP damage tuning"
+  },
+  {
    "key": "pvp_dmg_mod_lw",
    "type": "double",
    "default": "1.0",
@@ -1761,6 +2041,62 @@
    "default": "1.0",
    "jawntide": false,
    "desc": "Scales the amount of damage for LW Triple Strike weapons.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_lw_ua",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Light Weapons, all their damage: used for them in place of pvp_dmg_mod_lw. -1 = same as pvp_dmg_mod_lw.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_lw_ua_ar",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Light Weapons, Armor Rending ones: used for them in place of pvp_dmg_mod_lw_ar. -1 = same as pvp_dmg_mod_lw_ar.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_lw_ua_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Light Weapons, Crippling Blow ones: used for them in place of pvp_dmg_mod_lw_cb. -1 = same as pvp_dmg_mod_lw_cb.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_lw_ua_cb_crit",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Light Weapons, crits of Crippling Blow ones: used for them in place of pvp_dmg_mod_lw_cb_crit. -1 = same as pvp_dmg_mod_lw_cb_crit.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_lw_ua_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Light Weapons, Critical Strike ones: used for them in place of pvp_dmg_mod_lw_cs. -1 = same as pvp_dmg_mod_lw_cs.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_lw_ua_hollow",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Light Weapons, Hollow ones: used for them in place of pvp_dmg_mod_lw_hollow. -1 = same as pvp_dmg_mod_lw_hollow.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_dmg_mod_lw_ua_phantom",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "Unarmed Combat weapons (cestus, katar, nekode and the like) in Light Weapons, Phantom ones: used for them in place of pvp_dmg_mod_lw_phantom. -1 = same as pvp_dmg_mod_lw_phantom.",
    "area": "PvP damage tuning"
   },
   {

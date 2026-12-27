@@ -549,7 +549,7 @@ namespace ACE.Server.Entity
                         switch (Weapon.WeaponSkill)
                         {
                             case Skill.FinesseWeapons:
-                                config_mod = (float)PvpMods.Get("pvp_dmg_mod_fw", isArena);
+                                config_mod = (float)PvpMods.Class(Weapon, "fw", "", isArena);
                                 // JawnTide: Finesse daggers made Triple-Strike with the Bandit Hilt, balanced per imbue
                                 if (Weapon.W_AttackType == AttackType.TripleStrike)
                                 {
@@ -569,14 +569,14 @@ namespace ACE.Server.Entity
                                 }
                                 break;
                             case Skill.LightWeapons:
-                                config_mod = (float)PvpMods.Get("pvp_dmg_mod_lw", isArena);
+                                config_mod = (float)PvpMods.Class(Weapon, "lw", "", isArena);
                                 if (Weapon.W_AttackType == AttackType.TripleStrike)
                                 {
                                     config_mod *= (float)PvpMods.Get("pvp_dmg_mod_lw_triplestrike", isArena);                                    
                                 }                                                                
                                 break;
                             case Skill.HeavyWeapons:
-                                config_mod = (float)PvpMods.Get("pvp_dmg_mod_hw", isArena);
+                                config_mod = (float)PvpMods.Class(Weapon, "hw", "", isArena);
                                 if(AttackType.MultiStrike.HasFlag(Weapon.W_AttackType))
                                 {
                                     config_mod *= (float)PvpMods.Get("pvp_dmg_mod_hw_multistrike", isArena);
@@ -609,13 +609,13 @@ namespace ACE.Server.Entity
                             switch (Weapon.WeaponSkill)
                             {
                                 case Skill.FinesseWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_fw_ar", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "fw", "_ar", isArena);
                                     break;
                                 case Skill.LightWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_lw_ar", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "lw", "_ar", isArena);
                                     break;
                                 case Skill.HeavyWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_hw_ar", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "hw", "_ar", isArena);
                                     break;
                                 case Skill.TwoHandedCombat:
                                     config_mod *= (float)PvpMods.Get("pvp_dmg_mod_2h_ar", isArena);
@@ -644,10 +644,10 @@ namespace ACE.Server.Entity
                             switch (Weapon.WeaponSkill)
                             {
                                 case Skill.FinesseWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_fw_cb", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "fw", "_cb", isArena);
                                     break;
                                 case Skill.LightWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_lw_cb", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "lw", "_cb", isArena);
                                     if(Weapon.W_AttackType == AttackType.TripleStrike)
                                     {
                                         if (IsCritical)
@@ -657,7 +657,7 @@ namespace ACE.Server.Entity
                                     }
                                     break;
                                 case Skill.HeavyWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_hw_cb", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "hw", "_cb", isArena);
                                     if (AttackType.MultiStrike.HasFlag(Weapon.W_AttackType))
                                     {
                                         if (IsCritical)
@@ -691,13 +691,13 @@ namespace ACE.Server.Entity
                                 switch (Weapon.WeaponSkill)
                                 {
                                     case Skill.FinesseWeapons:
-                                        config_mod *= (float)PvpMods.Get("pvp_dmg_mod_fw_cb_crit", isArena);
+                                        config_mod *= (float)PvpMods.Class(Weapon, "fw", "_cb_crit", isArena);
                                         break;
                                     case Skill.LightWeapons:
-                                        config_mod *= (float)PvpMods.Get("pvp_dmg_mod_lw_cb_crit", isArena);
+                                        config_mod *= (float)PvpMods.Class(Weapon, "lw", "_cb_crit", isArena);
                                         break;
                                     case Skill.HeavyWeapons:
-                                        config_mod *= (float)PvpMods.Get("pvp_dmg_mod_hw_cb_crit", isArena);
+                                        config_mod *= (float)PvpMods.Class(Weapon, "hw", "_cb_crit", isArena);
                                         break;
                                     case Skill.TwoHandedCombat:
                                         config_mod *= (float)PvpMods.Get("pvp_dmg_mod_2h_cb_crit", isArena);
@@ -726,13 +726,13 @@ namespace ACE.Server.Entity
                             switch (Weapon.WeaponSkill)
                             {                                
                                 case Skill.FinesseWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_fw_cs", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "fw", "_cs", isArena);
                                     break;
                                 case Skill.LightWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_lw_cs", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "lw", "_cs", isArena);
                                     break;
                                 case Skill.HeavyWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_hw_cs", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "hw", "_cs", isArena);
                                     break;
                                 case Skill.TwoHandedCombat:
                                     config_mod *= (float)PvpMods.Get("pvp_dmg_mod_2h_cs", isArena);
@@ -760,13 +760,13 @@ namespace ACE.Server.Entity
                             switch (Weapon.WeaponSkill)
                             {
                                 case Skill.FinesseWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_fw_hollow", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "fw", "_hollow", isArena);
                                     break;
                                 case Skill.LightWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_lw_hollow", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "lw", "_hollow", isArena);
                                     break;
                                 case Skill.HeavyWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_hw_hollow", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "hw", "_hollow", isArena);
                                     break;
                                 case Skill.TwoHandedCombat:
                                     config_mod *= (float)PvpMods.Get("pvp_dmg_mod_2h_hollow", isArena);
@@ -794,13 +794,13 @@ namespace ACE.Server.Entity
                             switch (Weapon.WeaponSkill)
                             {
                                 case Skill.FinesseWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_fw_phantom", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "fw", "_phantom", isArena);
                                     break;
                                 case Skill.LightWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_lw_phantom", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "lw", "_phantom", isArena);
                                     break;
                                 case Skill.HeavyWeapons:
-                                    config_mod *= (float)PvpMods.Get("pvp_dmg_mod_hw_phantom", isArena);
+                                    config_mod *= (float)PvpMods.Class(Weapon, "hw", "_phantom", isArena);
                                     break;
                                 case Skill.TwoHandedCombat:
                                     config_mod *= (float)PvpMods.Get("pvp_dmg_mod_2h_phantom", isArena);

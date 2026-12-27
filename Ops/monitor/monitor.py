@@ -1133,7 +1133,7 @@ def shard_rows(sql, args=None):
 PVP_KINDS = [("hw", "Heavy"), ("lw", "Light"), ("fw", "Finesse"), ("2h", "Two Handed"), ("bow", "Bow"), ("xbow", "Crossbow"),
              ("tw", "Thrown"), ("war", "War Magic"), ("void", "Void Magic")]
 PVP_EFFECTS = [("ar", "Armor Rending"), ("cb", "Crippling Blow"), ("cs", "Critical Strike"), ("hollow", "Hollow"), ("phantom", "Phantom"),
-               ("crit", "Crits"), ("multi", "Multi-strike")]
+               ("crit", "Crits"), ("multi", "Multi-strike"), ("ua", "Unarmed")]
 
 
 def pvp_tags(key):
@@ -1148,7 +1148,7 @@ def pvp_tags(key):
     kind = words[0] if words[0] in dict(PVP_KINDS) else ""
     fx = set()
     for w in words[1:] if kind else words:
-        if w in ("ar", "cb", "cs", "hollow", "phantom", "crit"):
+        if w in ("ar", "cb", "cs", "hollow", "phantom", "crit", "ua"):
             fx.add(w)
         elif w in ("multistrike", "triplestrike"):  # "rend" (element rending on Bandit Hilt daggers) has no box: it is found by Multi-strike
             fx.add("multi")
@@ -1211,6 +1211,7 @@ def pvp_page(sent, bad, user=None):
 <p class="muted">Every server setting about damage, with its live value. Change values and press Save (the edit password is asked for once, then this browser stays signed in for {SIGN_IN_DAYS} days): the game server applies them
 within about 5 seconds, exactly like <code>@modifydouble</code> (also posted on the audit channel, except loot and PvP settings). Highlighted rows differ from the default ({changed_count}).
 The <b>Arena PvP damage tuning</b> group holds the same settings for inside arenas: -1 means the same as outside, any other value replaces the outside value in every arena match.
+The <code>_ua</code> settings tune Unarmed Combat weapons (cestus, katar, nekode and the like) apart from the rest of their class: -1 means the same as the class setting, any other value is used for them in its place.
 Measure the effect on a <a href="/dummy">Target Drudge</a>.</p>
 {note}{err}
 {signed}<form method="post" action="/pvp-set">

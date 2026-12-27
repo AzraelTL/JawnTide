@@ -1,3 +1,4 @@
+using ACE.Entity.Enum;
 using ACE.Server.Managers;
 using ACE.Server.WorldObjects;
 
@@ -22,6 +23,23 @@ namespace ACE.Server.Entity
                     return a;
             }
             return PropertyManager.GetDouble(key, fallback).Item;
+        }
+
+        /// <summary>
+        /// A weapon class setting: pvp_dmg_mod_{cls}{suffix}, cls = fw, lw or hw (suffix "" or "_ar", "_cb", "_cb_crit", "_cs",
+        /// "_hollow", "_phantom"). Unarmed Combat weapons (cestus, katar, nekode and the like) are tuned apart from the rest of
+        /// their class: for them pvp_dmg_mod_{cls}_ua{suffix} is used in its place whenever it is 0 or more. -1 (the default)
+        /// means "same as the class". In an arena: arena UA value, else the outside UA value, else the class value.
+        /// </summary>
+        public static double Class(WorldObject weapon, string cls, string suffix, bool arena)
+        {
+            if (weapon != null && weapon.W_WeaponType == WeaponType.Unarmed)
+            {
+                var ua = Get("pvp_dmg_mod_" + cls + "_ua" + suffix, arena, -1.0);
+                if (ua >= 0)
+                    return ua;
+            }
+            return Get("pvp_dmg_mod_" + cls + suffix, arena);
         }
 
         public static long DamageCap(bool arena)
