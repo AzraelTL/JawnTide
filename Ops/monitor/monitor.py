@@ -1141,7 +1141,7 @@ def pvp_page(sent, bad, user=None):
         recent = shard_rows("SELECT requested_At, requested_By, `key`, value, status, message FROM settings_request ORDER BY id DESC LIMIT 25")
     except Exception as ex:
         recent, err = [], err + f'<p class="err">Could not read settings_request (run the setup step in README.md): {e(ex)}</p>'
-    rows, last_area, changed_count = [], None, 0
+    rows, last_area, changed_count, areas = [], None, 0, []
     for r in damage_settings(cat):
         key, typ = r["key"], r["type"]
         default = norm(typ, r["default"])
@@ -1149,14 +1149,15 @@ def pvp_page(sent, bad, user=None):
         changed = key in stored and current != default
         changed_count += changed
         if r["area"] != last_area:
-            rows.append(f'<tr class="area"><th colspan="4">{e(r["area"])}</th></tr>')
+            areas.append(r["area"])
+            rows.append(f'<tr class="area" data-area="{len(areas) - 1}"><th colspan="4">{e(r["area"])}</th></tr>')
             last_area = r["area"]
         if typ == "bool":
             field = (f'<select name="v:{e(key)}" aria-label="{e(key)}"><option{" selected" if current == "true" else ""}>true</option>'
                      f'<option{" selected" if current == "false" else ""}>false</option></select>')
         else:
             field = f'<input name="v:{e(key)}" value="{e(current)}" size="10" inputmode="decimal" aria-label="{e(key)}">'
-        rows.append(f'<tr class="s{" changed" if changed else ""}" data-text="{e((key + " " + r["desc"]).lower().replace("_", " "))}">'
+        rows.append(f'<tr class="s{" changed" if changed else ""}" data-area="{len(areas) - 1}" data-text="{e((key + " " + r["desc"]).lower().replace("_", " "))}">'
                     f'<td><code>{e(key)}</code><br><span class="muted">{typ}</span></td>'
                     f'<td class="n">{field}<input type="hidden" name="o:{e(key)}" value="{e(current)}"><input type="hidden" name="t:{e(key)}" value="{typ}"></td>'
                     f'<td class="n muted">{e(default)}</td><td class="wrapd">{e(r["desc"])}</td></tr>')
@@ -1177,6 +1178,7 @@ def pvp_page(sent, bad, user=None):
     else:
         signed = ""
         pw_box = '<input type="password" name="password" placeholder="Edit password" aria-label="Edit password" autocomplete="current-password">\n'
+    group_options = "".join(f'<option value="{i}">{e(a)}</option>' for i, a in enumerate(areas))
     body = f"""<h2>PvP damage settings</h2>
 <p class="muted">Every server setting about damage, with its live value. Change values and press Save (the edit password is asked for once, then this browser stays signed in for {SIGN_IN_DAYS} days): the game server applies them
 within about 5 seconds, exactly like <code>@modifydouble</code> (also posted on the audit channel, except loot and PvP settings). Highlighted rows differ from the default ({changed_count}).
@@ -1185,6 +1187,8 @@ Measure the effect on a <a href="/dummy">Target Drudge</a>.</p>
 {note}{err}
 {signed}<form method="post" action="/pvp-set">
 <div class="filters"><input id="q" type="search" placeholder="Search names and descriptions" aria-label="Search settings">
+<select id="grp" aria-label="Group"><option value="">All groups</option>{group_options}</select>
+<label><input id="chg" type="checkbox"> Changed from default only</label> <button type="button" id="clr">Clear filter</button>
 {pw_box}<input name="by" placeholder="Your name" aria-label="Your name" size="12" value="{e(user or "")}"> <button>Save changes</button> <span id="cnt" class="muted"></span></div>
 <div class="wrap"><table id="t"><thead><tr><th>Setting</th><th class="n">Value</th><th class="n">Default</th><th>What it does</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table></div></form>
@@ -1192,13 +1196,22 @@ Measure the effect on a <a href="/dummy">Target Drudge</a>.</p>
 <div class="wrap"><table><thead><tr><th>When (UTC)</th><th>By</th><th>Setting</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>{hist or '<tr><td colspan="6" class="muted">None yet</td></tr>'}</tbody></table></div>
 <script>
 (function(){{
-  var q=document.getElementById('q'), cnt=document.getElementById('cnt');
+  // The filter (search words, group, changed only) is kept in this browser, so it is still set after Save and on the next visit.
+  var q=document.getElementById('q'), grp=document.getElementById('grp'), chg=document.getElementById('chg'), cnt=document.getElementById('cnt'), KEY='jt.pvp.filter';
+  try {{ var f=JSON.parse(localStorage.getItem(KEY)||'{{}}'); q.value=f.q||''; chg.checked=!!f.chg;
+        for (var i=0;i<grp.options.length;i++) if (grp.options[i].text===f.grp) grp.selectedIndex=i; }} catch(x) {{}}
   function run(){{
-    var words=q.value.toLowerCase().replace(/_/g,' ').split(/\\s+/).filter(Boolean), n=0;
-    document.querySelectorAll('#t tr.s').forEach(function(tr){{ var ok=words.every(function(w){{return tr.dataset.text.indexOf(w)>=0;}}); tr.hidden=!ok; if(ok)n++; }});
-    cnt.textContent=n+' shown';
+    var words=q.value.toLowerCase().replace(/_/g,' ').split(/\\s+/).filter(Boolean), n=0, seen={{}};
+    document.querySelectorAll('#t tr.s').forEach(function(tr){{
+      var ok=words.every(function(w){{return tr.dataset.text.indexOf(w)>=0;}}) && (!grp.value || tr.dataset.area===grp.value) && (!chg.checked || tr.classList.contains('changed'));
+      tr.hidden=!ok; if(ok){{ n++; seen[tr.dataset.area]=1; }} }});
+    document.querySelectorAll('#t tr.area').forEach(function(tr){{ tr.hidden=!seen[tr.dataset.area]; }});
+    cnt.textContent=n+' shown'+((q.value||grp.value||chg.checked)?' (filtered)':'');
+    try {{ localStorage.setItem(KEY, JSON.stringify({{q:q.value, grp:grp.value?grp.options[grp.selectedIndex].text:'', chg:chg.checked}})); }} catch(x) {{}}
   }}
-  q.addEventListener('input',run); q.addEventListener('keydown',function(ev){{ if(ev.key==='Enter') ev.preventDefault(); }}); run();
+  q.addEventListener('input',run); grp.addEventListener('change',run); chg.addEventListener('change',run);
+  document.getElementById('clr').addEventListener('click',function(){{ q.value=''; grp.value=''; chg.checked=false; run(); }});
+  q.addEventListener('keydown',function(ev){{ if(ev.key==='Enter') ev.preventDefault(); }}); run();
 }})();
 </script>"""
     return page("PvP damage", body, refresh=False)
