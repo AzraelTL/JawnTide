@@ -1130,6 +1130,31 @@ def shard_rows(sql, args=None):
         conn.close()
 
 
+PVP_KINDS = [("hw", "Heavy"), ("lw", "Light"), ("fw", "Finesse"), ("2h", "Two Handed"), ("bow", "Bow"), ("xbow", "Crossbow"),
+             ("tw", "Thrown"), ("war", "War Magic"), ("void", "Void Magic")]
+PVP_EFFECTS = [("ar", "Armor Rending"), ("cb", "Crippling Blow"), ("cs", "Critical Strike"), ("hollow", "Hollow"), ("phantom", "Phantom"),
+               ("crit", "Crits"), ("multi", "Multi-strike")]
+
+
+def pvp_tags(key):
+    """(weapon or magic type, effects) a damage setting is about, read from its name: pvp_dmg_mod_hw_cb_crit -> ("hw", "cb crit").
+    The arena twin of a setting gets the same tags. A setting for every weapon (pvp_dmg_mod_ar) has no type."""
+    k = key[6:] if key.startswith("arena_") else key
+    if k == "pvp_void_hybrid_mod":
+        return "void", ""
+    if not k.startswith("pvp_dmg_mod_"):
+        return "", ""
+    words = k[len("pvp_dmg_mod_"):].split("_")
+    kind = words[0] if words[0] in dict(PVP_KINDS) else ""
+    fx = set()
+    for w in words[1:] if kind else words:
+        if w in ("ar", "cb", "cs", "hollow", "phantom", "crit"):
+            fx.add(w)
+        elif w in ("multistrike", "triplestrike"):  # "rend" (element rending on Bandit Hilt daggers) has no box: it is found by Multi-strike
+            fx.add("multi")
+    return kind, " ".join(sorted(fx))
+
+
 def pvp_page(sent, bad, user=None):
     cat = load_catalog()
     try:
@@ -1157,7 +1182,8 @@ def pvp_page(sent, bad, user=None):
                      f'<option{" selected" if current == "false" else ""}>false</option></select>')
         else:
             field = f'<input name="v:{e(key)}" value="{e(current)}" size="10" inputmode="decimal" aria-label="{e(key)}">'
-        rows.append(f'<tr class="s{" changed" if changed else ""}" data-area="{len(areas) - 1}" data-text="{e((key + " " + r["desc"]).lower().replace("_", " "))}">'
+        kind, fx = pvp_tags(key)
+        rows.append(f'<tr class="s{" changed" if changed else ""}" data-area="{len(areas) - 1}" data-kind="{kind}" data-fx="{fx}" data-text="{e((key + " " + r["desc"]).lower().replace("_", " "))}">'
                     f'<td><code>{e(key)}</code><br><span class="muted">{typ}</span></td>'
                     f'<td class="n">{field}<input type="hidden" name="o:{e(key)}" value="{e(current)}"><input type="hidden" name="t:{e(key)}" value="{typ}"></td>'
                     f'<td class="n muted">{e(default)}</td><td class="wrapd">{e(r["desc"])}</td></tr>')
@@ -1179,6 +1205,8 @@ def pvp_page(sent, bad, user=None):
         signed = ""
         pw_box = '<input type="password" name="password" placeholder="Edit password" aria-label="Edit password" autocomplete="current-password">\n'
     group_options = "".join(f'<option value="{i}">{e(a)}</option>' for i, a in enumerate(areas))
+    kind_boxes = "".join(f'<label><input type="checkbox" class="fk" value="{k}"> {e(t)}</label> ' for k, t in PVP_KINDS)
+    fx_boxes = "".join(f'<label><input type="checkbox" class="ff" value="{k}"> {e(t)}</label> ' for k, t in PVP_EFFECTS)
     body = f"""<h2>PvP damage settings</h2>
 <p class="muted">Every server setting about damage, with its live value. Change values and press Save (the edit password is asked for once, then this browser stays signed in for {SIGN_IN_DAYS} days): the game server applies them
 within about 5 seconds, exactly like <code>@modifydouble</code> (also posted on the audit channel, except loot and PvP settings). Highlighted rows differ from the default ({changed_count}).
@@ -1190,6 +1218,8 @@ Measure the effect on a <a href="/dummy">Target Drudge</a>.</p>
 <select id="grp" aria-label="Group"><option value="">All groups</option>{group_options}</select>
 <label><input id="chg" type="checkbox"> Changed from default only</label> <button type="button" id="clr">Clear filter</button>
 {pw_box}<input name="by" placeholder="Your name" aria-label="Your name" size="12" value="{e(user or "")}"> <button>Save changes</button> <span id="cnt" class="muted"></span></div>
+<div class="filters"><b>Type:</b> {kind_boxes}</div>
+<div class="filters"><b>Effect:</b> {fx_boxes}<span class="muted">Tick any number: a row is shown when it matches one of the ticked types and one of the ticked effects.</span></div>
 <div class="wrap"><table id="t"><thead><tr><th>Setting</th><th class="n">Value</th><th class="n">Default</th><th>What it does</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table></div></form>
 <h2>Recent changes</h2>
@@ -1198,19 +1228,25 @@ Measure the effect on a <a href="/dummy">Target Drudge</a>.</p>
 (function(){{
   // The filter (search words, group, changed only) is kept in this browser, so it is still set after Save and on the next visit.
   var q=document.getElementById('q'), grp=document.getElementById('grp'), chg=document.getElementById('chg'), cnt=document.getElementById('cnt'), KEY='jt.pvp.filter';
+  var boxes=[].slice.call(document.querySelectorAll('input.fk, input.ff'));
   try {{ var f=JSON.parse(localStorage.getItem(KEY)||'{{}}'); q.value=f.q||''; chg.checked=!!f.chg;
-        for (var i=0;i<grp.options.length;i++) if (grp.options[i].text===f.grp) grp.selectedIndex=i; }} catch(x) {{}}
+        for (var i=0;i<grp.options.length;i++) if (grp.options[i].text===f.grp) grp.selectedIndex=i;
+        boxes.forEach(function(b){{ b.checked=((b.className==='fk'?f.kinds:f.fx)||[]).indexOf(b.value)>=0; }}); }} catch(x) {{}}
+  function ticked(cls){{ return boxes.filter(function(b){{return b.className===cls && b.checked;}}).map(function(b){{return b.value;}}); }}
   function run(){{
-    var words=q.value.toLowerCase().replace(/_/g,' ').split(/\\s+/).filter(Boolean), n=0, seen={{}};
+    var words=q.value.toLowerCase().replace(/_/g,' ').split(/\\s+/).filter(Boolean), n=0, seen={{}}, kinds=ticked('fk'), fx=ticked('ff');
     document.querySelectorAll('#t tr.s').forEach(function(tr){{
       var ok=words.every(function(w){{return tr.dataset.text.indexOf(w)>=0;}}) && (!grp.value || tr.dataset.area===grp.value) && (!chg.checked || tr.classList.contains('changed'));
+      if (ok && kinds.length) ok=kinds.indexOf(tr.dataset.kind)>=0;
+      if (ok && fx.length) {{ var has=tr.dataset.fx.split(' '); ok=fx.some(function(x){{return has.indexOf(x)>=0;}}); }}
       tr.hidden=!ok; if(ok){{ n++; seen[tr.dataset.area]=1; }} }});
     document.querySelectorAll('#t tr.area').forEach(function(tr){{ tr.hidden=!seen[tr.dataset.area]; }});
-    cnt.textContent=n+' shown'+((q.value||grp.value||chg.checked)?' (filtered)':'');
-    try {{ localStorage.setItem(KEY, JSON.stringify({{q:q.value, grp:grp.value?grp.options[grp.selectedIndex].text:'', chg:chg.checked}})); }} catch(x) {{}}
+    cnt.textContent=n+' shown'+((q.value||grp.value||chg.checked||kinds.length||fx.length)?' (filtered)':'');
+    try {{ localStorage.setItem(KEY, JSON.stringify({{q:q.value, grp:grp.value?grp.options[grp.selectedIndex].text:'', chg:chg.checked, kinds:kinds, fx:fx}})); }} catch(x) {{}}
   }}
   q.addEventListener('input',run); grp.addEventListener('change',run); chg.addEventListener('change',run);
-  document.getElementById('clr').addEventListener('click',function(){{ q.value=''; grp.value=''; chg.checked=false; run(); }});
+  boxes.forEach(function(b){{ b.addEventListener('change',run); }});
+  document.getElementById('clr').addEventListener('click',function(){{ q.value=''; grp.value=''; chg.checked=false; boxes.forEach(function(b){{ b.checked=false; }}); run(); }});
   q.addEventListener('keydown',function(ev){{ if(ev.key==='Enter') ev.preventDefault(); }}); run();
 }})();
 </script>"""
