@@ -1,0 +1,609 @@
+{
+  "ClothingBaseEffects": {
+    "33554433": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33554510": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561110": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561104": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561112": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561106": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33560943": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33560944": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561114": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561108": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33560942": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33560941": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561100": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561102": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33561069": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    },
+    "33560839": {
+      "CloObjectEffects": [
+        {
+          "Index": "16",
+          "ModelId": "16792455",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "83897246",
+              "NewTexture": "83897248"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "2": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "4": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "39": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "8": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "9": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "13": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "14": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "19": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "84": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "20": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "85": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "21": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "86": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "22": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "87": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "88": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "89": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "90": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "91": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "92": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "93": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660837"
+        }
+      ]
+    }
+  },
+  "Id": 268438105
+}
