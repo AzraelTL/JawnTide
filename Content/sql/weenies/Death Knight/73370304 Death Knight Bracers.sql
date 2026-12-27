@@ -47,4 +47,4 @@ VALUES (73370304,   1, 0x020000D1) /* Setup */
      , (73370304,  22, 0x3400002B) /* PhysicsEffectTable */
      , (73370304,  36, 0x0E000012) /* MutateFilter */
      , (73370304,  46, 0x38000032) /* TsysMutationFilter */
-     , (73370304,  50, 0x06006412) /* IconOverlay */;
+     , (73370304,  50, 0x06006413) /* IconOverlay */;
