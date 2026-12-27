@@ -2892,6 +2892,22 @@
    "area": "Loot & salvage"
   },
   {
+   "key": "death_knight_loot_chance",
+   "type": "double",
+   "default": "0.0",
+   "jawntide": true,
+   "desc": "when loot rolls a piece of armor, the chance (0 to 1) that it is a Death Knight piece (any slot, any of the seven colours; stats rolled like platemail). 0 = they never drop. Checked after skeletal_rynshay_loot_chance.",
+   "area": "Loot & salvage"
+  },
+  {
+   "key": "death_knight_loot_min_tier",
+   "type": "long",
+   "default": "1",
+   "jawntide": true,
+   "desc": "the lowest loot tier in which Death Knight armor pieces can drop (see death_knight_loot_chance)",
+   "area": "Loot & salvage"
+  },
+  {
    "key": "equipmentset_whitelist_enabled",
    "type": "bool",
    "default": "false",

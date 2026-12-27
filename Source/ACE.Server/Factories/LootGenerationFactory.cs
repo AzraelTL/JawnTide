@@ -1039,6 +1039,10 @@ namespace ACE.Server.Factories
                     if (SkeletalRynshayLoot.TryRoll(treasureDeath, treasureRoll))
                         break;
 
+                    // JawnTide: so is Death Knight armor (death_knight_loot_chance)
+                    if (DeathKnightLoot.TryRoll(treasureDeath, treasureRoll))
+                        break;
+
                     treasureRoll.ArmorType = ArmorTypeChance.Roll(treasureDeath.Tier);
                     treasureRoll.Wcid = ArmorWcids.Roll(treasureDeath, ref treasureRoll.ArmorType);
                     break;
