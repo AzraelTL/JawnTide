@@ -748,7 +748,10 @@ function buildProblem(){
       if(isLocked&&(occ&~allowed)&&spots.some(o=>!(o&~allowed)))continue;   // a locked piece goes where the ticked slots allow, when it can
       // a small reward for filling a ticked slot (with your own or a guest mule's item, never a Market buy just to fill),
       // so a slot isn't left empty only because its item's spells are already covered; Impenetrability adds a little too
-      const fill=it.src==='m'?0:0.15*slotNames(occ).filter(n=>n!=='uabd').length+(ik?0.05*itier:0);
+      // A piece covering several slots earns a little less for each slot after its first, so on a tie a coat reduced to a
+      // breastplate with separate arm pieces is put ahead of the same coat worn whole (it still beats leaving the arms empty).
+      const nsl=slotNames(occ).filter(n=>n!=='uabd').length;
+      const fill=it.src==='m'?0:(nsl?0.15+0.10*(nsl-1):0)+(ik?0.05*itier:0);
       const c={i:it.i,occ,tv,set:S.set&&it.set===S.set?1:0,set2:S.set2&&it.set===S.set2?1:0,bonus:bonus+fill};
       (isLocked?locked:cands).push(c);
     }
@@ -781,15 +784,19 @@ for(let p=NB-1;p>=0;p--){for(let f=0;f<NF;f++)remT[p][f]=remT[p+1][f];remSet[p]=
 const sv=(n,N)=>N?Math.min(n,N)*4+(n>=N?6:0):0;
 const setVal=(n,n2)=>sv(n,P.setN)+sv(n2,P.setN2);
 const tiers=new Array(NF).fill(0);let setCount=0,setCount2=0,bonus=0,occ=0;const used=new Set(),picks=[];
-for(const c of P.locked){if(c.occ&occ||used.has(c.i))continue;occ|=c.occ;used.add(c.i);picks.push(c);c.tv.forEach((t,f)=>{if(t>tiers[f])tiers[f]=t});setCount+=c.set;setCount2+=c.set2;bonus+=c.bonus}
-const best=[];let worst=-1,nodes=0,stop=false;const t0=Date.now();
+// a pinned piece that can sit more than one way (a coat as it is, or tailor-reduced to a breastplate) is tried each way:
+// taking only its first way left a pinned coat unreduced, covering the arm slots whatever else was on offer
+const lockOpts=[...new Set(P.locked.map(c=>c.i))].map(i=>P.locked.filter(c=>c.i===i));
+let combos=[[]];for(const o of lockOpts){const n=[];for(const cb of combos)for(const c of o)if(n.length<64)n.push(cb.concat([c]));combos=n}
+const best=[];let worst=-1,nodes=0,stop=false,t0=Date.now();const budget=P.ms/combos.length;
 function score(p){let s=0;for(let f=0;f<NF;f++)s+=famVal(f,Math.max(tiers[f],p<NB?remT[p][f]:0));
   return s+setVal(setCount+(p<NB?remSet[p]:0),setCount2+(p<NB?remSet2[p]:0))+bonus+(p<NB?remBonus[p]:0)}
 function record(){const s=score(NB);if(best.length>=P.top&&s<=worst)return;
-  const key=picks.map(c=>c.i).sort((a,b)=>a-b).join(',');if(best.some(b=>b.key===key))return;
+  const key=picks.map(c=>c.i).sort((a,b)=>a-b).join(',');const ex=best.findIndex(b=>b.key===key);
+  if(ex>=0){if(best[ex].s>=s)return;best.splice(ex,1)}   // the same pieces placed a better way replace the earlier result
   best.push({s,key,picks:picks.map(c=>[c.i,c.occ]),occ,tiers:tiers.slice(),set:setCount,set2:setCount2,bonus});best.sort((a,b)=>b.s-a.s);if(best.length>P.top)best.pop();
   worst=best.length>=P.top?best[best.length-1].s:-1}
-function dfs(p){if(stop)return;if(++nodes%20000===0){if(Date.now()-t0>P.ms){stop=true;return}postMessage({prog:nodes})}
+function dfs(p){if(stop)return;if(++nodes%20000===0){if(Date.now()-t0>budget){stop=true;return}postMessage({prog:nodes})}
   while(p<NB&&(occ&(1<<p)))p++;
   if(best.length>=P.top&&score(p)<=worst+1e-9)return;
   if(p>=NB){record();return}
@@ -798,8 +805,11 @@ function dfs(p){if(stop)return;if(++nodes%20000===0){if(Date.now()-t0>P.ms){stop
     dfs(p+1);
     for(let f=0;f<NF;f++)tiers[f]=saved[f];occ&=~c.occ;used.delete(c.i);picks.pop();setCount-=c.set;setCount2-=c.set2;bonus-=c.bonus;if(stop)return}
   const bit=1<<p;occ|=bit;dfs(p+1);occ&=~bit}
-dfs(0);
-postMessage({done:best,nodes,stopped:stop,kept:kept.length});};`;
+let anyStop=false;
+for(const cb of combos){tiers.fill(0);setCount=0;setCount2=0;bonus=0;occ=0;used.clear();picks.length=0;stop=false;t0=Date.now();
+  for(const c of cb){if(c.occ&occ)continue;occ|=c.occ;used.add(c.i);picks.push(c);c.tv.forEach((t,f)=>{if(t>tiers[f])tiers[f]=t});setCount+=c.set;setCount2+=c.set2;bonus+=c.bonus}
+  dfs(0);anyStop=anyStop||stop}
+postMessage({done:best,nodes,stopped:anyStop,kept:kept.length});};`;
 
 let worker=null;
 function search(){
