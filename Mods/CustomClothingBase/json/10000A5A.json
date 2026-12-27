@@ -294,7 +294,7 @@
               "NumColors": "472"
             }
           ],
-          "PaletteSet": "251660837"
+          "PaletteSet": "251660841"
         }
       ]
     },
@@ -312,7 +312,7 @@
               "NumColors": "472"
             }
           ],
-          "PaletteSet": "251660837"
+          "PaletteSet": "251660838"
         }
       ]
     },
@@ -348,7 +348,7 @@
               "NumColors": "472"
             }
           ],
-          "PaletteSet": "251660837"
+          "PaletteSet": "251660836"
         }
       ]
     },
@@ -601,6 +601,60 @@
             }
           ],
           "PaletteSet": "251660837"
+        }
+      ]
+    },
+    "17": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660839"
+        }
+      ]
+    },
+    "25": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660842"
+        }
+      ]
+    },
+    "27": {
+      "Icon": "0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0",
+              "NumColors": "96"
+            },
+            {
+              "Offset": "632",
+              "NumColors": "472"
+            }
+          ],
+          "PaletteSet": "251660843"
         }
       ]
     }
