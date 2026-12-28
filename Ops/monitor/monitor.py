@@ -1295,9 +1295,14 @@ def pvp_set(form, user=None):
 
 DUMMY_FIELDS = [("armor", "armor", "Armor: body"), ("armor_extremities", "armor_Extremities", "Armor: head, hands, feet"),
                 ("melee_defense", "melee_Defense", "Melee defense"), ("missile_defense", "missile_Defense", "Missile defense"),
-                ("magic_defense", "magic_Defense", "Magic defense"), ("damage_resist_rating", "damage_Resist_Rating", "Damage resist rating"),
+                ("magic_defense", "magic_Defense", "Magic defense"),
+                ("damage_rating", "damage_Rating", "Damage rating"), ("damage_resist_rating", "damage_Resist_Rating", "Damage resist rating"),
+                ("crit_damage_rating", "crit_Damage_Rating", "Crit damage rating"),
                 ("crit_damage_resist_rating", "crit_Damage_Resist_Rating", "Crit damage resist rating"),
                 ("pk_damage_resist_rating", "pk_Damage_Resist_Rating", "PK damage resist rating")]
+# Columns the game server adds on its first start with the version that has them (2026-12-28): until then the page
+# shows the setup without them.
+DUMMY_NEW_COLUMNS = ("damage_Rating", "crit_Damage_Rating")
 DUMMY_BUFF_PRESETS = [("keep", "Keep its current buffs"), ("none", "No buffs"),
                       ("pvp7", "pvp7: armor, protections, invulnerability, impregnability, magic resistance (VII)"),
                       ("pvp8", "pvp8: the same at level VIII"),
@@ -1307,19 +1312,27 @@ DUMMY_BUFF_PRESETS = [("keep", "Keep its current buffs"), ("none", "No buffs"),
 
 def dummies_section(note):
     """One setup for every Target Drudge (training_dummy row dummy_Guid 0)."""
+    dummy_fields = DUMMY_FIELDS
     try:
-        cols = ", ".join(c for _, c, _ in DUMMY_FIELDS)
-        rows = shard_rows(f"SELECT dummy_Guid, {cols}, description, updated_At, worn_Items FROM training_dummy WHERE dummy_Guid = 0")
+        try:
+            cols = ", ".join(c for _, c, _ in dummy_fields)
+            rows = shard_rows(f"SELECT dummy_Guid, {cols}, description, updated_At, worn_Items FROM training_dummy WHERE dummy_Guid = 0")
+        except Exception:
+            dummy_fields = [f for f in DUMMY_FIELDS if f[1] not in DUMMY_NEW_COLUMNS]
+            cols = ", ".join(c for _, c, _ in dummy_fields)
+            rows = shard_rows(f"SELECT dummy_Guid, {cols}, description, updated_At, worn_Items FROM training_dummy WHERE dummy_Guid = 0")
+            note += ('<p class="muted">Damage rating and crit damage rating appear here after the game server has restarted '
+                     'with the version that has them.</p>')
         reqs = shard_rows("SELECT dummy_Guid, requested_At, requested_By, status, message FROM training_dummy_request ORDER BY id DESC LIMIT 20")
     except Exception as ex:
         return (f'<h2>Target Drudge setup</h2><p class="err">Could not read the Target Drudge tables (the game server creates them '
                 f'on its first start with this version): {e(ex)}</p>')
     presets = "".join(f'<option value="{e(k)}">{e(t)}</option>' for k, t in DUMMY_BUFF_PRESETS)
-    r = rows[0] if rows else (0,) + (0,) * len(DUMMY_FIELDS) + (None, None, None)
-    vals, desc, updated, worn = r[1:1 + len(DUMMY_FIELDS)], r[-3], r[-2], r[-1]
+    r = rows[0] if rows else (0,) + (0,) * len(dummy_fields) + (None, None, None)
+    vals, desc, updated, worn = r[1:1 + len(dummy_fields)], r[-3], r[-2], r[-1]
     kit_n = len([x for x in (worn or "").split(",") if x.strip()])
     fields = "".join(f'<label>{e(label)}<br><input name="{f}" value="{v}" size="6" inputmode="numeric"></label>'
-                     for (f, _, label), v in zip(DUMMY_FIELDS, vals))
+                     for (f, _, label), v in zip(dummy_fields, vals))
     form = (f'<p class="muted">Every Target Drudge uses this one setup. Saving it updates every placed drudge right away '
             f'(and any you place later). Nothing about it can be changed in game.</p>'
             + (f'<p class="muted">Last saved {fmt_t(updated)} UTC.</p>' if updated else '')
@@ -1327,7 +1340,10 @@ def dummies_section(note):
             + f'<p class="muted">{"Wearing a kit of " + str(kit_n) + " items: hits use the player armor rules (worn armor and underclothes with their Impenetrability and banes, hollow and imperil as in PvP), and the armor numbers below are not used." if kit_n else "No kit: the armor numbers below are its armor."}</p>'
             f'<form method="post" action="/dummy-set"><input type="hidden" name="guid" value="0">'
             f'<div class="filters">{fields}</div>'
-            f'<div class="filters"><label>Copy a character (blank = keep, none = no kit). Online: their worn kit, every buff active on them and on their armor, and their defenses, exactly as they are now. Offline: their worn kit only<br>'
+            f'<p class="muted">The five ratings are the drudge\'s totals, as a character\'s own panel shows them. Nothing is added from the worn kit or from buffs. '
+            f'Copying an online character fills them in with that character\'s totals (gear, augmentations, luminance and buffs counted), '
+            f'and a defense they have specialized adds its damage resist rating against that kind of attack, as it does for them.</p>'
+            f'<div class="filters"><label>Copy a character (blank = keep, none = no kit). Online: their worn kit, every buff active on them and on their armor, their defenses and their ratings, exactly as they are now. Offline: their worn kit only<br>'
             f'<input name="kit" size="28" placeholder="e.g. Silas Renner"></label>'
             f'<label>Buffs<br><select name="preset">{presets}</select></label>'
             f'<label>Extra buffs (spell names or ids, comma-separated)<br><input name="extra" size="40" placeholder="e.g. Incantation of Armor Self, 4407"></label></div>'

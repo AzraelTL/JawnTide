@@ -201,6 +201,11 @@ namespace ACE.Server.WorldObjects
 
         public int GetDamageRating()
         {
+            // JawnTide: a Target Drudge's ratings are exactly the totals on its setup (typed on the admin page or copied from
+            // a character's own panel). Its worn kit and buffs add nothing to them, so they can't be counted twice.
+            if (this is TrainingDummy targetDrudge)
+                return targetDrudge.Dmg;
+
             // get from base properties (monsters)?
             var damageRating = DamageRating ?? 0;
 
@@ -232,6 +237,14 @@ namespace ACE.Server.WorldObjects
 
         public int GetDamageResistRating(CombatType? combatType = null, bool directDamage = true)
         {
+            // JawnTide: the Target Drudge's total, less a void damage-over-time spell on it and plus the specialized-defense
+            // bonus against this kind of attack, both exactly as on a player
+            if (this is TrainingDummy targetDrudge)
+            {
+                var total = targetDrudge.Drr - (directDamage ? EnchantmentManager.GetNetherDotDamageRating() : 0) + GetSpecDefenseBonus(combatType);
+                return total < 0 ? 0 : total;
+            }
+
             // get from base properties (monsters)?
             var damageResistRating = DamageResistRating ?? 0;
 
@@ -281,12 +294,12 @@ namespace ACE.Server.WorldObjects
             // - Specialized Missile Defense skill now adds 1 Damage Rating Resist for every 50 pts against missile attacks
             // - Specialized Magic Defense skill now adds 1 Damage Rating Resist for every 50 pts against magic attacks
 
-            // only applies to players
-            if (combatType == null || !(this is Player player))
+            // only applies to players (JawnTide: and to a Target Drudge copying a player with specialized defenses)
+            if (combatType == null || !(this is Player || this is TrainingDummy))
                 return 0;
 
             var skill = GetDefenseSkill(combatType.Value);
-            var creatureSkill = player.GetCreatureSkill(skill);
+            var creatureSkill = GetCreatureSkill(skill);
 
             // ensure defense skill is specialized
             if (creatureSkill.AdvancementClass != SkillAdvancementClass.Specialized)
@@ -322,6 +335,9 @@ namespace ACE.Server.WorldObjects
 
         public int GetCritDamageRating()
         {
+            if (this is TrainingDummy targetDrudge)   // JawnTide: its total, as GetDamageRating
+                return targetDrudge.Cd;
+
             // get from base properties (monsters)?
             var critDamageRating = CritDamageRating ?? 0;
 
@@ -363,6 +379,9 @@ namespace ACE.Server.WorldObjects
 
         public int GetCritDamageResistRating()
         {
+            if (this is TrainingDummy targetDrudge)   // JawnTide: its total, as GetDamageRating
+                return targetDrudge.Cdr;
+
             // get from base properties (monsters)?
             var critDamageResistRating = CritDamageResistRating ?? 0;
 
@@ -480,6 +499,9 @@ namespace ACE.Server.WorldObjects
 
         public int GetPKDamageResistRating()
         {
+            if (this is TrainingDummy targetDrudge)   // JawnTide: its total, as GetDamageRating
+                return targetDrudge.Pkdr;
+
             var pkDamageResistRating = PKDamageResistRating ?? 0;
 
             // additive enchantments?

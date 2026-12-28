@@ -141,11 +141,13 @@ namespace ACE.Server.Managers
 
                 // not loaded right now: change its saved setup, which it reads when its landblock loads
                 int Int(string name) => req.TryGetProperty(name, out var v) && v.TryGetInt32(out var i) && i >= 0 ? i : -1;
+                TrainingDummy.EnsureSnapshotColumn();   // the rating columns, on a database from before them
                 var sets = new List<string>();
                 var args = new List<(string, object)> { ("@g", guid), ("@t", DateTime.UtcNow) };
                 foreach (var (field, col) in new[] { ("armor", "armor"), ("armor_extremities", "armor_Extremities"), ("melee_defense", "melee_Defense"),
                     ("missile_defense", "missile_Defense"), ("magic_defense", "magic_Defense"), ("damage_resist_rating", "damage_Resist_Rating"),
-                    ("crit_damage_resist_rating", "crit_Damage_Resist_Rating"), ("pk_damage_resist_rating", "pk_Damage_Resist_Rating") })
+                    ("crit_damage_resist_rating", "crit_Damage_Resist_Rating"), ("pk_damage_resist_rating", "pk_Damage_Resist_Rating"),
+                    ("damage_rating", "damage_Rating"), ("crit_damage_rating", "crit_Damage_Rating") })
                 {
                     var v = Int(field);
                     if (v < 0) continue;
@@ -182,6 +184,7 @@ namespace ACE.Server.Managers
                     if (kitName.Equals("none", StringComparison.OrdinalIgnoreCase))
                     {
                         sets.Add("worn_Items = NULL");
+                        sets.Add("spec_Defenses = 0");   // the specialized defenses were the copied character's
                         clearKit = true;
                         note += "; no kit";
                     }
@@ -207,7 +210,7 @@ namespace ACE.Server.Managers
                             args.Add(("@kit", string.Join(",", ids)));
                             kitToSave = TrainingDummy.SerializeKitFromDatabase(ids.Select(uint.Parse));
                             clearKit = kitToSave == null;
-                            note += $"; wearing {ch[0][1]}'s kit ({ids.Count} items, as last saved)";
+                            note += $"; wearing {ch[0][1]}'s kit ({ids.Count} items, as last saved). They are offline, so their ratings, buffs and defenses were not copied: the numbers on this page are used as they are";
                         }
                     }
                 }
@@ -222,14 +225,14 @@ namespace ACE.Server.Managers
                 {
                     // the page shows this row's setup in words; a loaded drudge writes its own, so write it here
                     var row = db.PvpToolsQuery("SELECT armor, armor_Extremities, melee_Defense, missile_Defense, magic_Defense, damage_Resist_Rating, " +
-                        "crit_Damage_Resist_Rating, pk_Damage_Resist_Rating, spells FROM training_dummy WHERE dummy_Guid = @g;", ("@g", guid));
+                        "crit_Damage_Resist_Rating, pk_Damage_Resist_Rating, spells, damage_Rating, crit_Damage_Rating, spec_Defenses FROM training_dummy WHERE dummy_Guid = @g;", ("@g", guid));
                     if (row != null && row.Count > 0)
                     {
                         var x = row[0];
                         var spellNames = TrainingDummy.ParseIds(x[8]?.ToString()).Select(TrainingDummy.SpellName).ToList();
                         var text =
                             $"armor {x[0]} (head, hands, feet {x[1]}), melee defense {x[2]}, missile defense {x[3]}, magic defense {x[4]}, " +
-                            $"damage resist rating {x[5]}, crit damage resist rating {x[6]}, PK damage resist rating {x[7]}, buffs: {(spellNames.Count == 0 ? "none" : string.Join(", ", spellNames))}" +
+                            $"damage rating {x[9]}, damage resist rating {x[5]}{TrainingDummy.DescribeSpec(Convert.ToInt32(x[11]))}, crit damage rating {x[10]}, crit damage resist rating {x[6]}, PK damage resist rating {x[7]}, buffs: {(spellNames.Count == 0 ? "none" : string.Join(", ", spellNames))}" +
                             (note.Contains("kit") ? note.Substring(note.IndexOf("kit") > 0 ? note.LastIndexOf(';') : 0).Replace(";", ".") : "");
                         db.PvpToolsExecute("UPDATE training_dummy SET description = @d WHERE dummy_Guid = @g;", ("@d", text.Length > 2000 ? text.Substring(0, 2000) : text), ("@g", guid));
                     }
@@ -247,12 +250,16 @@ namespace ACE.Server.Managers
                             DatabaseManager.Shard.MarketEnqueue(() =>
                             {
                                 DatabaseManager.Shard.BaseDatabase.PvpToolsExecute(
-                                    "UPDATE training_dummy SET worn_Items = @w, spells = @s, melee_Defense = @me, missile_Defense = @mi, magic_Defense = @ma, description = @d, updated_At = @t WHERE dummy_Guid = 0;",
+                                    "UPDATE training_dummy SET worn_Items = @w, spells = @s, melee_Defense = @me, missile_Defense = @mi, magic_Defense = @ma, " +
+                                    "damage_Rating = @dm, damage_Resist_Rating = @dr, crit_Damage_Rating = @cd, crit_Damage_Resist_Rating = @cdr, pk_Damage_Resist_Rating = @pk, spec_Defenses = @sp, " +
+                                    "description = @d, updated_At = @t WHERE dummy_Guid = 0;",
                                     ("@w", string.Join(",", shot.Items)), ("@s", string.Join(",", shot.Spells)), ("@me", shot.Melee), ("@mi", shot.Missile), ("@ma", shot.Magic),
+                                    ("@dm", shot.Damage), ("@dr", shot.DamageResist), ("@cd", shot.CritDamage), ("@cdr", shot.CritDamageResist), ("@pk", shot.PkDamageResist), ("@sp", shot.SpecDefenses),
                                     ("@d", shot.Description), ("@t", DateTime.UtcNow));
                                 TrainingDummy.SaveKitSnapshot(shot.Kit);
                                 var count = TrainingDummy.ReloadAllShared();
-                                Done("applied", $"copied {who.Name}: {shot.Items.Count} worn items, {shot.Spells.Count} active buffs, defenses {shot.Melee}/{shot.Missile}/{shot.Magic}; {count} placed drudge{(count == 1 ? "" : "s")} updated now");
+                                Done("applied", $"copied {who.Name}: {shot.Items.Count} worn items, {shot.Spells.Count} active buffs, defenses {shot.Melee}/{shot.Missile}/{shot.Magic}{TrainingDummy.DescribeSpec(shot.SpecDefenses)}, " +
+                                    $"ratings D {shot.Damage} / DR {shot.DamageResist} / CD {shot.CritDamage} / CDR {shot.CritDamageResist} / PK DR {shot.PkDamageResist}; {count} placed drudge{(count == 1 ? "" : "s")} updated now");
                             });
                         }
                         catch (Exception ex)

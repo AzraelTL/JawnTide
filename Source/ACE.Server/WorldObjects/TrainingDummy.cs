@@ -39,9 +39,17 @@ namespace ACE.Server.WorldObjects
         public int MeleeDef = 0;
         public int MissileDef = 0;
         public int MagicDef = 0;
-        public int Drr = 0;
-        public int Cdr = 0;
+        // JawnTide: the five ratings are the drudge's totals, exactly as typed on the admin page or copied from a character
+        // (what that character's own panel shows). Nothing is added from the worn kit or from buffs: see Creature_Rating.
+        public int Dmg = 0;   // damage rating
+        public int Drr = 0;   // damage resist rating
+        public int Cd = 0;    // critical damage rating
+        public int Cdr = 0;   // critical damage resist rating
         public int Pkdr = 0;
+        /// <summary>Which defenses the copied character has specialized (1 melee, 2 missile, 4 magic): a specialized
+        /// defense adds damage resist rating against that kind of attack, as it does for a player (GetSpecDefenseBonus).</summary>
+        public int SpecDefenses = 0;
+        public const int SpecMelee = 1, SpecMissile = 2, SpecMagic = 4;
         public List<uint> Buffs = new List<uint>();
 
         /// <summary>Each worn copy and the guid of the real item it copies (/dummy wear), so the copies come back after a restart.</summary>
@@ -183,8 +191,9 @@ namespace ACE.Server.WorldObjects
         {
             DatabaseManager.Shard.MarketEnqueue(() =>
             {
+                EnsureSnapshotColumn();   // also the rating columns read just below
                 var rows = DatabaseManager.Shard.BaseDatabase.PvpToolsQuery(
-                    "SELECT armor, armor_Extremities, melee_Defense, missile_Defense, magic_Defense, damage_Resist_Rating, crit_Damage_Resist_Rating, pk_Damage_Resist_Rating, spells, worn_Items FROM training_dummy WHERE dummy_Guid = 0;");
+                    "SELECT armor, armor_Extremities, melee_Defense, missile_Defense, magic_Defense, damage_Resist_Rating, crit_Damage_Resist_Rating, pk_Damage_Resist_Rating, spells, worn_Items, damage_Rating, crit_Damage_Rating, spec_Defenses FROM training_dummy WHERE dummy_Guid = 0;");
                 // JawnTide: a failed read (database busy or restarting) keeps the setup it has and tries again in a minute,
                 // instead of loading all zeros
                 if (rows == null)
@@ -231,6 +240,9 @@ namespace ACE.Server.WorldObjects
                     Drr = r == null ? 0 : Convert.ToInt32(r[5]);
                     Cdr = r == null ? 0 : Convert.ToInt32(r[6]);
                     Pkdr = r == null ? 0 : Convert.ToInt32(r[7]);
+                    Dmg = r == null ? 0 : Convert.ToInt32(r[10]);
+                    Cd = r == null ? 0 : Convert.ToInt32(r[11]);
+                    SpecDefenses = r == null ? 0 : Convert.ToInt32(r[12]);
                     var buffs = TrainingDummy.ParseIds(r?[8]?.ToString());
                     foreach (var old in Buffs.Where(id => !buffs.Contains(id)).ToList())
                     {
@@ -257,6 +269,8 @@ namespace ACE.Server.WorldObjects
             public List<uint> Items = new List<uint>();
             public List<uint> Spells = new List<uint>();
             public int Melee, Missile, Magic;
+            /// <summary>The character's rating totals, as their own panel shows them, and which defenses are specialized.</summary>
+            public int Damage, DamageResist, CritDamage, CritDamageResist, PkDamageResist, SpecDefenses;
             public string Description;
             /// <summary>The worn items themselves, as they are right now (SerializeKit).</summary>
             public string Kit;
@@ -350,12 +364,16 @@ namespace ACE.Server.WorldObjects
 
         private static int snapshotColumnChecked;
 
-        /// <summary>Adds the worn_Snapshot column if the database update has not been applied. Once per server run.</summary>
+        /// <summary>Adds the worn_Snapshot column and the rating columns if the database updates have not been applied.
+        /// Once per server run.</summary>
         public static void EnsureSnapshotColumn()
         {
             if (System.Threading.Interlocked.Exchange(ref snapshotColumnChecked, 1) != 0)
                 return;
             DatabaseManager.Shard.BaseDatabase.PvpToolsExecute("ALTER TABLE `training_dummy` ADD COLUMN IF NOT EXISTS `worn_Snapshot` MEDIUMTEXT NULL;");
+            DatabaseManager.Shard.BaseDatabase.PvpToolsExecute("ALTER TABLE `training_dummy` ADD COLUMN IF NOT EXISTS `damage_Rating` INT NOT NULL DEFAULT 0;");
+            DatabaseManager.Shard.BaseDatabase.PvpToolsExecute("ALTER TABLE `training_dummy` ADD COLUMN IF NOT EXISTS `crit_Damage_Rating` INT NOT NULL DEFAULT 0;");
+            DatabaseManager.Shard.BaseDatabase.PvpToolsExecute("ALTER TABLE `training_dummy` ADD COLUMN IF NOT EXISTS `spec_Defenses` INT NOT NULL DEFAULT 0;");
         }
 
         /// <summary>Saves (or with null, clears) the kit every drudge wears. Call off the game thread.</summary>
@@ -421,10 +439,33 @@ namespace ACE.Server.WorldObjects
             shot.Missile = (int)p.GetCreatureSkill(Skill.MissileDefense).Base;
             shot.Magic = (int)p.GetCreatureSkill(Skill.MagicDefense).Base;
 
+            // their ratings, as their own character panel shows them: gear, augmentations, luminance and buffs all counted.
+            // Left out: debuffs on them at this moment (a void damage-over-time spell lowers damage resist, Weakness lowers
+            // damage), and the specialized-defense bonus, which depends on the kind of attack and is added per hit
+            shot.Damage = p.GetDamageRating() + p.EnchantmentManager.GetRating(PropertyInt.WeaknessRating);
+            shot.DamageResist = p.GetDamageResistRating(null, false);
+            shot.CritDamage = p.GetCritDamageRating();
+            shot.CritDamageResist = p.GetCritDamageResistRating();
+            shot.PkDamageResist = p.GetPKDamageResistRating();
+            bool Spec(Skill skill) => p.GetCreatureSkill(skill).AdvancementClass == SkillAdvancementClass.Specialized;
+            shot.SpecDefenses = (Spec(Skill.MeleeDefense) ? SpecMelee : 0) | (Spec(Skill.MissileDefense) ? SpecMissile : 0) | (Spec(Skill.MagicDefense) ? SpecMagic : 0);
+
             var desc = $"Copy of {p.Name} at {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC: wearing {string.Join(", ", worn.Select(i => i.Name))}; " +
-                       $"defenses {shot.Melee}/{shot.Missile}/{shot.Magic} unbuffed; buffs: {string.Join(", ", shot.Spells.Select(SpellName))}";
+                       $"defenses {shot.Melee}/{shot.Missile}/{shot.Magic} unbuffed{DescribeSpec(shot.SpecDefenses)}; " +
+                       $"ratings: damage {shot.Damage}, damage resist {shot.DamageResist}, crit damage {shot.CritDamage}, crit damage resist {shot.CritDamageResist}, PK damage resist {shot.PkDamageResist}; " +
+                       $"buffs: {string.Join(", ", shot.Spells.Select(SpellName))}";
             shot.Description = desc.Length > 2000 ? desc.Substring(0, 2000) : desc;
             return shot;
+        }
+
+        /// <summary>", specialized: melee, magic" for the description, or nothing.</summary>
+        public static string DescribeSpec(int spec)
+        {
+            var names = new List<string>();
+            if ((spec & SpecMelee) != 0) names.Add("melee");
+            if ((spec & SpecMissile) != 0) names.Add("missile");
+            if ((spec & SpecMagic) != 0) names.Add("magic");
+            return names.Count == 0 ? "" : $" (specialized: {string.Join(", ", names)})";
         }
 
         /// <summary>After the admin page saves the setup: every placed drudge reloads it.</summary>
@@ -450,11 +491,15 @@ namespace ACE.Server.WorldObjects
                 part.ArmorVsSlash = part.ArmorVsPierce = part.ArmorVsBludgeon = part.ArmorVsCold = part.ArmorVsFire = part.ArmorVsAcid = part.ArmorVsElectric = part.ArmorVsNether = al;
             }
 
-            SetDefense(Skill.MeleeDefense, MeleeDef);
-            SetDefense(Skill.MissileDefense, MissileDef);
-            SetDefense(Skill.MagicDefense, MagicDef);
+            SetDefense(Skill.MeleeDefense, MeleeDef, (SpecDefenses & SpecMelee) != 0);
+            SetDefense(Skill.MissileDefense, MissileDef, (SpecDefenses & SpecMissile) != 0);
+            SetDefense(Skill.MagicDefense, MagicDef, (SpecDefenses & SpecMagic) != 0);
 
+            // kept on the properties too, but hits read the five fields themselves (Creature_Rating), so the drudge's
+            // ratings are exactly these numbers whatever it wears
+            DamageRating = Dmg;
             DamageResistRating = Drr;
+            CritDamageRating = Cd;
             CritDamageResistRating = Cdr;
             PKDamageResistRating = Pkdr;
 
@@ -463,11 +508,11 @@ namespace ACE.Server.WorldObjects
 
         public static bool IsExtremity(CombatBodyPart part) => part == CombatBodyPart.Head || part == CombatBodyPart.Hand || part == CombatBodyPart.Foot;
 
-        /// <summary>Sets a defense skill's unbuffed value (the part from attributes is taken off).</summary>
-        private void SetDefense(Skill skill, int value)
+        /// <summary>Sets a defense skill's unbuffed value (the part from attributes is taken off), trained or specialized.</summary>
+        private void SetDefense(Skill skill, int value, bool specialized = false)
         {
             var cs = GetCreatureSkill(skill);
-            cs.AdvancementClass = SkillAdvancementClass.Trained;
+            cs.AdvancementClass = specialized ? SkillAdvancementClass.Specialized : SkillAdvancementClass.Trained;
             cs.InitLevel = 0;
             var fromAttributes = (int)cs.Base;
             cs.InitLevel = (uint)Math.Max(0, value - fromAttributes);
@@ -678,16 +723,21 @@ namespace ACE.Server.WorldObjects
         {
             var guid = Guid.Full;
             var (armor, ext, mel, mis, mag, drr, cdr, pkdr, spells) = (Armor, ArmorExtremities, MeleeDef, MissileDef, MagicDef, Drr, Cdr, Pkdr, string.Join(",", Buffs));
+            var (dmg, cd, spec) = (Dmg, Cd, SpecDefenses);
             var worn = string.Join(",", WornSources);
             var description = DescribeSetup();
             if (description.Length > 2000) description = description.Substring(0, 2000);
 
-            DatabaseManager.Shard.MarketEnqueue(() => DatabaseManager.Shard.BaseDatabase.PvpToolsExecute(
-                @"INSERT INTO training_dummy (dummy_Guid, armor, armor_Extremities, melee_Defense, missile_Defense, magic_Defense, damage_Resist_Rating, crit_Damage_Resist_Rating, pk_Damage_Resist_Rating, spells, worn_Items, description, updated_At)
-                  VALUES (@g, @a, @x, @me, @mi, @ma, @d, @c, @p, @s, @w, @desc, @t)
+            DatabaseManager.Shard.MarketEnqueue(() =>
+            {
+                EnsureSnapshotColumn();
+                DatabaseManager.Shard.BaseDatabase.PvpToolsExecute(
+                @"INSERT INTO training_dummy (dummy_Guid, armor, armor_Extremities, melee_Defense, missile_Defense, magic_Defense, damage_Resist_Rating, crit_Damage_Resist_Rating, pk_Damage_Resist_Rating, damage_Rating, crit_Damage_Rating, spec_Defenses, spells, worn_Items, description, updated_At)
+                  VALUES (@g, @a, @x, @me, @mi, @ma, @d, @c, @p, @dm, @cd, @sp, @s, @w, @desc, @t)
                   ON DUPLICATE KEY UPDATE armor = @a, armor_Extremities = @x, melee_Defense = @me, missile_Defense = @mi, magic_Defense = @ma, damage_Resist_Rating = @d,
-                      crit_Damage_Resist_Rating = @c, pk_Damage_Resist_Rating = @p, spells = @s, worn_Items = @w, description = @desc, updated_At = @t;",
-                ("@g", guid), ("@a", armor), ("@x", ext), ("@me", mel), ("@mi", mis), ("@ma", mag), ("@d", drr), ("@c", cdr), ("@p", pkdr), ("@s", spells), ("@w", worn), ("@desc", description), ("@t", DateTime.UtcNow)));
+                      crit_Damage_Resist_Rating = @c, pk_Damage_Resist_Rating = @p, damage_Rating = @dm, crit_Damage_Rating = @cd, spec_Defenses = @sp, spells = @s, worn_Items = @w, description = @desc, updated_At = @t;",
+                ("@g", guid), ("@a", armor), ("@x", ext), ("@me", mel), ("@mi", mis), ("@ma", mag), ("@d", drr), ("@c", cdr), ("@p", pkdr), ("@dm", dmg), ("@cd", cd), ("@sp", spec), ("@s", spells), ("@w", worn), ("@desc", description), ("@t", DateTime.UtcNow));
+            });
         }
 
         /// <summary>Spells from a comma-separated list of names, ids and presets (pvp7, pvp8, armor7, armor8).</summary>
@@ -717,7 +767,9 @@ namespace ACE.Server.WorldObjects
             MeleeDef = Int("melee_defense", MeleeDef);
             MissileDef = Int("missile_defense", MissileDef);
             MagicDef = Int("magic_defense", MagicDef);
+            Dmg = Int("damage_rating", Dmg);
             Drr = Int("damage_resist_rating", Drr);
+            Cd = Int("crit_damage_rating", Cd);
             Cdr = Int("crit_damage_resist_rating", Cdr);
             Pkdr = Int("pk_damage_resist_rating", Pkdr);
 
@@ -798,7 +850,7 @@ namespace ACE.Server.WorldObjects
                    $"Armor, fully buffed (worn pieces, Impenetrability on each, Armor Self and armor cantrips {body:+0;-0;0}): {string.Join(", ", parts.Select(x => $"{x.Item1} {x.Item2.Buffed}"))}. " +
                    $"Physical armor in a hit (each layer's armor + Impenetrability, times its resistance with banes; Armor Self {body:+0;-0;0} adds on top): {inHit}. " +
                    $"Defense (buffed): melee {DefenseCurrent(Skill.MeleeDefense)}, missile {DefenseCurrent(Skill.MissileDefense)}, magic {DefenseCurrent(Skill.MagicDefense)}. " +
-                   $"Ratings: damage resist {Drr}, crit damage resist {Cdr}, PK damage resist {Pkdr}. " +
+                   $"Ratings: damage {Dmg}, damage resist {Drr}{DescribeSpecBonus()}, crit damage {Cd}, crit damage resist {Cdr}, PK damage resist {Pkdr}. " +
                    $"Buffs on it: {(active.Count == 0 ? "none" : string.Join(", ", active))}.";
         }
 
@@ -808,7 +860,19 @@ namespace ACE.Server.WorldObjects
             // with a copied kit on, the armor is the kit's own pieces: the two typed numbers are not worn
             var armor = wornFrom.Count > 0 ? "armor from the copied kit" : $"armor {Armor} (head, hands, feet {ArmorExtremities})";
             return $"{armor}, melee defense {MeleeDef}, missile defense {MissileDef}, magic defense {MagicDef}, " +
-                   $"damage resist rating {Drr}, crit damage resist rating {Cdr}, PK damage resist rating {Pkdr}; wearing: {DescribeWorn()}; buffs: {buffs}";
+                   $"damage rating {Dmg}, damage resist rating {Drr}{DescribeSpecBonus()}, crit damage rating {Cd}, crit damage resist rating {Cdr}, PK damage resist rating {Pkdr}; wearing: {DescribeWorn()}; buffs: {buffs}";
+        }
+
+        /// <summary>" (+6 vs melee, +7 vs magic from specialized defenses)" or nothing.</summary>
+        private string DescribeSpecBonus()
+        {
+            var parts = new List<string>();
+            foreach (var (type, name) in new[] { (CombatType.Melee, "melee"), (CombatType.Missile, "missile"), (CombatType.Magic, "magic") })
+            {
+                var bonus = GetSpecDefenseBonus(type);
+                if (bonus > 0) parts.Add($"+{bonus} vs {name}");
+            }
+            return parts.Count == 0 ? "" : $" ({string.Join(", ", parts)} from specialized defenses)";
         }
 
         /// <summary>Finds a spell by id or exact name (case does not matter).</summary>
