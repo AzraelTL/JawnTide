@@ -2133,6 +2133,43 @@ namespace ACE.Server.Command.Handlers
             }
         }
 
+        /// <summary>When each character last used /coords, so it can't be used to flood allegiance chat.</summary>
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<uint, DateTime> lastCoordsPost = new System.Collections.Concurrent.ConcurrentDictionary<uint, DateTime>();
+        private const double CoordsPostSeconds = 5;
+
+        // JawnTide: /coords tells your allegiance where you are, as a line from you in allegiance chat
+        [CommandHandler("coords", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0,
+            "Posts your map coordinates in allegiance chat.",
+            "Says where you are in allegiance chat (/a), as a line from you. In a dungeon, where there are no map coordinates, it says so.")]
+        public static void HandleCoords(Session session, params string[] parameters)
+        {
+            var player = session.Player;
+            if (player?.Location == null)
+                return;
+
+            void Say(string text) => session.Network.EnqueueSend(new GameMessageSystemChat(text, ChatMessageType.Broadcast));
+
+            var coords = player.Location.GetMapCoordStr();
+            var where = coords != null ? $"I am at {coords}" : "I am in a dungeon (no map coordinates here)";
+
+            var now = DateTime.UtcNow;
+            if (lastCoordsPost.TryGetValue(player.Guid.Full, out var last) && (now - last).TotalSeconds < CoordsPostSeconds)
+            {
+                Say($"You can post your coordinates once every {CoordsPostSeconds:0} seconds.");
+                return;
+            }
+
+            var refused = ACE.Server.Network.Handlers.TurbineChatHandler.SayInAllegianceChat(player, where);
+            if (refused == null)
+            {
+                lastCoordsPost[player.Guid.Full] = now;
+                return;
+            }
+
+            // not posted: they still get the answer themselves
+            Say(coords != null ? $"You are at {coords}. Not posted: {refused}." : $"You are in a dungeon (no map coordinates here). Not posted: {refused}.");
+        }
+
         [CommandHandler("mule", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 0,
             "Grants you a My Mule summon gem, or searches your mule storage for items matching a spell regex.",
             "search <filters and/or pattern> - e.g. /mule search skill:2h wield:420 (/mule search help lists the filter words)\n" +

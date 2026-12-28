@@ -425,6 +425,51 @@ namespace ACE.Server.Network.Handlers
 
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
+        /// <summary>
+        /// JawnTide: says a line in allegiance chat as this player, exactly as if they had typed it with /a: the same
+        /// channel, and the same rules (gag, booted or gagged from allegiance chat, each listener's squelch list and
+        /// "listen to allegiance chat" option). Used by the /coords command. Returns null when it was said, else why not.
+        /// </summary>
+        public static string SayInAllegianceChat(ACE.Server.WorldObjects.Player player, string message)
+        {
+            if (player?.Session == null || string.IsNullOrWhiteSpace(message))
+                return "nothing to say";
+
+            if (!PropertyManager.GetBool("use_turbine_chat").Item)
+                return "allegiance chat is not available";
+
+            if (player.IsGagged)
+            {
+                player.SendGagError();
+                return "you are gagged";
+            }
+
+            var allegiance = AllegianceManager.GetAllegiance(player);
+            if (allegiance == null || !allegiance.IsMember(player.Guid))
+                return "you are not in an allegiance";
+            if (allegiance.IsFiltered(player.Guid))
+                return "you can't talk in your allegiance's chat";
+
+            var chat = new GameMessageTurbineChat(ChatNetworkBlobType.NETBLOB_EVENT_BINARY, ChatNetworkBlobDispatchType.ASYNCMETHOD_SENDTOROOMBYNAME,
+                TurbineChatChannel.Allegiance, player.Name, message, player.Guid.Full, ChatType.Allegiance);
+
+            foreach (var member in allegiance.Members.Keys)
+            {
+                var online = PlayerManager.GetOnlinePlayer(member);
+                if (online == null)
+                    continue;
+                if (allegiance.IsFiltered(member) || online.SquelchManager.Squelches.Contains(player, ChatMessageType.Allegiance))
+                    continue;
+                if (!online.GetCharacterOption(CharacterOption.ListenToAllegianceChat))
+                    continue;
+
+                online.Session.Network.EnqueueSend(chat);
+            }
+
+            LogTurbineChat(TurbineChatChannel.Allegiance, player.Name, message, player.Guid.Full, ChatType.Allegiance);
+            return null;
+        }
+
         private static void LogTurbineChat(uint channelID, string name, string message, uint senderID, ChatType chatType)
         {
             switch (chatType)
