@@ -10,6 +10,7 @@ Commands added on JawnTide on top of the normal ACE ones.
 | `/mule search TEXT` | Show only the items in your open mule whose name, spells, set or ratings match, e.g. `/mule search shield`. Also takes filter words such as `skill:2h wield:420` or `slot:head cd>=2`; `/mule search help` lists them. See [[My Mule]] |
 | `/find NAME` | Search every mule, character (worn, pack, side packs) and house storage chest on every game account on your website login, e.g. `/find blazing heart`. Add your accounts at [My accounts](/accounts). See [[Website account]] |
 | `/find bank` | Show the bank balances of every account on your website login |
+| `/mule take NUMBER FILTER` | Take up to that many matching items out of your open mule at once, e.g. `/mule take 50 type:salvage material:iron`. The filter is the same as `/mule search`. See [[My Mule]] |
 | `/mule page N` | Show page N of a big mule (the window lists one page at a time; the Next page / Previous page entries in the list do the same). See [[My Mule]] |
 | `/mule comps on` | Show only spell components in your open mule, for restocking metas; `/mule comps off` shows everything again. See [[My Mule]] |
 | `/market 5 mmd` | List the item you last identified in your open My Mule on the [[Market]]: `/market 5 mmd`, `/market 500 pkt`, or both (`/market 5 mmd 500 pkt`). |

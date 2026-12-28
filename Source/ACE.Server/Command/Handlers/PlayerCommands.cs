@@ -2142,6 +2142,7 @@ namespace ACE.Server.Command.Handlers
             "Searches your open mule window for items whose spells match <pattern>, a .NET regular expression matched case-insensitively against the item's spell names. That mule's buy window is filtered down to just the matches. Run with no pattern (\"/mule search\"), or just double-click the mule to reopen it, to clear the filter and go back to the normal listing.\n" +
             "Examples: \"/mule search legendary.*legendary\" (double legendary gear), \"/mule search legendary (frost|flame|acid)\" (any of several cantrips), \"/mule search legendary frost.*legendary acid\" (both cantrips present).\n" +
             "\"/mule page N\" shows page N when the mule holds more items than one window lists.\n" +
+            "\"/mule take N filter\" takes up to N matching items straight into your pack, e.g. /mule take 50 type:salvage material:iron (the filter is the same as /mule search).\n" +
             "\"/mule comps on\" shows only spell components (tapers, scarabs...), for restocking metas; \"/mule comps off\" shows everything again.\n" +
             "With no parameters, grants a My Mule summon gem if you don't already have one.")]
         public static void HandleMule(Session session, params string[] parameters)
@@ -2176,6 +2177,12 @@ namespace ACE.Server.Command.Handlers
             }
 
             // JawnTide: delete many mule items at once (preview first, then /mule purge confirm)
+            if (parameters.Length > 0 && parameters[0].Equals("take", StringComparison.OrdinalIgnoreCase))
+            {
+                player.MuleTake(string.Join(" ", parameters.Skip(1)));
+                return;
+            }
+
             if (parameters.Length > 0 && parameters[0].Equals("purge", StringComparison.OrdinalIgnoreCase))
             {
                 player.MulePurge(string.Join(" ", parameters.Skip(1)));

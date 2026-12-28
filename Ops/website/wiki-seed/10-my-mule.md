@@ -91,6 +91,15 @@ Like storage guests on a house chest, you can let characters on other accounts u
 
 A `-` in front of a filter word means *not*, for example `-spell:legendary`. Anything else you type is still searched as text, so `/mule search skill:heavy sword` works. `/mule search help` lists the filter words in game.
 
+### Taking many items at once
+`/mule take NUMBER FILTER` moves up to that many matching items from your open mule straight into your pack, so you don't have to click each one into the buy list. The filter is the same as `/mule search`.
+
+- `/mule take 50 type:salvage material:iron` takes 50 bags of iron salvage.
+- `/mule take 500 prismatic taper` takes 500 tapers (a stack counts as its size, and the last stack is split to hit the number).
+- `/mule take 10 type:key` takes 10 keys.
+
+It looks through everything in the mule, not just the page you're on, and takes them in name order. If your pack runs out of room or you'd be too burdened, it takes as many as fit and tells you. Check what will match first with `/mule search` and the same filter.
+
 ### Big mules
 A mule window lists one page of items at a time (a few hundred), because a list of thousands of items can freeze or crash the game. When your mule holds more than one page, opening it tells you which items are shown, for example "showing 1-500 of 4,100 (page 1 of 9)".
 - Buy the **>> Next page** or **<< Previous page** entry in the list to turn the page (nothing comes out of the mule).

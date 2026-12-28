@@ -896,6 +896,138 @@ namespace ACE.Server.WorldObjects
                 " Reopen the mule to see everything again, or type /mule suit " + code + " take to take them all.", ChatMessageType.Broadcast));
         }
 
+        /// <summary>
+        /// JawnTide: "/mule take N filter" withdraws up to N matching items from the open mule straight into this character's
+        /// pack, so a player doesn't have to click each one into the buy list (50 bags of salvage, say). The filter is what
+        /// /mule search takes (filter words, a text pattern, or both) and is matched against everything in the mule, not just
+        /// the page shown. N counts single items: a stack counts as its size, and the last stack is split to hit N exactly.
+        /// It takes as many as fit in the pack, by name order, through the normal withdraw (HandleMuleWithdraw), so every rule
+        /// of a withdrawal by hand applies. The window's own search, page and filter are left as they are.
+        /// </summary>
+        public void MuleTake(string args)
+        {
+            void Say(string text) => Session.Network.EnqueueSend(new GameMessageSystemChat(text, ChatMessageType.Broadcast));
+            const string usage = "Usage: /mule take NUMBER FILTER, for example /mule take 50 type:salvage material:iron, or /mule take 500 prismatic taper. " +
+                "The filter is the same as /mule search (/mule search help lists the filter words).";
+
+            var vendor = CurrentLandblock?.GetObject(LastOpenedContainerId) as Vendor;
+
+            if (vendor == null || !vendor.MuleOwnerId.HasValue || vendor.MuleContainers == null || !CanAccessMuleStorage(vendor))
+            {
+                SendTransientError("Open your mule first, then type /mule take NUMBER FILTER.");
+                return;
+            }
+
+            if (PKTimerActive)
+            {
+                SendTransientError("You can't use your mule while you're PK tagged.");
+                return;
+            }
+
+            var parts = (args ?? "").Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2 || !int.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var want) || want < 1 || string.IsNullOrWhiteSpace(parts[1]))
+            {
+                Say(usage);
+                return;
+            }
+            want = Math.Min(want, MuleTakeMax);
+
+            var filters = MuleFilters.Parse(parts[1], text => Say(text + " (/mule search help lists the filter words.)"), forSearch: true, out var textPattern, code => LoadSuitPlanGuids(vendor, code), GetSearchableSpellIds);
+            if (filters == null)
+                return;
+
+            Regex regex;
+            try
+            {
+                regex = new Regex(textPattern, RegexOptions.IgnoreCase | RegexOptions.Singleline, TimeSpan.FromMilliseconds(500));
+            }
+            catch (ArgumentException ex)
+            {
+                Say($"That pattern isn't a valid regular expression: {ex.Message}");
+                return;
+            }
+
+            var matches = vendor.MuleContainers.SelectMany(c => c.Inventory.Values)
+                .Where(item => filters.All(f => f(item)) && MatchesMuleSearch(item, regex))
+                .OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => i.Guid.Full)
+                .ToList();
+
+            if (matches.Count == 0)
+            {
+                Say("Nothing in this mule matches that.");
+                return;
+            }
+
+            var plan = PlanMuleTake(matches.Select(m => (m.Guid.Full, m.WeenieClassId, m.StackSize ?? 1, MuleTakeSplits(m))).ToList(), want,
+                out var matched, out var noRoom, new ItemsToReceive(this));
+
+            if (plan.Count == 0)
+            {
+                Say("You don't have the pack space or the burden to take any of those.");
+                return;
+            }
+
+            var taking = plan.Sum(p => p.count);
+            var short_ = noRoom ? $" That is all you have room for; {Math.Min(want, matched) - taking:N0} more matched."
+                : taking < want ? " That is all of them." : matched > taking ? $" {matched - taking:N0} more are still in the mule." : "";
+            Say($"Taking {taking:N0} item{(taking == 1 ? "" : "s")} out of the mule.{short_}");
+
+            HandleMuleWithdraw(vendor, plan.Select(p => new ItemProfile(p.amount, p.guid)).ToList());
+        }
+
+        /// <summary>The most single items one /mule take moves (a pack holds far fewer objects; this bounds stack counts).</summary>
+        public const int MuleTakeMax = 100000;
+
+        /// <summary>True when part of this mule item's stack can be withdrawn; false for one object that comes out whole
+        /// (also a salvage bag wrongly merged before the fix: HandleMuleWithdraw hands that over as one bag).</summary>
+        private static bool MuleTakeSplits(WorldObject item) =>
+            (item.StackSize ?? 1) > 1 && (IsMulePlainStack(item) || IsMuleStackBoostable(item) || IsMuleUniqueItem(item));
+
+        /// <summary>
+        /// Which of the matching items (in order) /mule take withdraws, and how much of each: up to <paramref name="want"/>
+        /// single items, stopping at the first one the pack has no room or burden for. A stack that splits counts as its
+        /// size and the last one is cut to the number still wanted; any other object counts as one and comes out whole.
+        /// <paramref name="matched"/> is how many single items matched in all. Each entry: the profile amount to pass to
+        /// HandleMuleWithdraw and how many items it counts for.
+        /// </summary>
+        internal static List<(uint guid, int amount, int count)> PlanMuleTake(List<(uint guid, uint wcid, int stack, bool splits)> matches, int want,
+            out int matched, out bool noRoom, ItemsToReceive room)
+        {
+            var plan = new List<(uint guid, int amount, int count)>();
+            matched = 0;
+            noRoom = false;
+            long total = 0;
+            foreach (var m in matches)
+                total += m.splits ? m.stack : 1;
+            matched = (int)Math.Min(total, int.MaxValue);
+
+            var left = want;
+            foreach (var m in matches)
+            {
+                if (left <= 0)
+                    break;
+
+                var amount = m.splits ? Math.Min(m.stack, left) : m.stack;   // the profile amount: a whole object keeps its own StackSize
+                var count = m.splits ? amount : 1;
+
+                if (room != null)
+                {
+                    // counted exactly as HandleMuleWithdraw counts it, so what is planned here is never refused there
+                    room.Add(m.wcid, amount);
+                    if (room.PlayerExceedsLimits)
+                    {
+                        room.Remove(m.wcid, amount);
+                        noRoom = true;
+                        break;
+                    }
+                }
+
+                plan.Add((m.guid, amount, count));
+                left -= count;
+            }
+            return plan;
+        }
+
         private bool MatchesMuleSearch(WorldObject item, Regex regex)
         {
             try
