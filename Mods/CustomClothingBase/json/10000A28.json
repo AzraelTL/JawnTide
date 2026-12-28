@@ -729,23 +729,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661118"
         }
       ]
     },
@@ -772,23 +755,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661110"
         }
       ]
     },
@@ -815,23 +781,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661113"
         }
       ]
     },
@@ -858,23 +807,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661120"
         }
       ]
     },
@@ -901,23 +833,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661116"
         }
       ]
     },
@@ -944,23 +859,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661117"
         }
       ]
     },
@@ -987,23 +885,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661114"
         }
       ]
     },
@@ -1030,23 +911,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661111"
         }
       ]
     },
@@ -1073,23 +937,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661120"
         }
       ]
     },
@@ -1116,23 +963,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661115"
         }
       ]
     },
@@ -1159,23 +989,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661114"
         }
       ]
     },
@@ -1202,23 +1015,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661112"
         }
       ]
     },
@@ -1245,23 +1041,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661112"
         }
       ]
     },
@@ -1288,23 +1067,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661119"
         }
       ]
     },
@@ -1331,23 +1093,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661111"
         }
       ]
     },
@@ -1374,23 +1119,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661118"
         }
       ]
     },
@@ -1417,23 +1145,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661119"
         }
       ]
     },
@@ -1460,23 +1171,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661115"
         }
       ]
     },
@@ -1503,23 +1197,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661118"
         }
       ]
     },
@@ -1546,23 +1223,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661117"
         }
       ]
     },
@@ -1589,23 +1249,6 @@
             }
           ],
           "PaletteSet": "251661109"
-        },
-        {
-          "Ranges": [
-            {
-              "Offset": "0",
-              "NumColors": "192"
-            },
-            {
-              "Offset": "192",
-              "NumColors": "64"
-            },
-            {
-              "Offset": "256",
-              "NumColors": "64"
-            }
-          ],
-          "PaletteSet": "251661113"
         }
       ]
     }
