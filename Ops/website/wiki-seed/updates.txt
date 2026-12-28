@@ -70,4 +70,3 @@
 2026-12-27-death-knight-link 01-jawntide.md
 2026-12-27-mule-take 10-my-mule.md
 2026-12-27-mule-take-cmd 14-player-commands.md
-2026-12-28-coords-cmd 14-player-commands.md
