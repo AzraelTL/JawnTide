@@ -1204,6 +1204,14 @@
    "area": "Town Control"
   },
   {
+   "key": "loot_island_dungeon_rate_mult",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": true,
+   "desc": "monster corpse loot in the Peddler's Outpost dungeons has this many times its top results: Epic and Legendary cantrips, equipment sets, gear ratings, jackpot armor and Epic Blood Thirst on weapons. 1 = no change, 2 = twice as many, 0.5 = half. A result that already always passes can't go higher. The island's surface, chests, vendors and quest rewards are not affected",
+   "area": "Town Control"
+  },
+  {
    "key": "town_control_allegiance_player_limit",
    "type": "long",
    "default": "13",

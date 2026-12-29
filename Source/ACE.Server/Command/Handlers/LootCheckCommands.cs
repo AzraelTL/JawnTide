@@ -146,19 +146,21 @@ namespace ACE.Server.Command.Handlers
 
         [CommandHandler("lootcheck", AccessLevel.Admin, CommandHandlerFlag.None, 1,
             "Rolls random loot and reports how often Epics, sets and ratings come up. Nothing is kept.",
-            "<tier 1-9, or a loot profile id, or: wcid <monster or chest wcid>> [quality 0-1, default 0] [items, default 5000, at most 20000] [mob = as a monster away from the island]")]
+            "<tier 1-9, or a loot profile id, or: wcid <monster or chest wcid>> [quality 0-1, default 0] [items, default 5000, at most 20000] [mob = as a monster away from the island] [podungeon = as a monster in a Peddler's Outpost dungeon]")]
         public static void HandleLootCheck(Session session, params string[] parameters)
         {
             var fromWcid = "";
 
             // the word mob anywhere: roll it as the loot of a monster away from the island (loot_mob_rate_mult applies)
-            var asMob = parameters.Any(p => p.Equals("mob", StringComparison.OrdinalIgnoreCase));
-            if (asMob)
+            // the word podungeon: as a monster in a Peddler's Outpost dungeon (loot_island_dungeon_rate_mult applies)
+            var asDungeon = parameters.Any(p => p.Equals("podungeon", StringComparison.OrdinalIgnoreCase));
+            var asMob = !asDungeon && parameters.Any(p => p.Equals("mob", StringComparison.OrdinalIgnoreCase));
+            if (asMob || asDungeon)
             {
-                parameters = parameters.Where(p => !p.Equals("mob", StringComparison.OrdinalIgnoreCase)).ToArray();
+                parameters = parameters.Where(p => !p.Equals("mob", StringComparison.OrdinalIgnoreCase) && !p.Equals("podungeon", StringComparison.OrdinalIgnoreCase)).ToArray();
                 if (parameters.Length == 0)
                 {
-                    CommandHandlerHelper.WriteOutputInfo(session, "Usage: /lootcheck <tier 1-9, or a loot profile id, or: wcid <wcid>> [quality 0-1] [items] [mob]");
+                    CommandHandlerHelper.WriteOutputInfo(session, "Usage: /lootcheck <tier 1-9, or a loot profile id, or: wcid <wcid>> [quality 0-1] [items] [mob or podungeon]");
                     return;
                 }
             }
@@ -230,9 +232,9 @@ namespace ACE.Server.Command.Handlers
             }
 
             Tally t;
-            if (asMob)
+            if (asMob || asDungeon)
             {
-                ACE.Server.Factories.Tables.LootStageRates.BeginMobLoot(0);
+                ACE.Server.Factories.Tables.LootStageRates.BeginMobLoot(asDungeon ? ACE.Server.Entity.Landblock.AnIslandDungeonId : (ushort)0);
                 try
                 {
                     t = Roll(profile, numItems);
@@ -242,7 +244,9 @@ namespace ACE.Server.Command.Handlers
                     ACE.Server.Factories.Tables.LootStageRates.EndMobLoot();
                 }
 
-                what += $", as a monster away from the island (loot_mob_rate_mult {PropertyManager.GetDouble("loot_mob_rate_mult").Item:0.###})";
+                what += asDungeon
+                    ? $", as a monster in a Peddler's Outpost dungeon (loot_island_dungeon_rate_mult {PropertyManager.GetDouble("loot_island_dungeon_rate_mult").Item:0.###})"
+                    : $", as a monster away from the island (loot_mob_rate_mult {PropertyManager.GetDouble("loot_mob_rate_mult").Item:0.###})";
             }
             else
                 t = Roll(profile, numItems);

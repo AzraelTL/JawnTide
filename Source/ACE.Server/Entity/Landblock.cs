@@ -1974,6 +1974,12 @@ namespace ACE.Server.Entity
 
         public bool IsIslandDungeon => _islandDungeons.Contains(this.Id.Landblock);
 
+        /// <summary>JawnTide: one of the Peddler's Outpost dungeons, by landblock id</summary>
+        public static bool IsIslandDungeonId(ushort landblock) => _islandDungeons.Contains(landblock);
+
+        /// <summary>JawnTide: a Peddler's Outpost dungeon's landblock id (for trying its loot rates with /lootcheck)</summary>
+        public static ushort AnIslandDungeonId => 0x00E1;
+
         public bool IsIslandLandblock => IsIslandLandblockId(Id.Landblock);
 
         /// <summary>

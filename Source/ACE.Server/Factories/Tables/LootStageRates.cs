@@ -242,8 +242,9 @@ namespace ACE.Server.Factories.Tables
         }
 
         /// <summary>
-        /// Set while a monster's loot is being made: loot_mob_rate_mult for a monster that died anywhere but the
-        /// Peddler's Outpost island or its dungeons, otherwise unset. Chests, vendors and rewards never set it.
+        /// Set while a monster's loot is being made: loot_island_dungeon_rate_mult for a monster that died in one of
+        /// the Peddler's Outpost dungeons, loot_mob_rate_mult for one that died anywhere but the island and its
+        /// dungeons, otherwise unset (the island's surface). Chests, vendors and rewards never set it.
         /// </summary>
         [System.ThreadStatic]
         private static double? mobRate;
@@ -259,6 +260,14 @@ namespace ACE.Server.Factories.Tables
         /// </summary>
         public static void BeginMobLoot(ushort landblock)
         {
+            // the Peddler's Outpost dungeons have a rate of their own (loot_island_dungeon_rate_mult)
+            if (ACE.Server.Entity.Landblock.IsIslandDungeonId(landblock))
+            {
+                var dungeonMult = PropertyManager.GetDouble("loot_island_dungeon_rate_mult").Item;
+                mobRate = dungeonMult >= 0.0 && dungeonMult != 1.0 ? dungeonMult : (double?)null;
+                return;
+            }
+
             if (ACE.Server.Entity.Landblock.IsIslandLandblockId(landblock))
             {
                 mobRate = null;
@@ -294,7 +303,7 @@ namespace ACE.Server.Factories.Tables
             if (rate < 1.0 && IsBonus(profile))
                 rate *= PropertyManager.GetDouble("loot_bonus_rate_mult").Item;
 
-            // monster loot away from the island (loot_mob_rate_mult)
+            // monster loot away from the island (loot_mob_rate_mult) or in its dungeons (loot_island_dungeon_rate_mult)
             rate *= MobRate;
 
             if (rate >= 1.0)
