@@ -1142,9 +1142,15 @@ def pvp_tags(key):
     k = key[6:] if key.startswith("arena_") else key
     if k == "pvp_void_hybrid_mod":
         return "void", ""
-    if not k.startswith("pvp_dmg_mod_"):
+    if k in ("pvp_cs_critrate_mod", "pvp_cb_critrate_mod"):   # crit chance, every weapon type
+        return "", k[4:6] + " crit"
+    if k.startswith("pvp_critrate_mod_"):   # crit chance by weapon type: pvp_critrate_mod_hw_cs -> ("hw", "crit cs")
+        words = ["crit"] + k[len("pvp_critrate_mod_"):].split("_")
+        words = [words[1], words[0]] + words[2:] if words[1] in dict(PVP_KINDS) else words
+    elif not k.startswith("pvp_dmg_mod_"):
         return "", ""
-    words = k[len("pvp_dmg_mod_"):].split("_")
+    else:
+        words = k[len("pvp_dmg_mod_"):].split("_")
     kind = words[0] if words[0] in dict(PVP_KINDS) else ""
     fx = set()
     for w in words[1:] if kind else words:

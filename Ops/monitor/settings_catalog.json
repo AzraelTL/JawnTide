@@ -244,27 +244,155 @@
    "area": "Arena PvP damage tuning"
   },
   {
-   "key": "arena_pvp_crit_chance_base_magic",
+   "key": "arena_pvp_cb_critrate_mod",
    "type": "double",
    "default": "-1.0",
    "jawntide": true,
-   "desc": "JawnTide arenas: pvp_crit_chance_base_magic inside an arena (every arena match). -1 = same as outside (pvp_crit_chance_base_magic).",
+   "desc": "JawnTide arenas: pvp_cb_critrate_mod inside an arena (every arena match). -1 = same as outside (pvp_cb_critrate_mod).",
    "area": "Arena PvP damage tuning"
   },
   {
-   "key": "arena_pvp_crit_chance_base_physical",
+   "key": "arena_pvp_critrate_mod_2h_cb",
    "type": "double",
    "default": "-1.0",
    "jawntide": true,
-   "desc": "JawnTide arenas: pvp_crit_chance_base_physical inside an arena (every arena match). -1 = same as outside (pvp_crit_chance_base_physical).",
+   "desc": "JawnTide arenas: pvp_critrate_mod_2h_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_2h_cb).",
    "area": "Arena PvP damage tuning"
   },
   {
-   "key": "arena_pvp_crit_chance_max",
+   "key": "arena_pvp_critrate_mod_2h_cs",
    "type": "double",
    "default": "-1.0",
    "jawntide": true,
-   "desc": "JawnTide arenas: pvp_crit_chance_max inside an arena (every arena match). -1 = same as outside (pvp_crit_chance_max).",
+   "desc": "JawnTide arenas: pvp_critrate_mod_2h_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_2h_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_bow_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_bow_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_bow_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_bow_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_bow_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_bow_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_fw_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_fw_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_fw_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_fw_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_fw_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_fw_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_hw_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_hw_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_hw_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_hw_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_hw_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_hw_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_lw_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_lw_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_lw_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_lw_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_lw_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_lw_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_tw_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_tw_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_tw_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_tw_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_tw_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_tw_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_void_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_void_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_void_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_void_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_void_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_void_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_war_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_war_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_war_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_war_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_war_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_war_cs).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_xbow_cb",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_xbow_cb inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_xbow_cb).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_critrate_mod_xbow_cs",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_critrate_mod_xbow_cs inside an arena (every arena match). -1 = same as outside (pvp_critrate_mod_xbow_cs).",
    "area": "Arena PvP damage tuning"
   },
   {
@@ -1564,6 +1692,14 @@
    "area": "PvP damage tuning"
   },
   {
+   "key": "pvp_cb_critrate_mod",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, every weapon type: multiplies how often a Crippling Blow weapon or wand crits against a player (its base chance, 10% for a weapon and 5% for a wand, before ratings). Each weapon type has its own setting on top (pvp_critrate_mod_hw_cb and the like). 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
    "key": "pvp_cloak_max_dmg_mitigation",
    "type": "double",
    "default": "100",
@@ -1572,27 +1708,147 @@
    "area": "PvP damage tuning"
   },
   {
-   "key": "pvp_crit_chance_base_magic",
-   "type": "double",
-   "default": "0.05",
-   "jawntide": false,
-   "desc": "PvP crit chance: the base chance of a critical hit for spells cast on a player, 0 to 1 (0.05 = 5%, the same as against monsters). A wand with its own crit chance (Biting Strike) keeps that instead. Hits on a Target Drudge use it too.",
-   "area": "PvP damage tuning"
-  },
-  {
-   "key": "pvp_crit_chance_base_physical",
-   "type": "double",
-   "default": "0.1",
-   "jawntide": false,
-   "desc": "PvP crit chance: the base chance of a critical hit for melee and missile attacks on a player, 0 to 1 (0.1 = 10%, the same as against monsters). A weapon with its own crit chance (Biting Strike) keeps that instead. Ratings still add to it. Hits on a Target Drudge use it too.",
-   "area": "PvP damage tuning"
-  },
-  {
-   "key": "pvp_crit_chance_max",
+   "key": "pvp_critrate_mod_2h_cb",
    "type": "double",
    "default": "1.0",
    "jawntide": false,
-   "desc": "PvP crit chance: the most the chance of a critical hit on a player can be after Critical Strike and ratings, 0 to 1 (1 = no limit, 0.5 = never above 50%). It does not limit the certain critical hit on a player who is logging out. Hits on a Target Drudge use it too.",
+   "desc": "PvP crit chance, Two Handed: multiplies how often a Crippling Blow weapon crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_2h_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Two Handed: multiplies how often a Critical Strike weapon crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_bow_cb",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, bows: multiplies how often a Crippling Blow weapon crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_bow_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, bows: multiplies how often a Critical Strike weapon crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_fw_cb",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Finesse Weapons: multiplies how often a Crippling Blow weapon crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_fw_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Finesse Weapons: multiplies how often a Critical Strike weapon crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_hw_cb",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Heavy Weapons: multiplies how often a Crippling Blow weapon crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_hw_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Heavy Weapons: multiplies how often a Critical Strike weapon crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_lw_cb",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Light Weapons: multiplies how often a Crippling Blow weapon crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_lw_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Light Weapons: multiplies how often a Critical Strike weapon crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_tw_cb",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, thrown weapons and atlatls: multiplies how often a Crippling Blow weapon crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_tw_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, thrown weapons and atlatls: multiplies how often a Critical Strike weapon crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_void_cb",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Void Magic spells: multiplies how often a Crippling Blow wand crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_void_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, Void Magic spells: multiplies how often a Critical Strike wand crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_war_cb",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, War Magic spells: multiplies how often a Crippling Blow wand crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_war_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, War Magic spells: multiplies how often a Critical Strike wand crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_xbow_cb",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, crossbows: multiplies how often a Crippling Blow weapon crits against a player, on top of pvp_cb_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_critrate_mod_xbow_cs",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance, crossbows: multiplies how often a Critical Strike weapon crits against a player, on top of pvp_cs_critrate_mod. 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
    "area": "PvP damage tuning"
   },
   {
@@ -1600,7 +1856,7 @@
    "type": "double",
    "default": "1.0",
    "jawntide": false,
-   "desc": "PvP crit chance: multiplies the crit chance a Critical Strike weapon or wand gives (it scales with skill, up to 50%; a wand's is already halved against players). 1 = unchanged, 0.5 = half. Hits on a Target Drudge use it too.",
+   "desc": "PvP crit chance, every weapon type: multiplies how often a Critical Strike weapon or wand crits against a player (its chance scales with skill, up to 50%; a wand's is already halved against players). Each weapon type has its own setting on top (pvp_critrate_mod_hw_cs and the like). 1 = unchanged, 0.5 = half as often, 2 = twice as often. Hits on a Target Drudge use it too.",
    "area": "PvP damage tuning"
   },
   {

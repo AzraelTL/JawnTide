@@ -293,19 +293,21 @@ namespace ACE.Server.WorldObjects
         /// <summary>
         /// Returns the critical chance for the attack weapon
         /// </summary>
-        /// <param name="pvp">JawnTide: a player hitting a player (or a Target Drudge): the pvp_crit_chance_ settings and
-        /// pvp_cs_critrate_mod apply (PvpMods), with their arena versions when <paramref name="arena"/>. At their defaults
-        /// the chance is the same as without.</param>
+        /// <param name="pvp">JawnTide: a player hitting a player (or a Target Drudge): the crit chance of a Critical Strike or
+        /// Crippling Blow weapon is scaled by the settings for it (PvpMods.CritRateMod: every weapon type, times this
+        /// weapon's type), with their arena versions when <paramref name="arena"/>. At their defaults it is unchanged.</param>
         public static float GetWeaponCriticalChance(WorldObject weapon, Creature wielder, CreatureSkill skill, Creature target, bool pvp = false, bool arena = false)
         {
-            var baseRate = pvp ? PvpMods.CritChanceBase(false, arena) : defaultPhysicalCritFrequency;
-            var critRate = (float)(weapon?.CriticalFrequency ?? baseRate);
+            var critRate = (float)(weapon?.CriticalFrequency ?? defaultPhysicalCritFrequency);
+
+            if (pvp && weapon != null && weapon.HasImbuedEffect(ImbuedEffectType.CripplingBlow))
+                critRate *= PvpMods.CritRateMod(PvpMods.WeaponKind(weapon), false, arena);
 
             if (weapon != null && weapon.HasImbuedEffect(ImbuedEffectType.CriticalStrike))
             {
                 var criticalStrikeBonus = GetCriticalStrikeMod(skill);
                 if (pvp)
-                    criticalStrikeBonus *= PvpMods.CriticalStrikeRateMod(arena);
+                    criticalStrikeBonus *= PvpMods.CritRateMod(PvpMods.WeaponKind(weapon), true, arena);
 
                 critRate = Math.Max(critRate, criticalStrikeBonus);
             }
@@ -316,9 +318,6 @@ namespace ACE.Server.WorldObjects
             // mitigation
             var critResistRatingMod = Creature.GetNegativeRatingMod(target.GetCritResistRating());
             critRate *= critResistRatingMod;
-
-            if (pvp)
-                critRate = PvpMods.CapCritChance(critRate, arena);
 
             return critRate;
         }
@@ -335,19 +334,21 @@ namespace ACE.Server.WorldObjects
         /// <summary>
         /// Returns the critical chance for the caster weapon
         /// </summary>
-        /// <param name="pvp">JawnTide: a player casting on a player (or a Target Drudge): the pvp_crit_chance_ settings and
-        /// pvp_cs_critrate_mod apply (PvpMods), with their arena versions when <paramref name="arena"/>. At their defaults
-        /// the chance is the same as without.</param>
-        public static float GetWeaponMagicCritFrequency(WorldObject weapon, Creature wielder, CreatureSkill skill, Creature target, bool pvp = false, bool arena = false)
+        /// <param name="pvp">JawnTide: a player casting on a player (or a Target Drudge): the crit chance of a Critical Strike or
+        /// Crippling Blow wand is scaled by the settings for it (PvpMods.CritRateMod: every weapon type, times
+        /// <paramref name="magicKind"/>'s: "war", "void", or "" for any other spell), with their arena versions when
+        /// <paramref name="arena"/>. At their defaults it is unchanged.</param>
+        public static float GetWeaponMagicCritFrequency(WorldObject weapon, Creature wielder, CreatureSkill skill, Creature target, bool pvp = false, bool arena = false, string magicKind = "")
         {
             // TODO : merge with above function
 
-            var baseRate = pvp ? PvpMods.CritChanceBase(true, arena) : defaultMagicCritFrequency;
-
             if (weapon == null)
-                return pvp ? PvpMods.CapCritChance(baseRate, arena) : baseRate;
+                return defaultMagicCritFrequency;
 
-            var critRate = (float)(weapon.GetProperty(PropertyFloat.CriticalFrequency) ?? baseRate);
+            var critRate = (float)(weapon.GetProperty(PropertyFloat.CriticalFrequency) ?? defaultMagicCritFrequency);
+
+            if (pvp && weapon.HasImbuedEffect(ImbuedEffectType.CripplingBlow))
+                critRate *= PvpMods.CritRateMod(magicKind, false, arena);
 
             if (weapon.HasImbuedEffect(ImbuedEffectType.CriticalStrike))
             {
@@ -355,7 +356,7 @@ namespace ACE.Server.WorldObjects
 
                 var criticalStrikeMod = GetCriticalStrikeMod(skill, isPvP);
                 if (pvp)
-                    criticalStrikeMod *= PvpMods.CriticalStrikeRateMod(arena);
+                    criticalStrikeMod *= PvpMods.CritRateMod(magicKind, true, arena);
 
                 critRate = Math.Max(critRate, criticalStrikeMod);
             }
@@ -365,9 +366,6 @@ namespace ACE.Server.WorldObjects
             // mitigation
             var critResistRatingMod = Creature.GetNegativeRatingMod(target.GetCritResistRating());
             critRate *= critResistRatingMod;
-
-            if (pvp)
-                critRate = PvpMods.CapCritChance(critRate, arena);
 
             return critRate;
         }

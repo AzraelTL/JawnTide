@@ -544,8 +544,10 @@ namespace ACE.Server.WorldObjects
 
                 // critical hit
                 // JawnTide: a player's spell on a player or a Target Drudge uses the PvP crit chance settings (PvpMods)
+                // (the type is told as the damage settings tell it: War Magic, else a nether spell is Void)
                 var criticalChance = GetWeaponMagicCritFrequency(weapon, sourceCreature, attackSkill, target,
-                    sourcePlayer != null && (targetPlayer != null || target is TrainingDummy), isArena);
+                    sourcePlayer != null && (targetPlayer != null || target is TrainingDummy), isArena,
+                    Spell.School == MagicSchool.WarMagic ? "war" : Spell.DamageType == DamageType.Nether ? "void" : "");
 
                 if (ThreadSafeRandom.Next(0.0f, 1.0f) < criticalChance)
                 {
