@@ -244,6 +244,38 @@
    "area": "Arena PvP damage tuning"
   },
   {
+   "key": "arena_pvp_crit_chance_base_magic",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_crit_chance_base_magic inside an arena (every arena match). -1 = same as outside (pvp_crit_chance_base_magic).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_crit_chance_base_physical",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_crit_chance_base_physical inside an arena (every arena match). -1 = same as outside (pvp_crit_chance_base_physical).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_crit_chance_max",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_crit_chance_max inside an arena (every arena match). -1 = same as outside (pvp_crit_chance_max).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
+   "key": "arena_pvp_cs_critrate_mod",
+   "type": "double",
+   "default": "-1.0",
+   "jawntide": true,
+   "desc": "JawnTide arenas: pvp_cs_critrate_mod inside an arena (every arena match). -1 = same as outside (pvp_cs_critrate_mod).",
+   "area": "Arena PvP damage tuning"
+  },
+  {
    "key": "arena_pvp_damage_cap",
    "type": "long",
    "default": "-1",
@@ -1540,11 +1572,35 @@
    "area": "PvP damage tuning"
   },
   {
+   "key": "pvp_crit_chance_base_magic",
+   "type": "double",
+   "default": "0.05",
+   "jawntide": false,
+   "desc": "PvP crit chance: the base chance of a critical hit for spells cast on a player, 0 to 1 (0.05 = 5%, the same as against monsters). A wand with its own crit chance (Biting Strike) keeps that instead. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_crit_chance_base_physical",
+   "type": "double",
+   "default": "0.1",
+   "jawntide": false,
+   "desc": "PvP crit chance: the base chance of a critical hit for melee and missile attacks on a player, 0 to 1 (0.1 = 10%, the same as against monsters). A weapon with its own crit chance (Biting Strike) keeps that instead. Ratings still add to it. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
+   "key": "pvp_crit_chance_max",
+   "type": "double",
+   "default": "1.0",
+   "jawntide": false,
+   "desc": "PvP crit chance: the most the chance of a critical hit on a player can be after Critical Strike and ratings, 0 to 1 (1 = no limit, 0.5 = never above 50%). It does not limit the certain critical hit on a player who is logging out. Hits on a Target Drudge use it too.",
+   "area": "PvP damage tuning"
+  },
+  {
    "key": "pvp_cs_critrate_mod",
    "type": "double",
    "default": "1.0",
    "jawntide": false,
-   "desc": "Scales the crit rate for CS",
+   "desc": "PvP crit chance: multiplies the crit chance a Critical Strike weapon or wand gives (it scales with skill, up to 50%; a wand's is already halved against players). 1 = unchanged, 0.5 = half. Hits on a Target Drudge use it too.",
    "area": "PvP damage tuning"
   },
   {

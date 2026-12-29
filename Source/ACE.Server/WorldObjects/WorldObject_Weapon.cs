@@ -293,13 +293,19 @@ namespace ACE.Server.WorldObjects
         /// <summary>
         /// Returns the critical chance for the attack weapon
         /// </summary>
-        public static float GetWeaponCriticalChance(WorldObject weapon, Creature wielder, CreatureSkill skill, Creature target)
+        /// <param name="pvp">JawnTide: a player hitting a player (or a Target Drudge): the pvp_crit_chance_ settings and
+        /// pvp_cs_critrate_mod apply (PvpMods), with their arena versions when <paramref name="arena"/>. At their defaults
+        /// the chance is the same as without.</param>
+        public static float GetWeaponCriticalChance(WorldObject weapon, Creature wielder, CreatureSkill skill, Creature target, bool pvp = false, bool arena = false)
         {
-            var critRate = (float)(weapon?.CriticalFrequency ?? defaultPhysicalCritFrequency);
+            var baseRate = pvp ? PvpMods.CritChanceBase(false, arena) : defaultPhysicalCritFrequency;
+            var critRate = (float)(weapon?.CriticalFrequency ?? baseRate);
 
             if (weapon != null && weapon.HasImbuedEffect(ImbuedEffectType.CriticalStrike))
             {
                 var criticalStrikeBonus = GetCriticalStrikeMod(skill);
+                if (pvp)
+                    criticalStrikeBonus *= PvpMods.CriticalStrikeRateMod(arena);
 
                 critRate = Math.Max(critRate, criticalStrikeBonus);
             }
@@ -310,6 +316,9 @@ namespace ACE.Server.WorldObjects
             // mitigation
             var critResistRatingMod = Creature.GetNegativeRatingMod(target.GetCritResistRating());
             critRate *= critResistRatingMod;
+
+            if (pvp)
+                critRate = PvpMods.CapCritChance(critRate, arena);
 
             return critRate;
         }
@@ -326,20 +335,27 @@ namespace ACE.Server.WorldObjects
         /// <summary>
         /// Returns the critical chance for the caster weapon
         /// </summary>
-        public static float GetWeaponMagicCritFrequency(WorldObject weapon, Creature wielder, CreatureSkill skill, Creature target)
+        /// <param name="pvp">JawnTide: a player casting on a player (or a Target Drudge): the pvp_crit_chance_ settings and
+        /// pvp_cs_critrate_mod apply (PvpMods), with their arena versions when <paramref name="arena"/>. At their defaults
+        /// the chance is the same as without.</param>
+        public static float GetWeaponMagicCritFrequency(WorldObject weapon, Creature wielder, CreatureSkill skill, Creature target, bool pvp = false, bool arena = false)
         {
             // TODO : merge with above function
 
-            if (weapon == null)
-                return defaultMagicCritFrequency;
+            var baseRate = pvp ? PvpMods.CritChanceBase(true, arena) : defaultMagicCritFrequency;
 
-            var critRate = (float)(weapon.GetProperty(PropertyFloat.CriticalFrequency) ?? defaultMagicCritFrequency);
+            if (weapon == null)
+                return pvp ? PvpMods.CapCritChance(baseRate, arena) : baseRate;
+
+            var critRate = (float)(weapon.GetProperty(PropertyFloat.CriticalFrequency) ?? baseRate);
 
             if (weapon.HasImbuedEffect(ImbuedEffectType.CriticalStrike))
             {
                 var isPvP = wielder is Player && target is Player;
 
                 var criticalStrikeMod = GetCriticalStrikeMod(skill, isPvP);
+                if (pvp)
+                    criticalStrikeMod *= PvpMods.CriticalStrikeRateMod(arena);
 
                 critRate = Math.Max(critRate, criticalStrikeMod);
             }
@@ -349,6 +365,9 @@ namespace ACE.Server.WorldObjects
             // mitigation
             var critResistRatingMod = Creature.GetNegativeRatingMod(target.GetCritResistRating());
             critRate *= critResistRatingMod;
+
+            if (pvp)
+                critRate = PvpMods.CapCritChance(critRate, arena);
 
             return critRate;
         }

@@ -1,3 +1,4 @@
+using System;
 using ACE.Entity.Enum;
 using ACE.Server.Managers;
 using ACE.Server.WorldObjects;
@@ -41,6 +42,17 @@ namespace ACE.Server.Entity
             }
             return Get("pvp_dmg_mod_" + cls + suffix, arena);
         }
+
+        /// <summary>The base chance of a critical hit on a player (or a Target Drudge): pvp_crit_chance_base_physical / _magic, never below 0.</summary>
+        public static float CritChanceBase(bool magic, bool arena) =>
+            (float)Math.Max(0.0, Get(magic ? "pvp_crit_chance_base_magic" : "pvp_crit_chance_base_physical", arena, magic ? 0.05 : 0.1));
+
+        /// <summary>What a Critical Strike weapon's crit chance is multiplied by against a player: pvp_cs_critrate_mod, never below 0.</summary>
+        public static float CriticalStrikeRateMod(bool arena) => (float)Math.Max(0.0, Get("pvp_cs_critrate_mod", arena, 1.0));
+
+        /// <summary>The finished chance of a critical hit on a player, held to pvp_crit_chance_max (0 to 1).</summary>
+        public static float CapCritChance(float chance, bool arena) =>
+            Math.Min(chance, (float)Math.Clamp(Get("pvp_crit_chance_max", arena, 1.0), 0.0, 1.0));
 
         public static long DamageCap(bool arena)
         {

@@ -543,7 +543,9 @@ namespace ACE.Server.WorldObjects
                     attackSkill = sourceCreature.GetCreatureSkill(Spell.School);
 
                 // critical hit
-                var criticalChance = GetWeaponMagicCritFrequency(weapon, sourceCreature, attackSkill, target);
+                // JawnTide: a player's spell on a player or a Target Drudge uses the PvP crit chance settings (PvpMods)
+                var criticalChance = GetWeaponMagicCritFrequency(weapon, sourceCreature, attackSkill, target,
+                    sourcePlayer != null && (targetPlayer != null || target is TrainingDummy), isArena);
 
                 if (ThreadSafeRandom.Next(0.0f, 1.0f) < criticalChance)
                 {

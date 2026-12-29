@@ -25,7 +25,7 @@ AREAS = [
     ("Arena", r"arena"),
     ("Town Control", r"town_control|dungeon"),
     ("Bounties", r"^bounty_|^pk_bounty_timer$|^writ_of_pursuit"),
-    ("PvP damage tuning", r"^pvp_(dmg_mod|ratings_mod|void_hybrid|cs_critrate|damage_cap|cloak_max)|^ignore_magic_"),
+    ("PvP damage tuning", r"^pvp_(dmg_mod|ratings_mod|void_hybrid|cs_critrate|crit_chance|damage_cap|cloak_max)|^ignore_magic_"),
     ("PvP & player killers", r"(^|_)pk|pvp|respite|cleave|zerg"),
     ("XP, levels & luminance", r"xp|level|rolling|luminance|lum_|aug"),
     ("Loot & salvage", r"loot|rare|salvage|tier|mutat|treasure|equipmentset|rating|burning_coals"),
