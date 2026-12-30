@@ -953,7 +953,8 @@ namespace ACE.Server.Entity
                 }
 
                 // JawnTide instancing: a running Town Control event's copy stays loaded like the old keep-alive did.
-                // Once the event is over, players get 2 minutes to leave (warned at 1 minute and 30 seconds), then go to their lifestone.
+                // Once the event is over there is no countdown: the copy stays until the last player has left it (it then
+                // unloads like any empty landblock), for 30 minutes at most; whoever is still inside then goes to their lifestone.
                 var keptAlive = IsInstance && WorldBossManager.IsBossInstance(VariationId.Value);
                 if (IsInstance && TownControlInstances.IsTownControlVariation(VariationId.Value))
                 {
@@ -1630,7 +1631,7 @@ namespace ACE.Server.Entity
         /// The copy's own content is destroyed.
         /// </summary>
         /// <summary>
-        /// JawnTide instancing: how many of the "event is over" messages this copy has sent (0 none, 1 two minutes, 2 one minute, 3 thirty seconds)
+        /// JawnTide instancing: which of the "event is over" messages this copy has sent (0 none, 1 the event is over, 2 the last call)
         /// </summary>
         private int tcEventOverStage;
 
@@ -1653,20 +1654,16 @@ namespace ACE.Server.Entity
                 return;
             }
 
-            if (tcEventOverStage < 1)
+            var notice = TownControlInstances.EventOverNotice(remaining, tcEventOverStage);
+            if (notice == 1)
             {
                 tcEventOverStage = 1;
-                message = "The Town Control event is over. You have 2 minutes to leave the event area before you are sent to your lifestone.";
+                message = $"The Town Control event is over. The event area stays open until everyone has left, for up to {(int)TownControlInstances.EventOverGrace.TotalMinutes} minutes.";
             }
-            else if (tcEventOverStage < 2 && remaining <= TimeSpan.FromMinutes(1))
+            else if (notice == 2)
             {
                 tcEventOverStage = 2;
-                message = "1 minute left to leave the Town Control event area before you are sent to your lifestone.";
-            }
-            else if (tcEventOverStage < 3 && remaining <= TimeSpan.FromSeconds(30))
-            {
-                tcEventOverStage = 3;
-                message = "30 seconds left to leave the Town Control event area before you are sent to your lifestone.";
+                message = "The Town Control event area closes in 1 minute. Anyone still inside is sent to their lifestone.";
             }
 
             if (message != null)

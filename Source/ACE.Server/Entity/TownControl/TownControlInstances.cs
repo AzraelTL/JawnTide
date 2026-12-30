@@ -50,9 +50,31 @@ namespace ACE.Server.Entity.TownControl
         private static DateTime nextTick = DateTime.MinValue;
 
         /// <summary>
-        /// How long players get to leave an event's copy after the event ends, before they're sent to their lifestone
+        /// The longest an event's copy stays open after the event ends. There is no countdown: the copy stays until the
+        /// last player has left it (an empty landblock unloads by itself), and whoever is still inside after this long
+        /// is sent to their lifestone.
         /// </summary>
-        public static readonly TimeSpan EventOverGrace = TimeSpan.FromMinutes(2);
+        public static readonly TimeSpan EventOverGrace = TimeSpan.FromMinutes(30);
+
+        /// <summary>
+        /// How long before <see cref="EventOverGrace"/> runs out the people still inside are told
+        /// </summary>
+        public static readonly TimeSpan EventOverLastCall = TimeSpan.FromMinutes(1);
+
+        /// <summary>
+        /// Which notice an event copy owes its players: 0 none, 1 the event is over (once, when it ends), 2 the last
+        /// call (once, <see cref="EventOverLastCall"/> before it closes). <paramref name="sent"/> is the last one sent.
+        /// </summary>
+        public static int EventOverNotice(TimeSpan remaining, int sent)
+        {
+            if (sent < 1)
+                return 1;
+
+            if (sent < 2 && remaining <= EventOverLastCall)
+                return 2;
+
+            return 0;
+        }
 
         /// <summary>
         /// instance -> when its event was first seen to be over (the same clock for every landblock of the copy)
