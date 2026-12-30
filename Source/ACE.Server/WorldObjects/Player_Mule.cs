@@ -1087,9 +1087,9 @@ namespace ACE.Server.WorldObjects
             if (owner != null)
             {
                 if (deposit)
-                    ACE.Server.Managers.TransferAudit.RecordItemAmounts("mule_guest_deposit", this, owner, moved);
+                    ACE.Server.Managers.TransferAudit.RecordItemAmounts("mule_deposit", this, owner, moved);     // 16 characters at most: transfer_log.kind
                 else
-                    ACE.Server.Managers.TransferAudit.RecordItemAmounts("mule_guest_withdraw", owner, this, moved);
+                    ACE.Server.Managers.TransferAudit.RecordItemAmounts("mule_withdraw", owner, this, moved);
 
                 var what = string.Join(", ", moved.Take(5).Select(m => m.amount > 1 ? $"{m.amount} {m.item.Name}" : m.item.Name)) + (moved.Count > 5 ? $" and {moved.Count - 5} more" : "");
                 owner.Session.Network.EnqueueSend(new GameMessageSystemChat($"{Name} {(deposit ? "stored" : "took")} {what} {(deposit ? "in" : "from")} your mule.", ChatMessageType.Broadcast));
@@ -1469,7 +1469,7 @@ namespace ACE.Server.WorldObjects
             var allPossessions = GetAllPossessions().ToDictionary(i => i.Guid.Full, i => i);
             var processedGuids = new HashSet<uint>();
             var touched = new HashSet<WorldObject>();
-            var guestMoved = IsMuleGuestOf(vendor) ? new List<(WorldObject item, int amount)>() : null;
+            var guestMoved = IsMuleGuestOf(vendor) || vendor.MuleHookItemId.HasValue ? new List<(WorldObject item, int amount)>() : null;
 
             // JawnTide: say why an item was skipped, so nothing leaves the sell window without a trace (log and player)
             void Skip(string why, uint guid, WorldObject item, int amount)
@@ -1615,7 +1615,10 @@ namespace ACE.Server.WorldObjects
                 RefreshMuleVendorDisplay(vendor, VendorType.Sell);
             }
 
-            if (guestMoved != null)
+            // An Allegiance Mule is shared: every deposit and withdrawal is audited, so an item can be followed through it
+            if (guestMoved != null && vendor.MuleHookItemId.HasValue)
+                ACE.Server.Managers.TransferAudit.RecordHookMule(this, vendor.MuleHookItemId.Value, true, guestMoved);
+            else if (guestMoved != null)
                 ReportMuleGuestUse(vendor, true, guestMoved);
 
             SendUseDoneEvent();
@@ -1687,7 +1690,9 @@ namespace ACE.Server.WorldObjects
             }
 
             // JawnTide: a guest's withdrawal is recorded now, while the items still have their names and values
-            if (IsMuleGuestOf(vendor))
+            if (vendor.MuleHookItemId.HasValue)
+                ACE.Server.Managers.TransferAudit.RecordHookMule(this, vendor.MuleHookItemId.Value, false, withdrawals.Select(w => (w.item, w.amount)).ToList());
+            else if (IsMuleGuestOf(vendor))
                 ReportMuleGuestUse(vendor, false, withdrawals.Select(w => (w.item, w.amount)).ToList());
 
             // Every biota actually mutated (items and/or containers) -- saved exactly once at the

@@ -173,6 +173,39 @@ namespace ACE.Server.Managers
             Record(kind, from, to.Account.AccountId, to.Guid.Full, to.Name, IpOf(to), list, null);
         }
 
+        /// <summary>
+        /// JawnTide Allegiance Mule: what a player put into or took out of a mansion's shared mule. The mule's side of the
+        /// row is account 0, with the mansion hook item's id as its character id, so the same item_Guid going in under
+        /// one player and out under another is the hand-off. Kinds amule_deposit and amule_withdraw. Never flagged and
+        /// never announced to staff: a shared mule would trip the repeat and funnel flags all day.
+        /// </summary>
+        public static void RecordHookMule(Player player, uint hookItemId, bool deposit, IEnumerable<(WorldObject item, int amount)> items)
+        {
+            if (player?.Account == null || !Enabled)
+                return;
+
+            try
+            {
+                var ip = IpOf(player);
+                const string muleName = "Allegiance Mule";
+
+                foreach (var i in items.Where(i => i.item != null))
+                {
+                    var value = (long)((i.item.Value ?? 0) / Math.Max(1, i.item.StackSize ?? 1) * i.amount);
+
+                    pending.Enqueue(deposit
+                        ? Build("amule_deposit", player.Account.AccountId, player.Guid.Full, player.Name, ip, 0, hookItemId, muleName, null,
+                            i.item.WeenieClassId, i.item.Guid.Full, i.item.Name, i.amount, value)
+                        : Build("amule_withdraw", 0, hookItemId, muleName, null, player.Account.AccountId, player.Guid.Full, player.Name, ip,
+                            i.item.WeenieClassId, i.item.Guid.Full, i.item.Name, i.amount, value));
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error($"[AUDIT] Recording an Allegiance Mule transfer failed: {ex}");
+            }
+        }
+
         public static void OnDropped(Player dropper, WorldObject item)
         {
             if (dropper?.Account == null || item == null || !Enabled)
