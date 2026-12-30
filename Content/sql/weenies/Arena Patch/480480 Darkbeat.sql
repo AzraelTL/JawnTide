@@ -278,4 +278,7 @@ VALUES (480480, 2, 6046, 0, 93, 1.1, False) /* Greater Shadow Amuli Coat (6600) 
      , (480480, 4, 490512, 0, 0, 0, False) /* Create Sharpening Stone for Shop */
      , (480480, 4, 490496, 0, 0, 0, False) /* Create Boxed Imbue Swap Coin for Shop */
      , (480480, 4, 1548802, 0, 0, 0, False) /* Create Empyrean Forging Hammer for Shop */
+     , (480480, 4, 600013, 0, 0, 0, False) /* Create Tier IV Rare Exchange Token for Shop */
+     , (480480, 4, 600009, 0, 0, 0, False) /* Create Tier V Rare Exchange Token for Shop */
+     , (480480, 4, 600011, 0, 0, 0, False) /* Create Tier VI Rare Exchange Token for Shop */
      , (480480, 4, 600006, 0, 0, 0, False) /* Create Gelidite Robe (450009) for Shop */;
