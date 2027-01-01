@@ -838,6 +838,32 @@ namespace ACE.Database
             return lines;
         }
 
+        /// <summary>
+        /// Deletes up to <paramref name="batch"/> rows of market_item_detail whose item no longer exists (sold to a vendor,
+        /// purged, destroyed, stacked away). Nothing reads such a row: every website view reaches the table through the
+        /// item's own biota row. Only rows written more than a day ago go, because a new item's details can be saved a few
+        /// minutes before the item itself is. Returns how many were deleted, or -1 when it failed.
+        /// </summary>
+        public int MarketPruneItemDetails(int batch)
+        {
+            try
+            {
+                using var context = new ShardDbContext();
+                var conn = MarketOpen(context);
+                using var cmd = BankCommand(conn, null,
+                    @"DELETE FROM market_item_detail
+                      WHERE updated_At < @cutoff AND NOT EXISTS (SELECT 1 FROM biota b WHERE b.id = market_item_detail.item_Guid)
+                      LIMIT @n;", ("@cutoff", DateTime.UtcNow.AddDays(-1)), ("@n", batch));
+                cmd.CommandTimeout = 120;
+                return cmd.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                log.Error($"[MARKET] MarketPruneItemDetails failed: {ex}");
+                return -1;
+            }
+        }
+
         /// <summary>Saves (or replaces) the details of mule items, for the website's My Market page.</summary>
         public void MarketSaveItemDetails(List<(uint itemGuid, string details)> items)
         {

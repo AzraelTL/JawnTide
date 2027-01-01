@@ -69,6 +69,34 @@ namespace ACE.Server.Managers
         private static DateTime nextExpire = DateTime.MinValue;
         private static DateTime nextDeliveries = DateTime.MinValue;
 
+        // Item details of items that no longer exist: cleared out once a day (first 10 minutes after the start), a few
+        // thousand rows at a time with the other market work in between, so nothing waits on one long delete.
+        private static DateTime nextDetailPrune = DateTime.UtcNow.AddMinutes(10);
+        private static bool detailPruneRunning;
+        private static int detailPruneTotal;
+        private const int DetailPruneBatch = 5000;
+
+        private static void PruneItemDetails()
+        {
+            if (DateTime.UtcNow < nextDetailPrune)
+                return;
+
+            var deleted = Db.MarketPruneItemDetails(DetailPruneBatch);
+            if (deleted > 0)
+            {
+                detailPruneRunning = true;
+                detailPruneTotal += deleted;
+            }
+            if (deleted == DetailPruneBatch)
+                return;   // more to go: the next pass (3 seconds on) takes the next batch
+
+            if (detailPruneRunning && detailPruneTotal > 0)
+                log.Info($"[MARKET] Cleared the saved details of {detailPruneTotal:N0} item(s) that no longer exist.");
+            detailPruneRunning = false;
+            detailPruneTotal = 0;
+            nextDetailPrune = DateTime.UtcNow.AddHours(deleted < 0 ? 1 : 24);
+        }
+
         // ---------------------------------------------------------------- the loop
 
         /// <summary>Called from the world loop. Every few seconds, picks up new website requests.</summary>
@@ -94,6 +122,8 @@ namespace ACE.Server.Managers
                     if (expired > 0)
                         log.Info($"[MARKET] {expired} listing(s) reached {ListingDays} days and were taken off the market.");
                 }
+
+                PruneItemDetails();
 
                 var requests = Db.MarketTakePendingRequests(20);
                 var auctions = Db.MarketDueAuctions(10);
