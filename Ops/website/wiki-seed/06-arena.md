@@ -54,6 +54,8 @@ You get nothing from a match if any of these apply:
 - **Your character is too new.** It needs more than 10 days of in-game play time.
 - **A new character is in the match.** In 1v1 and 2v2, nobody gets rewards if anyone in the match is under the 10 days. In FFA, nobody gets rewards if more than two players are.
 - **You weren't there at the end.** You have to be online when the match finishes, even if you were eliminated earlier. Logging off or leaving the arena during the match disqualifies you.
+- **You lost a 1v1 without fighting.** In a 1v1, a player who doesn't win has to deal at least 100 damage in the match. Less than that and the match gives you nothing. This applies to draws too.
+- **You keep playing the same opponent in 1v1.** The same two players are rewarded for at most 5 1v1 matches against each other in 24 hours. After that, neither gets anything from further matches between them until the oldest of those drops off. Your other characters and accounts count as you, and so does anyone playing from your connection.
 - **You hit a limit.** A character can be rewarded for 12 matches in one clock hour and 40 in one day. Only 15 of a day's rewards can come from matches with a member of your own allegiance on the other side. The day resets at midnight, server time.
 
 Your match still counts for stats and rankings when you get no reward. Arena [[PK quests]] follow the same rules: a match that can't reward you doesn't count toward them either.
