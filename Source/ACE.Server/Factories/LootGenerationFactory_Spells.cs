@@ -382,6 +382,19 @@ namespace ACE.Server.Factories
                     finalCantrips[ThreadSafeRandom.Next(0, finalCantrips.Count - 1)] = bloodThirst[2];
             }
 
+            // JawnTide: wands get the same treatment as the weapons above. A wand with an element (war or void) that
+            // rolled cantrips can get Epic Spirit Thirst (loot_caster_epic_spiritthirst_chance); a plain wand, the kind
+            // a melee character can wield, can get Epic Defender (loot_caster_epic_defender_chance). Either setting
+            // below 0 takes the weapons' chance.
+            if (roll.IsCaster && finalCantrips.Count > 0)
+            {
+                var elemental = wo.W_DamageType != DamageType.Undef;
+                var own = ACE.Server.Managers.PropertyManager.GetDouble(elemental ? "loot_caster_epic_spiritthirst_chance" : "loot_caster_epic_defender_chance").Item;
+                var casterChance = (own < 0 ? ACE.Server.Managers.PropertyManager.GetDouble("loot_weapon_epic_bloodthirst_chance").Item : own) * LootStageRates.MobRate;
+                if (casterChance > 0 && ThreadSafeRandom.Next(0.0f, 1.0f) < casterChance)
+                    RaiseToEpic(finalCantrips, elemental ? SpellLevelProgression.CantripSpiritThirst : SpellLevelProgression.CANTRIPDEFENDER);
+            }
+
             // if a legendary cantrip dropped on this item
             if (hasLegendary && roll.ArmorType != TreasureArmorType.Society)
             {
@@ -396,6 +409,35 @@ namespace ACE.Server.Factories
             }
 
             return finalCantrips;
+        }
+
+        /// <summary>
+        /// JawnTide: the cantrip of this family on the item becomes Epic if it was lower; with none of the family on it,
+        /// one of the item's cantrips (not a Legendary, unless they all are) is replaced by the Epic
+        /// </summary>
+        internal static void RaiseToEpic(List<SpellId> cantrips, List<SpellId> family)
+        {
+            if (cantrips == null || cantrips.Count == 0 || family == null || family.Count < 3)
+                return;
+
+            var idx = cantrips.FindIndex(c => family.Contains(c));
+            if (idx >= 0)
+            {
+                if (family.IndexOf(cantrips[idx]) < 2)
+                    cantrips[idx] = family[2];
+                return;
+            }
+
+            // keep a Legendary the item rolled: replace one that is not
+            var replaceable = new List<int>();
+            for (var i = 0; i < cantrips.Count; i++)
+            {
+                var levels = SpellLevelProgression.GetSpellLevels(cantrips[i]);
+                if (levels == null || levels.Count != 4 || levels.IndexOf(cantrips[i]) < 3)
+                    replaceable.Add(i);
+            }
+            var at = replaceable.Count > 0 ? replaceable[ThreadSafeRandom.Next(0, replaceable.Count - 1)] : ThreadSafeRandom.Next(0, cantrips.Count - 1);
+            cantrips[at] = family[2];
         }
 
         private static SpellId RollCantrip(WorldObject wo, TreasureDeath profile, TreasureRoll roll)
