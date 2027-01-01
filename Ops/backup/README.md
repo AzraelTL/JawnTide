@@ -2,8 +2,8 @@
 
 - Script: `jawntide-backup-docker.sh` (installed as `/usr/local/bin/jawntide-backup.sh`) dumps ace_auth, ace_shard,
   ace_world, ace_log and ace_town_control into `/var/backups/jawntide/jawntide-YYYY-MM-DD_HHMM.sql.gz` and keeps
-  the last 3 days. (`jawntide-backup.sh` is the old script for a native MariaDB install.)
-- Schedule: `jawntide-backup.cron` runs it every 15 minutes as root (`flock` skips a run if the last one is still
+  the last 3 days: every backup for the first day, then only the one taken on the hour. (`jawntide-backup.sh` is the old script for a native MariaDB install.)
+- Schedule: `jawntide-backup.cron` runs it every 30 minutes as root (`flock` skips a run if the last one is still
   going). Log: `/var/log/jawntide-backup.log`.
 - Change the schedule or how long backups are kept here in the repo and reinstall; don't edit the installed copies,
   or they drift from the repo.
