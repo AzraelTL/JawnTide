@@ -655,6 +655,9 @@ namespace ACE.Server.WorldObjects
                 SendMulePageNote(vendor, true);
             }
 
+            // JawnTide: a page button is a "buy" that buys nothing. The client holds its purchase until the server answers
+            // for it (as every refused buy at a normal vendor does); without this it waited 30 seconds, "busy", each time
+            Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
             SendUseDoneEvent();
             return true;
         }
@@ -1442,6 +1445,7 @@ namespace ACE.Server.WorldObjects
             if (!CanAccessMuleStorage(vendor) || vendor.MuleContainers == null)
             {
                 SendTransientError("You don't have permission to use this mule.");
+                Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
                 SendUseDoneEvent();
                 return;
             }
@@ -1449,6 +1453,7 @@ namespace ACE.Server.WorldObjects
             if (PKTimerActive)
             {
                 SendTransientError("You can't use your mule while you're PK tagged.");
+                Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
                 SendUseDoneEvent();
                 return;
             }
@@ -1634,6 +1639,8 @@ namespace ACE.Server.WorldObjects
         {
             if (!CanAccessMuleStorage(vendor) || vendor.MuleContainers == null)
             {
+                // the client waits for an answer to every buy or sell; a refusal has to send this too (as normal vendors do)
+                Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
                 SendUseDoneEvent(WeenieError.NoObject);
                 return;
             }
@@ -1641,6 +1648,7 @@ namespace ACE.Server.WorldObjects
             if (PKTimerActive)
             {
                 SendTransientError("You can't use your mule while you're PK tagged.");
+                Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
                 SendUseDoneEvent();
                 return;
             }
@@ -1672,6 +1680,7 @@ namespace ACE.Server.WorldObjects
 
             if (withdrawals.Count == 0)
             {
+                Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
                 SendUseDoneEvent();
                 return;
             }
@@ -1685,6 +1694,7 @@ namespace ACE.Server.WorldObjects
                 else if (itemsToReceive.PlayerOutOfContainerSlots)
                     Session.Network.EnqueueSend(new GameEventCommunicationTransientString(Session, "You do not have enough container slots to withdraw that!"));
 
+                Session.Network.EnqueueSend(new GameEventInventoryServerSaveFailed(Session, Guid.Full));
                 SendUseDoneEvent();
                 return;
             }
